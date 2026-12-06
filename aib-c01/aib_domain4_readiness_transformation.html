@@ -446,7 +446,7 @@ function buildSidebar(){
   $("qlist").innerHTML = S.order.map((id,i) => {
     const q = POOL[id];
     return "<button class='qbtn' id='qb"+i+"' onclick='goto("+i+")'><span class='dot'></span><span class='qn'>Q"+(i+1)+"</span>"+
-      "<span class='lbl' title='"+q.scenario.replace(/'/g,"&#39;")+"'>"+q.scenario+"</span>"+(q.type==="MR"?"<span class='typ' title='Multiple-response: choose "+WORDS[q.correct.length]+" answers'>MR</span>":q.type==="HS"?"<span class='typ' title='Hotspot: answer every row'>HS</span>":"")+"<span class='flag'>&#9873;</span></button>";
+      "<span class='lbl' title='"+q.objective+" "+(C.objectiveNames[q.objective]||"").replace(/'/g,"&#39;")+"'>"+q.label+"</span>"+(q.type==="MR"?"<span class='typ' title='Multiple-response: choose "+WORDS[q.correct.length]+" answers'>MR</span>":q.type==="HS"?"<span class='typ' title='Hotspot: answer every row'>HS</span>":"")+"<span class='flag'>&#9873;</span></button>";
   }).join("");
   updateSidebar();
 }
