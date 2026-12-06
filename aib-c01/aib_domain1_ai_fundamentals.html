@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIB-C01 Domain 1: AI Fundamentals and Literacy</title>
+<style>
+:root{
+  --navy:#14233a; --navy-2:#1b2e4b; --navy-3:#24406a; --bg:#f0f2f5; --card:#ffffff;
+  --blue:#1f5f8a; --blue-2:#4a90d9; --text:#1d2633; --muted:#5d6b7e; --line:#dde3ea;
+  --green:#1e8e4f; --green-bg:#e6f5ec; --red:#c0392b; --red-bg:#fbeaea;
+  --amber:#e0a100; --amber-bg:#fff6dc; --orange:#e67e22;
+  --radius:10px; --shadow:0 1px 3px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+code{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:.88em;background:#eef1f5;border:1px solid #e1e6ed;border-radius:4px;padding:1px 5px;word-break:break-word}
+pre{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:.85em;background:#0f1b2d;color:#dce6f2;border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+table{border-collapse:collapse;margin:10px 0;font-size:.92em;width:100%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f4f6f9}
+a{color:var(--blue)}
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:340px;flex:0 0 340px;background:var(--navy);color:#dbe4ef;display:flex;flex-direction:column;min-height:0}
+.sb-head{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.home{color:#9fb6d1;text-decoration:none;font-size:.82em}
+.home:hover{color:#fff}
+.sidebar h1{font-size:1.02em;margin:8px 0 2px;color:#fff;line-height:1.3}
+.sb-sub{font-size:.8em;color:#9fb6d1}
+.progress{margin-top:12px}
+.progress-label{font-size:.82em;margin-bottom:5px}
+.progress-bar{height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
+#progressFill{height:100%;width:0;background:var(--blue-2);transition:width .25s}
+.sb-actions{display:flex;gap:8px;margin-top:12px}
+.sb-actions button{flex:1;background:var(--navy-2);color:#dbe4ef;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 8px;font-size:.82em}
+.sb-actions button:hover{background:var(--navy-3)}
+.qlist{flex:1;overflow-y:auto;padding:8px 8px 16px;min-height:0}
+.qbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#c9d6e5;border-radius:7px;padding:6px 8px;font-size:.84em;margin-bottom:2px}
+.qbtn:hover{background:var(--navy-2)}
+.qbtn.active{background:var(--navy-3);border-color:var(--blue-2);color:#fff}
+.qbtn .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;border:1.5px solid #6c84a3}
+.qbtn.answered .dot{background:var(--blue-2);border-color:var(--blue-2)}
+.qbtn.is-correct .dot{background:#3ccf7d;border-color:#3ccf7d}
+.qbtn.is-wrong .dot{background:#ff6b5b;border-color:#ff6b5b}
+.qbtn .qn{font-weight:600;min-width:30px}
+.qbtn .flag{color:var(--amber);visibility:hidden}
+.qbtn.flagged .flag{visibility:visible}
+.qbtn .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9fb6d1}
+.qbtn .typ{font-size:.72em;border:1px solid #4a6285;border-radius:4px;padding:0 4px;color:#9fb6d1}
+.qlist::-webkit-scrollbar,.pane::-webkit-scrollbar{width:8px}
+.qlist::-webkit-scrollbar-thumb{background:#2e4769;border-radius:4px}
+.pane::-webkit-scrollbar-thumb{background:#c4cdd8;border-radius:4px}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 18px;flex-wrap:wrap}
+.menu{display:none}
+.icon-btn{background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:1.05em}
+.tb-title{font-weight:600;display:flex;align-items:center;gap:8px;flex:1;min-width:160px}
+.mode-badge{font-size:.72em;font-weight:600;border-radius:20px;padding:2px 10px;border:1px solid;cursor:pointer;background:none}
+.mode-badge.practice{color:var(--green);border-color:var(--green);background:var(--green-bg)}
+.mode-badge.mock{color:var(--blue);border-color:var(--blue);background:#e8f1f8}
+.tb-counter{color:var(--muted);font-size:.9em;min-width:60px}
+.timer{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;background:#f4f6f9;border:1px solid var(--line);border-radius:8px;padding:4px 6px 4px 10px;font-size:.92em}
+.timer.warn{background:var(--amber-bg);border-color:var(--amber);color:#8a6100}
+.timer.over{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.timer button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 9px;font-size:.85em}
+.tb-nav{display:flex;gap:6px}
+.btn{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 13px;color:var(--text)}
+.btn:hover{border-color:var(--blue-2)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#174c70}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pane{flex:1;overflow-y:auto;padding:24px 28px 60px;min-height:0;position:relative}
+.wrap{max-width:900px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px}
+
+/* Start screen */
+.start h2{margin:0 0 6px;font-size:1.45em}
+.start .lead{color:var(--muted);margin:0 0 16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.fact{background:#f4f6f9;border-radius:8px;padding:10px 12px}
+.fact b{display:block;font-size:1.25em;color:var(--blue)}
+.fact span{font-size:.82em;color:var(--muted)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.mode-opt{border:2px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;background:#fff;text-align:left}
+.mode-opt.sel{border-color:var(--blue-2);background:#f2f8fe}
+.mode-opt h3{margin:0 0 4px;font-size:1em}
+.mode-opt p{margin:0;font-size:.86em;color:var(--muted)}
+.restore{background:var(--amber-bg);border:1px solid var(--amber);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.restore p{margin:0;flex:1;min-width:200px}
+.notes{font-size:.86em;color:var(--muted);margin:14px 0 0;padding-left:18px}
+
+/* Question */
+.q-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.pill{font-size:.78em;font-weight:600;border-radius:20px;padding:3px 11px;background:#e8f1f8;color:var(--blue)}
+.pill.type{background:#eef0f4;color:#4b5868}
+.pill.src{background:#f4f6f9;color:var(--muted);font-weight:500}
+.flag-btn{margin-left:auto;background:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 11px;font-size:.85em;color:var(--muted)}
+.flag-btn.on{background:var(--amber-bg);border-color:var(--amber);color:#8a6100}
+.qnum{font-size:.82em;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+.situation p{margin:0 0 10px}
+.situation ul{margin:0 0 10px;padding-left:22px}
+.qline{font-weight:600;margin:12px 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:11px 14px;margin-bottom:9px;color:var(--text);transition:border-color .12s,background .12s}
+.opt:hover:not(.locked){border-color:var(--blue-2);background:#f7fafd}
+.opt .ltr{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid #b7c2cf;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88em;color:#4b5868}
+.opt.mr .ltr{border-radius:6px}
+.opt .body{flex:1}
+.opt .rat{display:none;font-size:.86em;margin-top:6px;color:var(--muted)}
+.opt.show-rat .rat{display:block}
+.opt.selected{border-color:var(--blue-2);background:#f2f8fe}
+.opt.selected .ltr{background:var(--blue-2);border-color:var(--blue-2);color:#fff}
+.opt.locked{cursor:default}
+.opt.correct{border-color:var(--green);background:var(--green-bg)}
+.opt.correct .ltr{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt.wrong .ltr{background:var(--red);border-color:var(--red);color:#fff}
+.opt.missed{border-color:var(--green);border-style:dashed;background:#f3fbf6}
+.opt.missed .ltr{border-color:var(--green);color:var(--green)}
+.opt.dim{opacity:.72}
+.opt .tag{font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-left:6px}
+.opt.correct .tag{color:var(--green)} .opt.wrong .tag{color:var(--red)} .opt.missed .tag{color:var(--green)}
+.hs{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.hs-row{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff}
+.hs-row:last-child{border-bottom:none}
+.hs-row.ok{background:var(--green-bg)} .hs-row.bad{background:var(--red-bg)}
+.hs-n{width:26px;height:26px;border-radius:50%;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82em;color:#4b5868}
+.hs-row.ok .hs-n{background:var(--green);color:#fff} .hs-row.bad .hs-n{background:var(--red);color:#fff}
+.hs-text .rat{font-size:.86em;color:var(--muted);margin-top:5px}
+.hs-text .yours{font-size:.8em;font-weight:700;color:var(--red);margin-top:3px}
+.hs-ch{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hs-ch button{border:1.5px solid var(--line);background:#fff;border-radius:7px;padding:5px 11px;font-size:.85em;color:var(--text);white-space:nowrap}
+.hs-ch button:hover:not(:disabled){border-color:var(--blue-2)}
+.hs-ch button:disabled{cursor:default}
+.hs-ch button.sel{background:var(--blue-2);border-color:var(--blue-2);color:#fff}
+.hs-ch button.right{background:var(--green);border-color:var(--green);color:#fff}
+.hs-ch button.wrongpick{background:var(--red);border-color:var(--red);color:#fff;text-decoration:line-through}
+.hs-ch button.muted{opacity:.45}
+.mr-bar{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-size:.9em;color:var(--muted)}
+.explain{border-left:4px solid var(--blue-2);background:#f6f9fc;border-radius:0 9px 9px 0;padding:14px 16px;margin-top:16px}
+.explain.ok{border-left-color:var(--green)} .explain.bad{border-left-color:var(--red)}
+.explain h4{margin:0 0 8px;font-size:1em}
+.explain p{margin:0 0 8px}
+.explain .k{font-size:.86em;color:var(--muted);margin-top:8px}
+.qnav-bottom{display:flex;justify-content:space-between;margin-top:18px}
+.paused-cover{position:absolute;inset:0;background:rgba(240,242,245,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5}
+.paused-cover h3{margin:0}
+
+/* Summary */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.scard{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;cursor:pointer;border:2px solid transparent;text-align:left}
+.scard.active{border-color:var(--blue-2)}
+.scard b{display:block;font-size:1.7em;line-height:1.2}
+.scard span{font-size:.82em;color:var(--muted)}
+.scard.c b{color:var(--green)} .scard.i b{color:var(--red)} .scard.f b{color:#b07d00} .scard.s b{color:var(--blue)}
+.passbar{position:relative;height:16px;background:#e7ebf0;border-radius:9px;overflow:visible;margin:10px 0 6px}
+.passbar .fill{height:100%;border-radius:9px}
+.passbar .mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--navy)}
+.passbar .mark span{position:absolute;top:-20px;left:-24px;font-size:.72em;color:var(--navy);white-space:nowrap}
+.verdict{font-weight:700;font-size:1.1em}
+.verdict.pass{color:var(--green)} .verdict.fail{color:var(--red)}
+.grp{display:grid;grid-template-columns:minmax(150px,2.2fr) 3fr 70px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f4;font-size:.9em}
+.grp:last-child{border-bottom:none}
+.grp .bar{height:10px;background:#e7ebf0;border-radius:6px;overflow:hidden}
+.grp .bar div{height:100%}
+.grp .pct{text-align:right;font-variant-numeric:tabular-nums}
+.g-hi{background:var(--green)} .g-mid{background:var(--orange)} .g-lo{background:var(--red)}
+.flaglist a{display:inline-block;margin:3px 6px 3px 0;padding:3px 10px;border-radius:14px;background:var(--amber-bg);color:#8a6100;text-decoration:none;font-size:.85em;border:1px solid #f0d27a;cursor:pointer}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 13px;font-size:.85em}
+.filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rv{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.rv-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rv-head .res{font-weight:700;font-size:.85em}
+.rv-head .res.ok{color:var(--green)} .rv-head .res.bad{color:var(--red)}
+.rv-head .goto{margin-left:auto;font-size:.82em}
+.rv .ans{font-size:.88em;color:var(--muted);margin-bottom:8px}
+.rv .opt{padding:8px 12px;margin-bottom:6px;font-size:.93em}
+.summary-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-bg[hidden]{display:none}
+.modal{background:#fff;border-radius:12px;max-width:440px;width:100%;padding:22px 24px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 8px}
+.modal p{margin:0 0 14px;color:var(--muted)}
+.modal .row{display:flex;gap:8px;justify-content:flex-end}
+[hidden]{display:none !important}
+
+@media (max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .sidebar.open{transform:none;box-shadow:4px 0 20px rgba(0,0,0,.3)}
+  .menu{display:inline-block}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .pane{padding:16px 16px 60px}
+  .card{padding:16px}
+  .modes{grid-template-columns:1fr}
+  .grp{grid-template-columns:1fr 70px}
+  .grp .bar{grid-column:1 / -1;order:3}
+  .topbar{padding:8px 12px;gap:8px}
+  .hs-row{grid-template-columns:30px 1fr}
+  .hs-ch{grid-column:1 / -1;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <a class="home" href="index.html">&larr; All AIB-C01 practice tests</a>
+      <h1 id="sbTitle"></h1>
+      <div class="sb-sub" id="sbSub"></div>
+      <div class="progress">
+        <div class="progress-label">Answered: <span id="answeredCount">0</span> / <span id="totalCount">0</span></div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+      <div class="sb-actions">
+        <button onclick="downloadResults()">Export JSON</button>
+        <button onclick="restart(true)">Reset</button>
+      </div>
+    </div>
+    <div class="qlist" id="qlist"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" onclick="toggleSidebar()" aria-label="Question list">&#9776;</button>
+      <div class="tb-title"><span id="tbTitle"></span><button class="mode-badge" id="modeBadge" onclick="switchMode()" title="Switch mode"></button></div>
+      <div class="tb-counter" id="counter"></div>
+      <div class="timer" id="timer"><span id="timerText">00:00</span><span>/ <span id="timerLimit"></span></span><button id="timerBtn" onclick="toggleTimer()">Pause</button></div>
+      <div class="tb-nav">
+        <button class="btn" id="prevBtn" onclick="navigate(-1)">Prev</button>
+        <button class="btn" id="nextBtn" onclick="navigate(1)">Next</button>
+        <button class="btn" id="reviewBtn" onclick="showSummary()" hidden>Results</button>
+        <button class="btn primary" id="submitBtn" onclick="openModal()">Submit</button>
+      </div>
+    </header>
+
+    <section class="pane" id="startScreen">
+      <div class="wrap">
+        <div id="restoreBanner" class="restore" hidden>
+          <p id="restoreText"></p>
+          <button class="btn primary" onclick="doRestore()">Resume</button>
+          <button class="btn" onclick="dismissRestore()">Discard</button>
+        </div>
+        <div class="card start">
+          <h2 id="startTitle"></h2>
+          <p class="lead" id="startLead"></p>
+          <div class="facts" id="facts"></div>
+          <strong>Choose a mode</strong>
+          <div class="modes">
+            <button class="mode-opt" id="optPractice" onclick="pickMode('practice')">
+              <h3>Practice</h3>
+              <p>Feedback straight after each answer: the correct option, why each option is right or wrong, and the deciding detail.</p>
+            </button>
+            <button class="mode-opt" id="optMock" onclick="pickMode('mock')">
+              <h3>Mock exam</h3>
+              <p>Exam conditions. Answers lock silently and nothing is revealed until you submit.</p>
+            </button>
+          </div>
+          <button class="btn primary" onclick="startExam()">Start</button>
+          <ul class="notes" id="notes"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="questionScreen" hidden>
+      <div class="wrap" id="qWrap"></div>
+    </section>
+
+    <section class="pane" id="summaryScreen" hidden>
+      <div class="wrap" id="sumWrap"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal" hidden>
+  <div class="modal">
+    <h3 id="modalTitle">Submit exam?</h3>
+    <p id="modalText"></p>
+    <div class="row" id="modalRow">
+      <button class="btn" onclick="closeModal()">Keep going</button>
+      <button class="btn primary" onclick="confirmSubmit()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = {"title": "AIB-C01 Domain 1: AI Fundamentals and Literacy", "shortTitle": "AIB-C01 · Domain 1", "subtitle": "24% of the exam · 25 questions", "lead": "25 scenario questions (multiple-choice and multiple-response) covering every Domain 1 skill, at real-exam pace (50 minutes, about two minutes a question). Results break down by task so you can see where to study.", "storageKey": "aib-domain1-v1", "fileSlug": "aib-domain1", "timeLimitMin": 50, "passPct": 70, "defaultMode": "practice", "groupBy": "objective", "groupNames": {"1.1": "1.1 · Describe core AI concepts and define terminology", "1.2": "1.2 · Identify and select appropriate AI solution types", "1.3": "1.3 · Apply GenAI concepts and techniques"}, "objectiveNames": {"1.1": "Describe core AI concepts and define terminology", "1.2": "Identify and select appropriate AI solution types", "1.3": "Apply GenAI concepts and techniques", "2.1": "Develop AI strategies that align with business objectives", "2.2": "Measure and demonstrate AI business value", "2.3": "Position AI for competitive advantage", "3.1": "Apply responsible AI principles to business decisions", "3.2": "Establish AI governance structures and ensure regulatory compliance", "3.3": "Identify enterprise AI risks and direct mitigation strategies", "4.1": "Assess AI business readiness and maturity", "4.2": "Establish data and infrastructure foundations for AI", "4.3": "Lead enterprise-wide change and build AI-ready workforce capabilities", "4.4": "Scale AI from pilots to enterprise-wide deployments"}, "notes": ["Multiple-response items say how many to select and score only if the whole set is right, as on the real exam.", "Every question has a Confirm button: you can change your pick until you confirm, then the answer locks (and, in Practice mode, the result shows). Flag any question to come back to it.", "Progress saves in this browser automatically, so you can close the tab and resume later.", "Skill numbers follow the AWS exam guide's task and skill numbering. Questions are original practice items, not from the live item bank."], "questions": [{"n": 1, "scenario": "Insurance", "situation": "<p>An insurance company receives thousands of vehicle damage photos from customers each month. Adjusters currently review each photo to identify which parts of the vehicle are damaged. The company wants AI to identify the damaged parts from the photos automatically.<\/p>", "question": "Which AI capability does this describe?", "options": [{"letter": "A", "text": "Natural language processing"}, {"letter": "B", "text": "Recommendation systems"}, {"letter": "C", "text": "Computer vision systems"}, {"letter": "D", "text": "Demand forecasting"}], "skill": "1.1.1", "objective": "1.1", "domain": 1, "trap": "confusing image analysis with text analysis", "explanation": "<p>The input is photos and the task is to identify damaged parts in them. Interpreting images is computer vision. The deciding detail is the data type (images), not the industry.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.1; <a href=\"https://aws.amazon.com/what-is/computer-vision/\" target=\"_blank\" rel=\"noopener\">https://aws.amazon.com/what-is/computer-vision/<\/a>", "correct": ["C"], "type": "MC", "optionRationales": {"A": "Natural language processing works with text and speech, not images. It would fit if the company were reading written claim descriptions.", "B": "Recommendation systems suggest items to users based on behaviour. Nothing here is being suggested to a customer.", "D": "Demand forecasting predicts future quantities over time. The company wants to recognise what is in a photo today.", "C": ""}, "id": "D1-Q1", "topic": "Core AI concepts", "label": "1.1.1 · Core AI concepts"}, {"n": 2, "scenario": "Hospitality", "situation": "<p>A hotel group is preparing training material that explains AI terms to its managers.<\/p>", "question": "Which statement correctly describes the relationship between AI, machine learning (ML), and generative AI (GenAI)?", "options": [{"letter": "A", "text": "AI and ML are separate fields, and GenAI is a type of rule-based automation."}, {"letter": "B", "text": "GenAI is the broadest field, and AI and ML are specialised types of GenAI."}, {"letter": "C", "text": "ML is the broadest field, and AI is a subset of ML that generates content."}, {"letter": "D", "text": "ML is a subset of AI, and GenAI is a subset of ML that creates new content."}], "skill": "1.1.2", "objective": "1.1", "domain": 1, "trap": "reversing the nesting of the terms", "explanation": "<p>AI is the broad field. ML is a subset of AI where systems learn patterns from data. GenAI is a subset of ML (built on large models) that creates new content such as text, images, or code.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.2; Business judgement", "correct": ["D"], "type": "MC", "optionRationales": {"A": "ML is part of AI, not separate from it, and GenAI is learned from data rather than built from fixed rules.", "B": "This reverses the hierarchy. GenAI is the narrowest of the three, not the broadest.", "C": "AI is the broadest field. ML sits inside AI, not the other way round.", "D": ""}, "id": "D1-Q2", "topic": "AI vs ML vs GenAI", "label": "1.1.2 · AI vs ML vs GenAI"}, {"n": 3, "scenario": "Banking", "situation": "<p>A bank wants to detect unusual activity on business customer accounts. The bank does not have labelled examples of every type of suspicious activity because new patterns appear often. The bank wants the system to flag transactions that differ significantly from each customer's normal behaviour.<\/p>", "question": "Which AI capability will meet these requirements?", "options": [{"letter": "A", "text": "Anomaly detection"}, {"letter": "B", "text": "Classification"}, {"letter": "C", "text": "Recommendation"}, {"letter": "D", "text": "Generative AI (GenAI)"}], "skill": "1.1.1", "objective": "1.1", "domain": 1, "trap": "choosing classification without labelled examples", "explanation": "<p>The bank wants to flag transactions that differ from each customer's normal behaviour and does not have labels for every suspicious pattern. Finding departures from a learned normal pattern is anomaly detection, and it can surface new patterns that no one has labelled yet.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.1; Business judgement", "correct": ["A"], "type": "MC", "optionRationales": {"B": "Classification assigns items to predefined categories using labelled examples. The stem says new patterns appear often and labels are incomplete.", "C": "Recommendation suggests products or content to users. It does not flag risky activity.", "D": "GenAI creates new content. Spotting unusual transactions is a detection task, not a content generation task.", "A": ""}, "id": "D1-Q3", "topic": "Core AI concepts", "label": "1.1.1 · Core AI concepts"}, {"n": 4, "scenario": "Healthcare", "situation": "<p>A hospital network trains a machine learning (ML) model to predict which patients are likely to miss appointments. One clinic's booking system recorded patient age as zero whenever the age was unknown. The model makes poor predictions for patients from that clinic.<\/p>", "question": "Which data quality issue explains the model's behaviour?", "options": [{"letter": "A", "text": "The training data contained too few patients from the clinic."}, {"letter": "B", "text": "Missing values were recorded as valid-looking values in the data."}, {"letter": "C", "text": "The model was trained on data from too many different clinics."}, {"letter": "D", "text": "Appointment records contained personal data that should be removed."}], "skill": "1.1.4", "objective": "1.1", "domain": 1, "trap": "blaming data volume when the data is wrong", "explanation": "<p>Recording unknown ages as zero turns missing data into values that look real. The model learns from these false values and makes poor predictions for that clinic. This is a data quality problem (incorrect handling of missing values), and it shows why data quality drives AI outcomes.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.4; Business judgement", "correct": ["B"], "type": "MC", "optionRationales": {"A": "The issue is tied to how one clinic recorded age, not to how many of its patients were included.", "C": "Using data from several clinics is normal and usually helps. The problem is one clinic's inconsistent recording.", "D": "Personal data handling is a privacy concern, but it does not explain why predictions are poor for one clinic.", "B": ""}, "id": "D1-Q4", "topic": "Data quality", "label": "1.1.4 · Data quality"}, {"n": 5, "scenario": "Utilities", "situation": "<p>A water utility is building an AI platform to improve maintenance planning. The data sources include smart meter readings, a pipe asset register, customer phone call recordings, billing tables, and photos taken by field technicians.<\/p>", "question": "Which TWO data sources are unstructured? (Select TWO.)", "options": [{"letter": "A", "text": "Smart meter readings stored as time-stamped values"}, {"letter": "B", "text": "Recordings of customer phone calls to the contact centre"}, {"letter": "C", "text": "Pipe asset register with location and installation date"}, {"letter": "D", "text": "Billing tables stored in the finance database"}, {"letter": "E", "text": "Photos of pipe damage taken by field technicians"}], "skill": "1.1.3", "objective": "1.1", "domain": 1, "trap": "treating all operational data as structured", "explanation": "<p>Audio recordings (B) and photos (E) have no predefined rows and columns. They need extra processing (for example, transcription or image analysis) before an AI platform can use them alongside tabular data.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.3; Business judgement", "correct": ["B", "E"], "type": "MR", "optionRationales": {"A": "Time-stamped meter readings are numeric values in a fixed format. They are structured.", "C": "An asset register with fields such as location and installation date is structured.", "D": "Billing tables in a database are structured by definition.", "B": "", "E": ""}, "id": "D1-Q5", "topic": "Structured vs unstructured data", "label": "1.1.3 · Structured vs unstructured data"}, {"n": 6, "scenario": "Agriculture", "situation": "<p>An agriculture company wants to train a model that predicts crop yield for each field. The company has weather data, soil test results, and planting dates for the past 10 years. However, the company did not record the actual harvest yield for each field.<\/p>", "question": "What does the company need before it can train the model?", "options": [{"letter": "A", "text": "A larger foundation model (FM) with more parameters"}, {"letter": "B", "text": "Real-time weather feeds for every field"}, {"letter": "C", "text": "Historical yield results linked to each field record"}, {"letter": "D", "text": "A rule set that defines the expected yield for each crop"}], "skill": "1.1.5", "objective": "1.1", "domain": 1, "trap": "thinking more inputs can replace the missing outcome", "explanation": "<p>To train a model to predict yield, the historical data must include the outcome the model is meant to predict. Without past yield results linked to each field, the model has nothing to learn the relationship from, however much weather and soil data the company holds.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.5; Business judgement", "correct": ["C"], "type": "MC", "optionRationales": {"A": "A bigger model does not fix missing training outcomes. Yield prediction is also a traditional ML task, not a foundation model task.", "B": "Real-time weather helps at prediction time, but the model still cannot be trained without historical yields.", "D": "A rule set is an alternative to ML, not a training input. It would also ignore the patterns in the company's data.", "C": ""}, "id": "D1-Q6", "topic": "Training on historical data", "label": "1.1.5 · Training on historical data"}, {"n": 7, "scenario": "Telecommunications", "situation": "<p>A telecommunications company is reviewing processes for automation. The company wants to use rule-based automation where it is sufficient and AI only where it is needed.<\/p>", "question": "Which process is the BEST fit for rule-based automation?", "options": [{"letter": "A", "text": "Predicting which customers are likely to switch to a competitor"}, {"letter": "B", "text": "Detecting network faults from unusual patterns in equipment logs"}, {"letter": "C", "text": "Routing customer emails to teams based on the meaning of the message"}, {"letter": "D", "text": "Applying a fixed late fee when a bill is unpaid after 30 days"}], "skill": "1.2.1", "objective": "1.2", "domain": 1, "trap": "using AI where a fixed rule is enough", "explanation": "<p>A late fee after a fixed number of days follows a clear, unchanging rule with no judgement or pattern-finding needed. Rule-based automation is cheaper, simpler, and easier to explain for this kind of task.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.2.1; Business judgement", "correct": ["D"], "type": "MC", "optionRationales": {"A": "Predicting customer switching relies on patterns across many factors. That is a prediction task suited to ML.", "B": "Spotting faults from unusual log patterns is anomaly detection. Fixed rules miss new fault patterns.", "C": "Understanding the meaning of an email needs natural language processing. Keyword rules break when customers phrase things differently.", "D": ""}, "id": "D1-Q7", "topic": "Rules vs AI", "label": "1.2.1 · Rules vs AI"}, {"n": 8, "scenario": "Education", "situation": "<p>A university uses a generative AI (GenAI) assistant to draft course summaries for prospective students. The current prompt is \"Summarise this course.\" The summaries vary in length, use academic jargon, and sometimes omit entry requirements. The university wants short, plain-language summaries that always include entry requirements.<\/p>", "question": "Which solution will meet these requirements with the LEAST operational overhead?", "options": [{"letter": "A", "text": "Specify the audience, a word limit, plain language, and the sections to include."}, {"letter": "B", "text": "Fine-tune a foundation model (FM) on past course handbooks from the university."}, {"letter": "C", "text": "Ask staff to edit each summary manually before it is published on the website."}, {"letter": "D", "text": "Run the same prompt several times and publish the summary that staff prefer most."}], "skill": "1.3.1", "objective": "1.3", "domain": 1, "trap": "reaching for fine-tuning or manual work before fixing the prompt", "explanation": "<p>The prompt gives the model no audience, length, tone, or required content. Adding those instructions is a basic prompt engineering fix that addresses all three problems (length, jargon, and missing entry requirements) at almost no cost.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.3.1; <a href=\"https://aws.amazon.com/what-is/prompt-engineering/\" target=\"_blank\" rel=\"noopener\">https://aws.amazon.com/what-is/prompt-engineering/<\/a>", "correct": ["A"], "type": "MC", "optionRationales": {"B": "Fine-tuning takes time, data, and budget. It is far more overhead than improving a one-line prompt.", "C": "Manual editing treats the symptom and adds ongoing staff effort for every summary.", "D": "Running the prompt several times still produces unclear output and adds review work.", "A": ""}, "id": "D1-Q8", "topic": "Prompt engineering", "label": "1.3.1 · Prompt engineering"}, {"n": 9, "scenario": "Healthcare", "situation": "<p>A hospital wants to reduce delays when patients are discharged. Today, staff check bed availability, book transport, request pharmacy orders, and notify families in four separate systems. The hospital wants an AI solution that completes these steps toward the goal of discharging the patient, with staff approving the final plan.<\/p>", "question": "Which capability makes an AI agent suitable for this requirement?", "options": [{"letter": "A", "text": "The ability to generate fluent text responses to staff questions in a chat window"}, {"letter": "B", "text": "The ability to plan steps and use tools to take actions across multiple systems"}, {"letter": "C", "text": "The ability to classify each patient into a predefined discharge risk category"}, {"letter": "D", "text": "The ability to follow a fixed script that staff update each time a step changes"}], "skill": "1.2.2", "objective": "1.2", "domain": 1, "trap": "mistaking a chat assistant for an agent", "explanation": "<p>The work spans four systems and has a goal (discharging the patient). AI agents can plan steps toward a goal and use tools to act in other systems, with a human approving the result. That combination of planning and tool use is what separates an agent from other AI solutions.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.2.2; <a href=\"https://aws.amazon.com/what-is/ai-agents/\" target=\"_blank\" rel=\"noopener\">https://aws.amazon.com/what-is/ai-agents/<\/a>", "correct": ["B"], "type": "MC", "optionRationales": {"A": "Generating text answers is what a chat assistant does. It does not book transport or place orders.", "C": "Classifying patients by risk is a single prediction. It does not complete the discharge steps.", "D": "A fixed script is rule-based automation. It cannot adapt when conditions change, and staff must keep updating it.", "B": ""}, "id": "D1-Q9", "topic": "AI agents", "label": "1.2.2 · AI agents"}, {"n": 10, "scenario": "E-commerce", "situation": "<p>An online marketplace launched a fraud detection model 18 months ago. The model performed well at launch. Over the past 6 months, the model has missed a growing number of fraud cases as fraudsters change their methods. The company wants the model to stay effective over time.<\/p>", "question": "Which solution will meet these requirements?", "options": [{"letter": "A", "text": "Monitor model performance continuously and retrain on recent data."}, {"letter": "B", "text": "Replace the model with a larger model that has more parameters."}, {"letter": "C", "text": "Add more manual reviewers and remove the model from the process."}, {"letter": "D", "text": "Set the model to flag every transaction above a very low score."}], "skill": "1.2.3", "objective": "1.2", "domain": 1, "trap": "expecting a deployed model to stay accurate on its own", "explanation": "<p>Performance fell gradually as fraudsters changed their methods. This is model drift: the live data no longer matches what the model learned. Ongoing monitoring catches the decline early, and retraining on recent data restores accuracy.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.2.3; Business judgement", "correct": ["A"], "type": "MC", "optionRationales": {"B": "A larger model trained on the same old patterns would still miss the new fraud methods.", "C": "Removing the model gives up the benefit of automation instead of maintaining it.", "D": "Flagging nearly everything floods reviewers with false alerts. It does not teach the model the new patterns.", "A": ""}, "id": "D1-Q10", "topic": "Monitoring and model drift", "label": "1.2.3 · Monitoring and model drift"}, {"n": 11, "scenario": "Pharmaceuticals", "situation": "<p>A pharmaceutical company uses a generative AI (GenAI) assistant to help staff draft regulatory submissions. At the start of each session, staff give the assistant a set of formatting rules. During long sessions that include many documents, the assistant begins to ignore the formatting rules.<\/p>", "question": "What is the MOST likely cause of this issue?", "options": [{"letter": "A", "text": "The assistant's training data does not include pharmaceutical regulatory content."}, {"letter": "B", "text": "The session exceeds the context window. Earlier instructions no longer fit."}, {"letter": "C", "text": "The formatting rules conflict with the model's built-in safety guardrails."}, {"letter": "D", "text": "The assistant changes its behaviour after a fixed number of responses."}], "skill": "1.3.2", "objective": "1.3", "domain": 1, "trap": "blaming the model's knowledge for a capacity limit", "explanation": "<p>The rules work early in the session and fail only after many documents are added. That pattern points to the context window: once the conversation and documents exceed the limit, the earliest content (the formatting rules) can be dropped or lose influence.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.3.2; Business judgement", "correct": ["B"], "type": "MC", "optionRationales": {"A": "Missing domain knowledge would affect output from the start, not only late in long sessions.", "C": "Formatting rules do not normally conflict with safety guardrails, and a conflict would appear from the first response.", "D": "Models do not change behaviour after a fixed number of responses. The trigger is the amount of content, not a count.", "B": ""}, "id": "D1-Q11", "topic": "Tokens and context windows", "label": "1.3.2 · Tokens and context windows"}, {"n": 12, "scenario": "Media", "situation": "<p>A media company is reviewing five proposed AI projects for its streaming service.<\/p>", "question": "Which TWO projects require generative AI (GenAI)? (Select TWO.)", "options": [{"letter": "A", "text": "Drafting episode synopses in several languages from scripts"}, {"letter": "B", "text": "Predicting which subscribers are likely to cancel next month"}, {"letter": "C", "text": "Ranking the shows that each viewer is most likely to watch next"}, {"letter": "D", "text": "Creating draft promotional images from a text description"}, {"letter": "E", "text": "Flagging unusual spikes in streaming errors across regions"}], "skill": "1.1.2", "objective": "1.1", "domain": 1, "trap": "labelling every AI project as GenAI", "explanation": "<p>Drafting synopses (A) and creating promotional images (D) both produce new content, which is what GenAI does.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.2; Business judgement", "correct": ["A", "D"], "type": "MR", "optionRationales": {"B": "Predicting cancellations is a traditional ML prediction (churn) task.", "C": "Ranking shows for each viewer is a recommendation task.", "E": "Flagging unusual error spikes is anomaly detection.", "A": "", "D": ""}, "id": "D1-Q12", "topic": "AI vs ML vs GenAI", "label": "1.1.2 · AI vs ML vs GenAI"}, {"n": 13, "scenario": "Manufacturing", "situation": "<p>An industrial equipment manufacturer uses a foundation model (FM) to draft technical service bulletins. Engineers report that the drafts do not follow the company's writing style and use generic terms instead of company-specific terminology. The style and terminology have not changed in years. The company has thousands of approved bulletins that can serve as examples.<\/p>", "question": "Which solution will meet these requirements?", "options": [{"letter": "A", "text": "Connect the model to a live database of current spare parts prices."}, {"letter": "B", "text": "Shorten the prompts to reduce the number of tokens per request."}, {"letter": "C", "text": "Fine-tune the model on the company's approved service bulletins."}, {"letter": "D", "text": "Add a disclaimer that drafts might not match the company style."}], "skill": "1.3.3", "objective": "1.3", "domain": 1, "trap": "using retrieval when the gap is style, not current facts", "explanation": "<p>The problem is consistent writing style and terminology, which have been stable for years, and the company has thousands of approved examples. Fine-tuning adapts the model's behaviour to that style. Retrieval suits changing facts, which is not the issue here.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.3.3; Business judgement", "correct": ["C"], "type": "MC", "optionRationales": {"A": "Connecting to live prices adds current facts, but the complaint is about style and terminology.", "B": "Shorter prompts reduce cost but give the model less guidance, which makes the style problem worse.", "D": "A disclaimer admits the problem without fixing it.", "C": ""}, "id": "D1-Q13", "topic": "RAG and fine-tuning", "label": "1.3.3 · RAG and fine-tuning"}, {"n": 14, "scenario": "Professional services", "situation": "<p>A consulting firm discovers that employees use several public generative AI (GenAI) tools to summarise client documents. The firm has not told employees which tools are allowed. Some employees avoid AI entirely because they are unsure of the rules.<\/p>", "question": "What should the firm do FIRST?", "options": [{"letter": "A", "text": "Block every GenAI website on the corporate network until further notice."}, {"letter": "B", "text": "Wait for a security incident before setting a policy on AI tool use."}, {"letter": "C", "text": "Publish a list that classifies tools as approved, blocked, or under evaluation."}, {"letter": "D", "text": "Ask each team to choose and pay for its own preferred GenAI tool."}], "skill": "1.2.4", "objective": "1.2", "domain": 1, "trap": "responding to shadow AI with a blanket ban", "explanation": "<p>The root cause is that employees do not know which tools are allowed. A transparent classification of tools (approved, blocked, under evaluation) gives clear guidance, reduces shadow AI, and lets cautious employees use approved tools with confidence.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.2.4; Business judgement", "correct": ["C"], "type": "MC", "optionRationales": {"A": "A blanket block tends to push usage onto personal devices and stops legitimate productivity gains.", "B": "Waiting for an incident leaves client data exposed in the meantime.", "D": "Letting each team pick its own tool spreads ungoverned tools further.", "C": ""}, "id": "D1-Q14", "topic": "Tool classification and shadow AI", "label": "1.2.4 · Tool classification and shadow AI"}, {"n": 15, "scenario": "Public sector", "situation": "<p>A government agency is setting up an AI program across several departments. The agency wants to adopt a management system for AI that defines policies, roles, risk processes, and continual improvement. The management system must be able to be independently certified.<\/p>", "question": "Which standard will meet these requirements?", "options": [{"letter": "A", "text": "ISO/IEC 23053"}, {"letter": "B", "text": "ISO/IEC 27001"}, {"letter": "C", "text": "ISO/IEC 22989"}, {"letter": "D", "text": "ISO/IEC 42001"}], "skill": "1.1.6", "objective": "1.1", "domain": 1, "trap": "confusing AI vocabulary standards with the AI management system standard", "explanation": "<p>ISO/IEC 42001 is the international standard for an AI management system. It covers policies, roles, risk processes, and continual improvement, and organisations can be certified against it.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.6; <a href=\"https://www.iso.org/standard/81230.html\" target=\"_blank\" rel=\"noopener\">https://www.iso.org/standard/81230.html<\/a>", "correct": ["D"], "type": "MC", "optionRationales": {"A": "ISO/IEC 23053 describes a framework for AI systems that use ML. It supports shared terminology but is not a certifiable management system.", "B": "ISO/IEC 27001 is a certifiable management system for information security, not for AI.", "C": "ISO/IEC 22989 defines AI concepts and terminology. It is not a management system standard.", "D": ""}, "id": "D1-Q15", "topic": "Global AI frameworks (ISO/IEC)", "label": "1.1.6 · Global AI frameworks (ISO/IEC)"}, {"n": 16, "scenario": "Energy", "situation": "<p>An energy company operates hundreds of wind turbines. Each turbine sends sensor readings such as vibration and temperature. The company has 5 years of sensor data and maintenance records that show when parts failed. The company wants to schedule maintenance before parts fail.<\/p>", "question": "Which AI solution will meet these requirements?", "options": [{"letter": "A", "text": "Generative AI (GenAI) to write maintenance reports"}, {"letter": "B", "text": "Recommendation systems to suggest replacement part suppliers"}, {"letter": "C", "text": "Natural language processing (NLP) to read technician notes"}, {"letter": "D", "text": "Prediction models to forecast likely part failures"}], "skill": "1.1.1", "objective": "1.1", "domain": 1, "trap": "picking a related AI capability that does not address the goal", "explanation": "<p>The company has years of sensor data linked to known failures and wants to act before parts fail. Prediction models learn from that history to forecast which parts are likely to fail and when.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.1; Business judgement", "correct": ["D"], "type": "MC", "optionRationales": {"A": "Writing reports with GenAI does not tell the company which parts are about to fail.", "B": "Suggesting suppliers is a procurement task. It does not schedule maintenance ahead of failure.", "C": "Reading technician notes could add context, but the core goal is forecasting failures from sensor data.", "D": ""}, "id": "D1-Q16", "topic": "Core AI concepts", "label": "1.1.1 · Core AI concepts"}, {"n": 17, "scenario": "Banking", "situation": "<p>A bank uses a machine learning (ML) model to assess credit card applications. The model lifecycle includes several steps.<\/p>", "question": "Which step describes inference?", "options": [{"letter": "A", "text": "The model produces a risk score for a new application."}, {"letter": "B", "text": "The team feeds past applications and outcomes into the model."}, {"letter": "C", "text": "The team collects 5 years of approved and declined applications."}, {"letter": "D", "text": "The team compares model predictions against a held-out test set."}], "skill": "1.1.1", "objective": "1.1", "domain": 1, "trap": "confusing inference with training or testing", "explanation": "<p>Inference is when a trained model is used to make a prediction on new data. Producing a risk score for a new application is inference.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.1; Business judgement", "correct": ["A"], "type": "MC", "optionRationales": {"B": "Feeding past applications and outcomes into the model is training.", "C": "Collecting historical applications is data collection, which happens before training.", "D": "Comparing predictions against a held-out test set is evaluation (testing).", "A": ""}, "id": "D1-Q17", "topic": "Core AI concepts", "label": "1.1.1 · Core AI concepts"}, {"n": 18, "scenario": "Logistics", "situation": "<p>A logistics company is deciding which tasks to automate with machine learning (ML) and which tasks to automate with fixed business rules.<\/p>", "question": "Which TWO tasks are BEST suited to ML? (Select TWO.)", "options": [{"letter": "A", "text": "Estimating delivery arrival times from traffic, weather, and route history"}, {"letter": "B", "text": "Sending a pickup confirmation email when a booking is created"}, {"letter": "C", "text": "Charging a fixed surcharge for parcels over a set weight"}, {"letter": "D", "text": "Identifying shipments with unusual delays compared with similar routes"}, {"letter": "E", "text": "Assigning parcels to depots based on a published postcode table"}], "skill": "1.2.1", "objective": "1.2", "domain": 1, "trap": "applying ML to tasks with fixed, known logic", "explanation": "<p>Estimating arrival times (A) depends on many changing factors and learned patterns. Spotting unusual delays compared with similar routes (D) needs the system to learn what normal looks like. Both are hard to capture in fixed rules.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.2.1; Business judgement", "correct": ["A", "D"], "type": "MR", "optionRationales": {"B": "Sending an email when a booking is created is a simple trigger. A rule handles it reliably.", "C": "A surcharge above a set weight is a fixed threshold. ML adds cost with no benefit.", "E": "A published postcode table is a lookup. Rules handle it exactly.", "A": "", "D": ""}, "id": "D1-Q18", "topic": "Rules vs AI", "label": "1.2.1 · Rules vs AI"}, {"n": 19, "scenario": "Insurance", "situation": "<p>An insurance company wants to automate claims handling. Each claim requires document review, a policy coverage check, a fraud risk check, and a customer update. The company wants each task handled by a specialised component. Complex claims must go to a human adjuster.<\/p>", "question": "Which solution will meet these requirements?", "options": [{"letter": "A", "text": "A single rule-based workflow that processes every claim in one fixed order"}, {"letter": "B", "text": "Multiple specialised AI agents under an orchestrator with human escalation"}, {"letter": "C", "text": "A GenAI chat assistant that answers customer questions about claim status"}, {"letter": "D", "text": "A classification model that labels claims as simple or complex only"}], "skill": "1.2.2", "objective": "1.2", "domain": 1, "trap": "choosing a single tool for a multi-step workflow", "explanation": "<p>The company wants a specialised component for each task and human handling of complex claims. Multiple agents, each focused on one task and coordinated by an orchestrator, match that design, and escalation keeps a human involved for complex claims.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.2.2; <a href=\"https://aws.amazon.com/what-is/ai-agents/\" target=\"_blank\" rel=\"noopener\">https://aws.amazon.com/what-is/ai-agents/<\/a>", "correct": ["B"], "type": "MC", "optionRationales": {"A": "A single fixed workflow cannot adapt to claim variability and has no specialised components.", "C": "A chat assistant answers customer questions but does not review documents or check coverage.", "D": "Classifying claims as simple or complex is one step. It does not handle the rest of the claim.", "B": ""}, "id": "D1-Q19", "topic": "AI agents", "label": "1.2.2 · AI agents"}, {"n": 20, "scenario": "Retail", "situation": "<p>A retail company with stores in three countries trains a model to forecast demand by product category. Each country team labelled products with its own category names. As a result, the same product appears under different categories in the data. The forecasts are unreliable for categories that span countries.<\/p>", "question": "What is the MOST likely cause of the unreliable forecasts?", "options": [{"letter": "A", "text": "The model needs several more years of sales history to learn seasonal trends."}, {"letter": "B", "text": "The model was trained in one region and deployed in another region."}, {"letter": "C", "text": "Product categories were labelled inconsistently across the data sources."}, {"letter": "D", "text": "The forecasts were generated in batch instead of in real time."}], "skill": "1.1.4", "objective": "1.1", "domain": 1, "trap": "asking for more data when the existing data is inconsistent", "explanation": "<p>The same product sits in different categories depending on the country. The model therefore learns from mislabelled groupings, so forecasts fail for categories that span countries. Inconsistent labels are a data quality issue that must be fixed before more modelling effort helps.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.4; Business judgement", "correct": ["C"], "type": "MC", "optionRationales": {"A": "More history does not fix categories that mean different things in each country.", "B": "Nothing in the stem says the model was trained in one region and deployed in another.", "D": "Batch versus real-time timing affects how fresh forecasts are, not whether categories are consistent.", "C": ""}, "id": "D1-Q20", "topic": "Data quality", "label": "1.1.4 · Data quality"}, {"n": 21, "scenario": "Human resources", "situation": "<p>A company with 20,000 employees wants a generative AI (GenAI) assistant that answers questions about HR policies. The policies are updated every month. Employees must be able to see which policy document each answer came from.<\/p>", "question": "Which solution will meet these requirements with the LEAST operational overhead?", "options": [{"letter": "A", "text": "Use Amazon Bedrock Knowledge Bases to retrieve current policy content."}, {"letter": "B", "text": "Fine-tune a foundation model (FM) on the updated policies every month."}, {"letter": "C", "text": "Train a new custom model from scratch on all past HR documents."}, {"letter": "D", "text": "Paste a summary of every policy into the system prompt each month."}], "skill": "1.3.3", "objective": "1.3", "domain": 1, "trap": "re-training to keep frequently changing facts current", "explanation": "<p>The policies change monthly and answers must show their source document. Retrieval Augmented Generation (RAG), offered as a managed capability through Amazon Bedrock Knowledge Bases, retrieves current policy content at question time and can return the source, with no model re-training.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.3.3; <a href=\"https://aws.amazon.com/bedrock/knowledge-bases/\" target=\"_blank\" rel=\"noopener\">https://aws.amazon.com/bedrock/knowledge-bases/<\/a>", "correct": ["A"], "type": "MC", "optionRationales": {"B": "Monthly fine-tuning is costly and slow, and it does not reliably show which document an answer came from.", "C": "Training a model from scratch is the highest-overhead option and still goes out of date.", "D": "Policy summaries lose detail and do not show employees the source document.", "A": ""}, "id": "D1-Q21", "topic": "RAG and fine-tuning", "label": "1.3.3 · RAG and fine-tuning"}, {"n": 22, "scenario": "Food manufacturing", "situation": "<p>A food manufacturer uses a computer vision model to detect defective packages on its production line. The model was trained on images of the original packaging. Last month, the company introduced a new package design. Since then, the model has rejected many packages that have no defects.<\/p>", "question": "What is the MOST likely cause of this issue?", "options": [{"letter": "A", "text": "The production line cameras need a higher image resolution."}, {"letter": "B", "text": "The model needs a larger number of parameters to handle images."}, {"letter": "C", "text": "The original training images contained too many examples of defects."}, {"letter": "D", "text": "The new packaging differs from the images the model was trained on."}], "skill": "1.2.3", "objective": "1.2", "domain": 1, "trap": "blaming hardware or model size for a data change", "explanation": "<p>False rejections began right after the package design changed. The production images no longer look like the training images, so the model treats the new design as defective. This is drift caused by a change in input data, and the fix is to retrain with images of the new packaging.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.2.3; Business judgement", "correct": ["D"], "type": "MC", "optionRationales": {"A": "Camera resolution did not change, and the timing points to the new design.", "B": "Model size is not the issue. A larger model trained on old images would make the same mistake.", "C": "The model worked well before the change, so the original training mix is not the cause.", "D": ""}, "id": "D1-Q22", "topic": "Monitoring and model drift", "label": "1.2.3 · Monitoring and model drift"}, {"n": 23, "scenario": "Marketing", "situation": "<p>A marketing team uses a generative AI (GenAI) model to write product email campaigns. The emails often use the wrong brand tone and are formatted differently each time. The team wants more consistent output without changing the model.<\/p>", "question": "Which TWO prompt engineering techniques will meet these requirements? (Select TWO.)", "options": [{"letter": "A", "text": "Include two or three approved emails as examples in the prompt."}, {"letter": "B", "text": "Remove all instructions from the prompt and let the model decide."}, {"letter": "C", "text": "State the required tone and the exact output structure in the prompt."}, {"letter": "D", "text": "Ask the model to write each email in as few words as possible."}, {"letter": "E", "text": "Switch to a model with a larger context window for each request."}], "skill": "1.3.1", "objective": "1.3", "domain": 1, "trap": "changing the model when the prompt is the problem", "explanation": "<p>Including approved emails as examples (A, few-shot prompting) shows the model the expected tone and layout. Stating the tone and output structure explicitly (C) gives clear instructions. Both improve consistency without changing the model.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.3.1; <a href=\"https://aws.amazon.com/what-is/prompt-engineering/\" target=\"_blank\" rel=\"noopener\">https://aws.amazon.com/what-is/prompt-engineering/<\/a>", "correct": ["A", "C"], "type": "MR", "optionRationales": {"B": "Removing instructions makes the output less consistent, not more.", "D": "Asking for fewer words controls length but not tone or format.", "E": "Switching models breaks the constraint, and a larger context window does not fix unclear instructions.", "A": "", "C": ""}, "id": "D1-Q23", "topic": "Prompt engineering", "label": "1.3.1 · Prompt engineering"}, {"n": 24, "scenario": "Travel", "situation": "<p>A travel company built a generative AI (GenAI) assistant for its call centre agents. Every request includes the full 600-page travel policy manual in the prompt. Agents report slow responses, and costs are higher than expected. The company wants to reduce response time and cost while keeping answers accurate.<\/p>", "question": "Which solution will meet these requirements?", "options": [{"letter": "A", "text": "Add more call centre agents to handle the slower response times."}, {"letter": "B", "text": "Retrieve only the policy sections relevant to each question."}, {"letter": "C", "text": "Remove the policy manual and rely on the model's training data."}, {"letter": "D", "text": "Ask agents to type shorter questions into the assistant."}], "skill": "1.3.2", "objective": "1.3", "domain": 1, "trap": "removing context instead of reducing it", "explanation": "<p>Sending the whole manual with every request uses a large number of input tokens, which raises cost and slows responses. Retrieving only the relevant sections keeps the content the model needs while cutting tokens per request.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.3.2; <a href=\"https://aws.amazon.com/what-is/retrieval-augmented-generation/\" target=\"_blank\" rel=\"noopener\">https://aws.amazon.com/what-is/retrieval-augmented-generation/<\/a>", "correct": ["B"], "type": "MC", "optionRationales": {"A": "More agents does not make the assistant faster or cheaper.", "C": "Removing the manual cuts tokens but loses accuracy, because the model's training data does not contain the company's policies.", "D": "The question is a small part of the prompt. The manual drives the token count.", "B": ""}, "id": "D1-Q24", "topic": "Tokens and context windows", "label": "1.3.2 · Tokens and context windows"}, {"n": 25, "scenario": "Public sector", "situation": "<p>A government agency wants to analyse 15 years of benefit applications. Recent applications are stored as fields in a database. Older applications exist only as scanned paper forms that include handwritten notes.<\/p>", "question": "Which step is required before the older applications can be analysed with the recent data?", "options": [{"letter": "A", "text": "Convert the database records into scanned images."}, {"letter": "B", "text": "Delete the older forms to avoid inconsistent formats."}, {"letter": "C", "text": "Extract the text and fields from the scanned forms."}, {"letter": "D", "text": "Purchase a larger database to store the scanned images."}], "skill": "1.1.3", "objective": "1.1", "domain": 1, "trap": "discarding unstructured data instead of preparing it", "explanation": "<p>The scanned forms are unstructured images. Text and fields must be extracted (for example, with document extraction) before they can be combined with the structured database records for analysis.<\/p>", "source": "AWS exam guide AIB-C01 Skill 1.1.3; Business judgement", "correct": ["C"], "type": "MC", "optionRationales": {"A": "Converting structured records into images makes the data harder to analyse, not easier.", "B": "Deleting the older forms throws away 15 years of useful history.", "D": "More storage does not make the scanned forms analysable.", "C": ""}, "id": "D1-Q25", "topic": "Structured vs unstructured data", "label": "1.1.3 · Structured vs unstructured data"}]};
+</script>
+<script>
+"use strict";
+const C = CONFIG;
+const STORAGE_KEY = C.storageKey;
+const LIMIT = C.timeLimitMin * 60;
+const POOL = {};
+C.questions.forEach(q => { POOL[q.id] = q; });
+const $ = id => document.getElementById(id);
+const WORDS = {1:"one",2:"two",3:"three"};
+
+let S = null;               // persisted attempt state
+let pending = {};           // unconfirmed multiple-response selections (not persisted)
+let timerId = null;
+let running = false;
+let chosenMode = C.defaultMode || "mock";
+let reviewFilter = "all";
+
+/* ---------- helpers ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function drawOrder(){
+  if(!C.draw) return C.questions.map(q => q.id);
+  let ids = [];
+  Object.keys(C.draw).forEach(d => {
+    const pool = shuffle(C.questions.filter(q => String(q.domain) === d).map(q => q.id));
+    ids = ids.concat(pool.slice(0, C.draw[d]));
+  });
+  return shuffle(ids);
+}
+function freshState(mode){ return {v:1, mode, order:drawOrder(), answers:{}, flagged:[], idx:0, seconds:0, submitted:false, started:false, ts:Date.now()}; }
+function total(){ return S.order.length; }
+function cur(){ return POOL[S.order[S.idx]]; }
+function fmt(s){ s=Math.max(0,Math.floor(s)); const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
+function isCorrect(q){ const a=S.answers[q.id]; if(!a || a.length!==q.correct.length) return false; return q.type==="HS" ? a.every((x,i) => x===q.correct[i]) : a.every(x => q.correct.includes(x)); }
+function rowsRight(q){ const a=S.answers[q.id]||[]; return q.correct.filter((c,i) => a[i]===c).length; }
+function fmtAns(q, a){ if(!a) return "none"; return q.type==="HS" ? a.map((x,i) => (i+1)+" "+(x||"–")).join("; ") : a.join(", "); }
+function revealed(q){ return S.submitted || (S.mode==="practice" && !!S.answers[q.id]); }
+function isFlagged(id){ return S.flagged.includes(id); }
+function answeredCount(){ return S.order.filter(id => S.answers[id]).length; }
+function typeLabel(q){ return q.type==="HS" ? "Hotspot · "+q.rows.length+" rows" : q.type==="MR" ? "Choose "+WORDS[q.correct.length] : "Choose one"; }
+function md(s){ return String(s||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>"); }
+function groupKey(q){ return String(C.groupBy==="domain" ? q.domain : q.objective); }
+
+/* ---------- persistence ---------- */
+function saveState(){ if(!S) return; S.ts=Date.now(); try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){} }
+function loadSaved(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.order) || !s.order.length || !s.order.every(id => POOL[id])) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function clearSaved(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
+function maybeOfferRestore(){
+  const s = loadSaved();
+  if(!s || !s.started) return;
+  if(s.submitted){ S = s; chosenMode = s.mode; buildSidebar(); showSummary(); return; }
+  $("restoreText").innerHTML = "<strong>Unfinished attempt found</strong> ("+(s.mode==="practice"?"Practice":"Mock")+" mode, "+
+    s.order.filter(id => s.answers[id]).length+" of "+s.order.length+" answered, "+fmt(s.seconds)+" elapsed, saved "+new Date(s.ts).toLocaleString()+").";
+  $("restoreBanner").hidden = false;
+}
+function doRestore(){
+  const s = loadSaved(); if(!s){ dismissRestore(); return; }
+  S = s; chosenMode = s.mode; $("restoreBanner").hidden = true;
+  buildSidebar(); goto(S.idx || 0); startTimer();
+}
+function dismissRestore(){ clearSaved(); $("restoreBanner").hidden = true; }
+
+/* ---------- screens ---------- */
+function show(which){
+  ["startScreen","questionScreen","summaryScreen"].forEach(id => { $(id).hidden = (id !== which); });
+  const inExam = which !== "startScreen";
+  $("prevBtn").hidden = $("nextBtn").hidden = !inExam || which==="summaryScreen";
+  $("submitBtn").hidden = !inExam || S.submitted;
+  $("reviewBtn").hidden = !(S && S.submitted && which==="questionScreen");
+  updateTopbar();
+}
+function updateTopbar(){
+  const m = S ? S.mode : chosenMode;
+  const b = $("modeBadge");
+  b.textContent = m==="practice" ? "Practice" : "Mock";
+  b.className = "mode-badge " + m;
+  $("counter").textContent = (S && S.started && !$("questionScreen").hidden) ? (S.idx+1)+" / "+total() : "";
+  $("timerText").textContent = fmt(S ? S.seconds : 0);
+  $("timerBtn").textContent = running ? "Pause" : "Resume";
+  $("timerBtn").disabled = !S || !S.started || S.submitted;
+  const t = $("timer"); const left = LIMIT - (S ? S.seconds : 0);
+  t.classList.toggle("warn", !!S && S.started && !S.submitted && left <= 300 && left > 0);
+  t.classList.toggle("over", !!S && left <= 0);
+}
+function pickMode(m){
+  chosenMode = m;
+  $("optPractice").classList.toggle("sel", m==="practice");
+  $("optMock").classList.toggle("sel", m==="mock");
+  if(!S || !S.started) updateTopbar();
+}
+function switchMode(){
+  const next = (S ? S.mode : chosenMode) === "practice" ? "mock" : "practice";
+  if(S && S.started && !S.submitted){
+    if(!confirm("Switch to "+(next==="practice"?"Practice":"Mock exam")+" mode? Modes can't be mixed in one attempt, so this resets your current progress.")) return;
+  }
+  stopTimer(); clearSaved(); S = freshState(next); pending = {};
+  pickMode(next); buildSidebar(); show("startScreen");
+}
+function startExam(){
+  stopTimer(); clearSaved(); pending = {};
+  S = freshState(chosenMode); S.started = true; saveState();
+  buildSidebar(); goto(0); startTimer();
+}
+
+/* ---------- timer ---------- */
+function startTimer(){
+  if(S.submitted) return;
+  stopTimer(); running = true;
+  timerId = setInterval(() => {
+    S.seconds++;
+    if(S.seconds % 5 === 0) saveState();
+    if(S.seconds >= LIMIT){ S.seconds = LIMIT; timeUp(); }
+    updateTopbar();
+  }, 1000);
+  updateTopbar(); renderPause();
+}
+function stopTimer(){ if(timerId) clearInterval(timerId); timerId = null; running = false; }
+function toggleTimer(){
+  if(!S || !S.started || S.submitted) return;
+  if(running){ stopTimer(); saveState(); } else startTimer();
+  updateTopbar(); renderPause();
+}
+function renderPause(){
+  const old = document.querySelector(".paused-cover"); if(old) old.remove();
+  if(S && S.started && !S.submitted && !running && !$("questionScreen").hidden){
+    const d = document.createElement("div"); d.className = "paused-cover";
+    d.innerHTML = "<h3>Timer paused</h3><p>Questions are hidden while paused.</p><button class='btn primary' onclick='toggleTimer()'>Resume</button>";
+    $("questionScreen").appendChild(d);
+  }
+}
+function timeUp(){
+  stopTimer();
+  S.submitted = true; saveState();
+  $("modalTitle").textContent = "Time is up";
+  $("modalText").textContent = "The "+C.timeLimitMin+"-minute limit has been reached, so your exam was submitted automatically with "+answeredCount()+" of "+total()+" answered.";
+  $("modalRow").innerHTML = "<button class='btn primary' onclick='closeModal()'>See results</button>";
+  $("modal").hidden = false;
+  showSummary();
+}
+
+/* ---------- sidebar ---------- */
+function buildSidebar(){
+  $("totalCount").textContent = total();
+  $("qlist").innerHTML = S.order.map((id,i) => {
+    const q = POOL[id];
+    return "<button class='qbtn' id='qb"+i+"' onclick='goto("+i+")'><span class='dot'></span><span class='qn'>Q"+(i+1)+"</span>"+
+      "<span class='lbl' title='"+q.scenario.replace(/'/g,"&#39;")+"'>"+q.scenario+"</span>"+(q.type==="MR"?"<span class='typ' title='Multiple-response: choose "+WORDS[q.correct.length]+" answers'>MR</span>":q.type==="HS"?"<span class='typ' title='Hotspot: answer every row'>HS</span>":"")+"<span class='flag'>&#9873;</span></button>";
+  }).join("");
+  updateSidebar();
+}
+function updateSidebar(){
+  if(!S) return;
+  S.order.forEach((id,i) => {
+    const b = $("qb"+i); if(!b) return; const q = POOL[id];
+    const ans = !!S.answers[id];
+    const rev = revealed(q);
+    b.className = "qbtn" + (i===S.idx && !$("questionScreen").hidden ? " active" : "") +
+      (ans && !rev ? " answered" : "") + (rev && ans && isCorrect(q) ? " is-correct" : "") +
+      (rev && (ans || S.submitted) && !isCorrect(q) ? " is-wrong" : "") + (isFlagged(id) ? " flagged" : "");
+  });
+  const n = answeredCount();
+  $("answeredCount").textContent = n;
+  $("progressFill").style.width = (100*n/total())+"%";
+}
+function toggleSidebar(){ $("sidebar").classList.toggle("open"); }
+
+/* ---------- question ---------- */
+function goto(i){
+  if(!S || !S.started) return;
+  S.idx = Math.max(0, Math.min(total()-1, i));
+  show("questionScreen"); renderQuestion(); updateSidebar(); saveState();
+  $("sidebar").classList.remove("open");
+  const b = $("qb"+S.idx); if(b) b.scrollIntoView({block:"nearest"});
+}
+function navigate(d){ goto(S.idx + d); }
+
+function optionHTML(q, o, chosen, rev, interactive){
+  const isC = q.correct.includes(o.letter);
+  const picked = chosen.includes(o.letter);
+  let cls = "opt" + (q.type==="MR" ? " mr" : "");
+  let tag = "";
+  if(rev){
+    cls += " locked show-rat";
+    if(isC && picked){ cls += " correct"; tag = "Correct"; }
+    else if(isC){ cls += (S.answers[q.id] ? " missed" : " correct"); tag = S.answers[q.id] ? "Missed" : "Correct answer"; }
+    else if(picked){ cls += " wrong"; tag = "Your answer"; }
+    else cls += " dim";
+  } else {
+    if(picked) cls += " selected";
+    if(!interactive) cls += " locked";
+  }
+  const click = interactive ? " onclick=\"pickOption('"+o.letter+"')\"" : "";
+  const rt = q.optionRationales[o.letter]; const rat = (rev && rt) ? "<div class='rat'>"+rt+"</div>" : "";
+  return "<button class='"+cls+"'"+click+"><span class='ltr'>"+o.letter+"</span><span class='body'>"+o.text+
+    (tag ? "<span class='tag'>"+tag+"</span>" : "")+rat+"</span></button>";
+}
+function hsHTML(q, chosen, rev, interactive){
+  let h = "<div class='hs'>";
+  q.rows.forEach((row,i) => {
+    const pick = chosen[i];
+    const rowCls = rev ? (pick===q.correct[i] ? " ok" : " bad") : "";
+    h += "<div class='hs-row"+rowCls+"'><span class='hs-n'>"+(i+1)+"</span><div class='hs-text'>"+row;
+    if(rev && S.answers[q.id] && pick!==q.correct[i]) h += "<div class='yours'>Your answer: "+(pick||"none")+"</div>";
+    if(rev && q.rowRationales[i]) h += "<div class='rat'>"+q.rowRationales[i]+"</div>";
+    h += "</div><div class='hs-ch'>";
+    q.choices.forEach((c,ci) => {
+      let cls = "";
+      if(rev){ cls = c===q.correct[i] ? "right" : (c===pick ? "wrongpick" : "muted"); }
+      else if(c===pick) cls = "sel";
+      h += "<button class='"+cls+"' "+(interactive ? "onclick='pickHS("+i+","+ci+")'" : "disabled")+">"+c+"</button>";
+    });
+    h += "</div></div>";
+  });
+  return h + "</div>";
+}
+function explainHTML(q){
+  const ans = S.answers[q.id];
+  const ok = isCorrect(q);
+  const head = !ans ? "Not answered" : ok ? "Correct" : "Incorrect";
+  const gname = C.groupNames[groupKey(q)] || groupKey(q);
+  const partial = (q.type==="HS" && ans && !ok) ? " ("+rowsRight(q)+" of "+q.rows.length+" rows right)" : "";
+  return "<div class='explain "+(ok?"ok":"bad")+"'><h4>"+head+partial+" &middot; Answer: "+fmtAns(q, q.correct)+"</h4>"+
+    "<p><strong>Deciding detail:</strong></p>"+q.explanation+
+    "<div class='k'><strong>Skill "+q.label+"</strong> &middot; Task "+q.objective+": "+(C.objectiveNames[q.objective]||"")+"</div>"+
+    (q.trap ? "<div class='k'><strong>Trap:</strong> "+q.trap+"</div>" : "")+
+    (q.source ? "<div class='k'><strong>Source:</strong> "+q.source+"</div>" : "")+
+    (C.groupBy==="domain" && !C.fixedPaper ? "<div class='k'>From "+gname+", question "+q.n+" in the domain file.</div>" : "")+
+    "</div>";
+}
+function renderQuestion(){
+  const q = cur();
+  const ans = S.answers[q.id];
+  const rev = revealed(q);
+  const interactive = !ans && !S.submitted;
+  const chosen = ans || pending[q.id] || [];
+  let h = "<div class='card'>";
+  h += "<div class='q-meta'>"+(q.scenario ? "<span class='pill'>"+q.scenario+"</span>" : "")+"<span class='pill type'>"+typeLabel(q)+"</span>";
+  if(C.groupBy==="domain") h += "<span class='pill src'>Domain "+q.domain+"</span>";
+  h += "<button class='flag-btn"+(isFlagged(q.id)?" on":"")+"' onclick='toggleFlag()'>&#9873; "+(isFlagged(q.id)?"Flagged":"Flag for review")+"</button></div>";
+  h += "<div class='qnum'>Question "+(S.idx+1)+" of "+total()+"</div>";
+  h += "<div class='situation'>"+q.situation+"</div><div class='qline'>"+q.question+"</div>";
+  if(q.type==="HS"){
+    h += hsHTML(q, chosen, rev, interactive);
+    if(interactive){
+      const n = chosen.filter(x => x).length, k = q.rows.length;
+      h += "<div class='mr-bar'><span>Answered "+n+" of "+k+" rows</span><button class='btn primary' "+(n===k?"":"disabled")+" onclick='confirmHS()'>Confirm answer</button></div>";
+    }
+  } else h += q.options.map(o => optionHTML(q, o, chosen, rev, interactive)).join("");
+  if(q.type==="MC" && interactive){
+    const sel = chosen[0];
+    h += "<div class='mr-bar'><span>"+(sel ? "Selected "+sel : "Choose one answer")+"</span><button class='btn primary' "+(sel?"":"disabled")+" onclick='confirmMC()'>Confirm answer</button></div>";
+  }
+  if(q.type==="MR" && interactive){
+    const k = q.correct.length, n = chosen.length;
+    h += "<div class='mr-bar'><span>Selected "+n+" of "+k+"</span><button class='btn primary' "+(n===k?"":"disabled")+" onclick='confirmMR()'>Confirm answer</button></div>";
+  }
+  if(ans && !rev) h += "<div class='mr-bar'>Answer locked. Feedback appears after you submit.</div>";
+  if(rev) h += explainHTML(q);
+  h += "<div class='qnav-bottom'><button class='btn' onclick='navigate(-1)' "+(S.idx===0?"disabled":"")+">&larr; Previous</button>"+
+       "<button class='btn' onclick='navigate(1)' "+(S.idx===total()-1?"disabled":"")+">Next &rarr;</button></div></div>";
+  $("qWrap").innerHTML = h;
+  $("questionScreen").scrollTop = 0;
+  updateTopbar(); renderPause();
+}
+function pickOption(letter){
+  const q = cur();
+  if(S.answers[q.id] || S.submitted) return;
+  if(q.type==="MC"){ pending[q.id] = [letter]; renderQuestion(); return; }
+  const p = pending[q.id] || [];
+  const i = p.indexOf(letter);
+  if(i >= 0) p.splice(i,1);
+  else if(p.length < q.correct.length) p.push(letter);
+  pending[q.id] = p;
+  renderQuestion();
+}
+function pickHS(r, ci){
+  const q = cur();
+  if(S.answers[q.id] || S.submitted) return;
+  const p = pending[q.id] || new Array(q.rows.length).fill(null);
+  p[r] = q.choices[ci];
+  pending[q.id] = p;
+  renderQuestion();
+}
+function confirmHS(){ const q = cur(); const p = pending[q.id] || []; if(p.length === q.rows.length && p.every(x => x)) answer(p.slice()); }
+function confirmMC(){ const q = cur(); const p = pending[q.id] || []; if(p.length === 1) answer(p.slice()); }
+function confirmMR(){ const q = cur(); const p = pending[q.id] || []; if(p.length === q.correct.length) answer(p.slice()); }
+function answer(letters){
+  const q = cur();
+  if(S.submitted || S.answers[q.id]) return;
+  S.answers[q.id] = q.type==="HS" ? letters.slice() : letters.slice().sort();
+  delete pending[q.id];
+  saveState(); renderQuestion(); updateSidebar();
+}
+function toggleFlag(){
+  const id = cur().id; const i = S.flagged.indexOf(id);
+  if(i >= 0) S.flagged.splice(i,1); else S.flagged.push(id);
+  saveState(); renderQuestion(); updateSidebar();
+}
+
+/* ---------- submit ---------- */
+function openModal(){
+  if(!S || !S.started || S.submitted) return;
+  const n = answeredCount(), t = total();
+  $("modalTitle").textContent = "Submit exam?";
+  $("modalText").textContent = "You have answered "+n+" of "+t+"."+(n<t ? " Unanswered questions score as incorrect." : "")+
+    (S.flagged.length ? " "+S.flagged.length+" question(s) are flagged for review." : "");
+  $("modalRow").innerHTML = "<button class='btn' onclick='closeModal()'>Keep going</button><button class='btn primary' onclick='confirmSubmit()'>Submit</button>";
+  $("modal").hidden = false;
+}
+function closeModal(){ $("modal").hidden = true; }
+function confirmSubmit(){ closeModal(); stopTimer(); S.submitted = true; saveState(); showSummary(); }
+
+/* ---------- results ---------- */
+function stats(){
+  const qs = S.order.map(id => POOL[id]);
+  const correct = qs.filter(isCorrect).length;
+  const groups = {};
+  const types = {MC:{c:0,t:0}, MR:{c:0,t:0}, HS:{c:0,t:0}};
+  qs.forEach(q => {
+    const k = groupKey(q);
+    groups[k] = groups[k] || {c:0,t:0};
+    groups[k].t++; types[q.type].t++;
+    if(isCorrect(q)){ groups[k].c++; types[q.type].c++; }
+  });
+  return {qs, correct, incorrect: qs.length-correct, pct: Math.round(1000*correct/qs.length)/10, groups, types};
+}
+function bandClass(p){ return p >= C.passPct ? "g-hi" : p >= 50 ? "g-mid" : "g-lo"; }
+function showSummary(){
+  stopTimer(); updateSidebar();
+  const st = stats();
+  const pass = st.pct >= C.passPct;
+  let h = "<div class='cards'>"+
+    "<button class='scard s' data-f='all' onclick=\"applyReviewFilter('all')\"><b>"+st.pct+"%</b><span>Score</span></button>"+
+    "<button class='scard c' data-f='correct' onclick=\"applyReviewFilter('correct')\"><b>"+st.correct+"</b><span>Correct</span></button>"+
+    "<button class='scard i' data-f='incorrect' onclick=\"applyReviewFilter('incorrect')\"><b>"+st.incorrect+"</b><span>Incorrect or unanswered</span></button>"+
+    "<button class='scard f' data-f='flagged' onclick=\"applyReviewFilter('flagged')\"><b>"+S.flagged.length+"</b><span>Flagged</span></button></div>";
+  h += "<div class='card'><div class='verdict "+(pass?"pass":"fail")+"'>"+(pass?"Above":"Below")+" the "+C.passPct+"% practice threshold</div>"+
+    "<div class='passbar'><div class='fill "+bandClass(st.pct)+"' style='width:"+st.pct+"%'></div><div class='mark' style='left:"+C.passPct+"%'><span>"+C.passPct+"% target</span></div></div>"+
+    "<div class='k' style='font-size:.85em;color:var(--muted)'>"+(S.mode==="practice"?"Practice":"Mock")+" mode &middot; time taken "+fmt(S.seconds)+" of "+C.timeLimitMin+":00 &middot; "+
+    answeredCount()+" of "+total()+" answered. The real exam reports a scaled score (100 to 1,000, pass mark 700); this percentage does not convert to it.</div></div>";
+  h += "<div class='card'><h3 style='margin-top:0'>Score by "+(C.groupBy==="domain"?"domain":"task")+"</h3>";
+  Object.keys(st.groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(k => {
+    const g = st.groups[k]; const p = Math.round(100*g.c/g.t);
+    h += "<div class='grp'><span>"+(C.groupNames[k]||k)+"</span><div class='bar'><div class='"+bandClass(p)+"' style='width:"+p+"%'></div></div><span class='pct'>"+g.c+"/"+g.t+" ("+p+"%)</span></div>";
+  });
+  h += "<h3>Score by item type</h3>";
+  [["MC","Multiple-choice"],["MR","Multiple-response (all-or-nothing)"],["HS","Hotspot (every row right)"]].forEach(([k,lbl]) => {
+    const g = st.types[k]; if(!g.t) return; const p = Math.round(100*g.c/g.t);
+    h += "<div class='grp'><span>"+lbl+"</span><div class='bar'><div class='"+bandClass(p)+"' style='width:"+p+"%'></div></div><span class='pct'>"+g.c+"/"+g.t+" ("+p+"%)</span></div>";
+  });
+  h += "</div>";
+  if(S.flagged.length){
+    h += "<div class='card flaglist'><h3 style='margin-top:0'>Flagged questions</h3>"+
+      S.flagged.map(id => { const i = S.order.indexOf(id); return "<a onclick='goto("+i+")'>Q"+(i+1)+" &middot; "+POOL[id].label+"</a>"; }).join("")+"</div>";
+  }
+  h += "<div class='card'><h3 style='margin-top:0'>Question review</h3><div class='filters'>"+
+    ["all","correct","incorrect","flagged"].map(f => "<button data-f='"+f+"' onclick=\"applyReviewFilter('"+f+"')\">"+f[0].toUpperCase()+f.slice(1)+"</button>").join("")+"</div><div id='rvList'>";
+  st.qs.forEach((q,i) => {
+    const ok = isCorrect(q); const a = S.answers[q.id];
+    h += "<div class='rv' data-ok='"+(ok?1:0)+"' data-fl='"+(isFlagged(q.id)?1:0)+"'><div class='rv-head'><strong>Q"+(i+1)+"</strong>"+(q.scenario ? "<span class='pill'>"+q.scenario+"</span>" : "")+
+      "<span class='pill src'>"+q.label+"</span><span class='pill type'>"+typeLabel(q)+"</span><span class='res "+(ok?"ok":"bad")+"'>"+(ok?"Correct":a?"Incorrect":"Not answered")+"</span>"+
+      (isFlagged(q.id)?"<span style='color:#b07d00'>&#9873;</span>":"")+"<a class='goto' href='#' onclick='goto("+i+");return false'>Open</a></div>"+
+      "<div class='situation'>"+q.situation+"</div><div class='qline'>"+q.question+"</div>"+
+      "<div class='ans'>Your answer: <strong>"+fmtAns(q, a)+"</strong> &middot; Correct: <strong>"+fmtAns(q, q.correct)+"</strong></div>"+
+      (q.type==="HS" ? hsHTML(q, a||[], true, false) : q.options.map(o => optionHTML(q, o, a||[], true, false)).join(""))+explainHTML(q)+"</div>";
+  });
+  h += "</div></div><div class='summary-actions'><button class='btn primary' onclick='restart(true)'>Restart exam</button><button class='btn' onclick='downloadResults()'>Export JSON</button>"+
+    "<a class='btn' href='index.html' style='text-decoration:none'>All practice tests</a></div>";
+  $("sumWrap").innerHTML = h;
+  show("summaryScreen");
+  applyReviewFilter(reviewFilter);
+  $("summaryScreen").scrollTop = 0;
+}
+function applyReviewFilter(f){
+  reviewFilter = f;
+  document.querySelectorAll("#rvList .rv").forEach(el => {
+    const ok = el.dataset.ok==="1", fl = el.dataset.fl==="1";
+    el.hidden = !(f==="all" || (f==="correct" && ok) || (f==="incorrect" && !ok) || (f==="flagged" && fl));
+  });
+  document.querySelectorAll(".filters button, .scard").forEach(b => b.classList.toggle(b.classList.contains("scard")?"active":"on", b.dataset.f===f));
+}
+function restart(ask){
+  if(ask && S && S.started && !confirm("Reset this attempt and clear all saved progress?")) return;
+  stopTimer(); clearSaved(); pending = {}; reviewFilter = "all";
+  S = freshState(S ? S.mode : chosenMode);
+  pickMode(S.mode); buildSidebar(); show("startScreen");
+}
+
+/* ---------- export ---------- */
+function downloadResults(){
+  if(!S) return;
+  const st = stats();
+  const groups = {};
+  Object.keys(st.groups).forEach(k => { groups[C.groupNames[k]||k] = {correct:st.groups[k].c, total:st.groups[k].t}; });
+  const payload = {
+    test: C.title, mode: S.mode, timestamp: new Date().toISOString(), submitted: S.submitted,
+    timeTaken: fmt(S.seconds), timeTakenSeconds: S.seconds, timeLimitMinutes: C.timeLimitMin,
+    answered: answeredCount(), total: total(), correct: st.correct, incorrect: st.incorrect, scorePct: st.pct,
+    passThresholdPct: C.passPct, passed: st.pct >= C.passPct,
+    byItemType: {MC:{correct:st.types.MC.c,total:st.types.MC.t}, MR:{correct:st.types.MR.c,total:st.types.MR.t}, HS:{correct:st.types.HS.c,total:st.types.HS.t}},
+    byGroup: groups,
+    flagged: S.flagged.map(id => S.order.indexOf(id)+1),
+    questions: st.qs.map((q,i) => ({q:i+1, id:q.id, scenario:q.scenario, domain:q.domain, task:q.objective, skill:q.skill, type:q.type,
+      yourAnswer: S.answers[q.id] ? fmtAns(q, S.answers[q.id]) : null, correct:fmtAns(q, q.correct), isCorrect:isCorrect(q), flagged:isFlagged(q.id)}))
+  };
+  const d = new Date(), pad = n => String(n).padStart(2,"0");
+  const name = C.fileSlug+"-results-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+".json";
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- init ---------- */
+function init(){
+  document.title = C.title;
+  $("sbTitle").textContent = C.title; $("sbSub").textContent = C.subtitle;
+  $("tbTitle").textContent = C.shortTitle;
+  $("startTitle").textContent = C.title; $("startLead").textContent = C.lead;
+  $("timerLimit").textContent = C.timeLimitMin+":00";
+  const cnt = t => C.questions.filter(q => q.type===t).length;
+  const facts = [
+    [C.draw ? Object.values(C.draw).reduce((a,b)=>a+b,0) : C.questions.length, "questions"],
+    [cnt("MC")+" / "+cnt("MR"), "multiple-choice / multiple-response"],
+    [C.timeLimitMin+" min", "time limit"],
+    [C.passPct+"%", "practice threshold"]
+  ];
+  $("facts").innerHTML = facts.map(f => "<div class='fact'><b>"+f[0]+"</b><span>"+f[1]+"</span></div>").join("");
+  $("notes").innerHTML = C.notes.map(n => "<li>"+n+"</li>").join("");
+  S = freshState(chosenMode);
+  pickMode(chosenMode); buildSidebar(); show("startScreen");
+  maybeOfferRestore();
+  window.addEventListener("beforeunload", saveState);
+  document.addEventListener("keydown", e => {
+    if($("questionScreen").hidden || !$("modal").hidden || e.target.tagName==="INPUT") return;
+    if(e.key==="ArrowRight") navigate(1);
+    else if(e.key==="ArrowLeft") navigate(-1);
+  });
+}
+init();
+</script>
+</body>
+</html>
