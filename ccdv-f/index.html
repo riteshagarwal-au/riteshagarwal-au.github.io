@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Practice Tests</title>
+<style>
+:root{--navy:#14233a;--bg:#f0f2f5;--blue:#1f5f8a;--blue-2:#4a90d9;--text:#1d2633;--muted:#5d6b7e;--line:#dde3ea;--green:#1e8e4f}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+header{background:var(--navy);color:#fff;padding:32px 16px 28px}
+.in{max-width:1080px;margin:0 auto}
+header h1{margin:0 0 6px;font-size:1.7em}
+header p{margin:0;color:#b9c9dd;max-width:780px}
+main{padding:24px 16px 48px}
+.hero{display:flex;gap:18px;align-items:center;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);padding:20px 22px;margin-bottom:16px;text-decoration:none;color:inherit;border:2px solid transparent;flex-wrap:wrap}
+.hero.alt{background:#f8fafc}
+.hero:hover,.tile:hover{border-color:var(--blue-2)}
+.hero h2{margin:0 0 4px}
+.hero p{margin:0;color:var(--muted)}
+.hero .go{margin-left:auto;background:var(--blue);color:#fff;border-radius:8px;padding:9px 18px;font-weight:600}
+h2.sec{font-size:1.1em;margin:26px 0 4px}
+p.sec-note{margin:0 0 12px;color:var(--muted);font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tile{display:block;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);padding:18px 20px;text-decoration:none;color:inherit;border:2px solid transparent}
+.tile-top{display:flex;justify-content:space-between;font-size:.8em;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.dn{color:var(--blue)} .wt{color:var(--muted)}
+.tile h3{margin:6px 0 4px;font-size:1.05em}
+.meta{margin:0 0 6px;font-size:.85em;color:var(--muted)}
+.focus{margin:0 0 8px;font-size:.85em}
+.st.done{color:var(--green);font-weight:600} .st.prog{color:#a07400;font-weight:600}
+.tile ul{margin:0;padding-left:18px;font-size:.84em;color:var(--muted)}
+.tile li b{color:var(--text)}
+.foot{margin-top:26px;font-size:.85em;color:var(--muted)}
+.foot ul{padding-left:18px}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <p style="margin:0 0 12px"><a href="../exam/" style="color:#b9c9dd;font-size:.9em">&larr; All practice exams</a></p>
+  <h1>CCDV-F Practice Tests</h1>
+  <p>Claude Certified Developer – Foundations (CCDV-F, guide v1.1). Two full-length 70-question mocks weighted to the blueprint, 90 gap questions that cover only what CCDV-F adds beyond CCAR-F and CCAR-P, and the 20 official-style samples. Each test has Practice mode (instant feedback) and Mock mode (feedback after submit).</p>
+</div></header>
+<main><div class="in">
+  <a class="hero" href="ccdvf_full_mock_exam1.html">
+    <div><h2>Full mock exam 1</h2><p>70 questions · 120 minutes · fixed paper weighted to the blueprint · progress: <span class="st" data-key="ccdvf-full-mock1-v1">not started</span></p></div>
+    <span class="go">Start</span>
+  </a>
+<a class="hero" href="ccdvf_full_mock_exam2.html">
+    <div><h2>Full mock exam 2</h2><p>70 questions · 120 minutes · fixed paper weighted to the blueprint · progress: <span class="st" data-key="ccdvf-full-mock2-v1">not started</span></p></div>
+    <span class="go">Start</span>
+  </a>
+<a class="hero alt" href="ccdvf_sample_questions.html">
+    <div><h2>Sample questions</h2><p>20 questions from Sample-questions.pdf · 35 minutes · unofficial answer key · progress: <span class="st" data-key="ccdvf-samples-v1">not started</span></p></div>
+    <span class="go">Start</span>
+  </a>
+  <h2 class="sec">Domain gap tests</h2>
+  <p class="sec-note">Sized by how much each domain adds beyond the Architect exams. Start with the high-gap domains (2, 5, 7).</p>
+  <div class="grid">
+    <a class="tile" href="ccdvf_domain1_agents_workflows.html">
+      <div class="tile-top"><span class="dn">Domain 1</span><span class="wt">17% · gap medium</span></div>
+      <h3>Agents and Workflows</h3>
+      <p class="meta">12 questions · 21 min · progress: <span class="st" data-key="ccdvf-domain1-v1">not started</span></p>
+      <p class="focus">Agent SDK options and setting_sources, hooks as enforcement, harness vs managed runtime, trace diagnosis</p>
+      <ul><li><b>1.1</b> Architecture and runtime selection (4)</li><li><b>1.2</b> Agent SDK construction and hooks (4)</li><li><b>1.3</b> Agent pattern diagnosis (4)</li></ul>
+    </a>
+    <a class="tile" href="ccdvf_domain2_applications_integration.html">
+      <div class="tile-top"><span class="dn">Domain 2</span><span class="wt">20% · gap high</span></div>
+      <h3>Applications and Integration</h3>
+      <p class="meta">16 questions · 28 min · progress: <span class="st" data-key="ccdvf-domain2-v1">not started</span></p>
+      <p class="focus">Streaming events, stop reasons, error classes and retries, Files API, model pinning, platforms</p>
+      <ul><li><b>2.1</b> Messages API mechanics (5)</li><li><b>2.2</b> Application boundary and surface behaviour (3)</li><li><b>2.3</b> Configuration and SDLC integration (3)</li><li><b>2.4</b> Integration resilience (5)</li></ul>
+    </a>
+    <a class="tile" href="ccdvf_domain3_claude_code.html">
+      <div class="tile-top"><span class="dn">Domain 3</span><span class="wt">8% · gap low</span></div>
+      <h3>Claude Code</h3>
+      <p class="meta">8 questions · 15 min · progress: <span class="st" data-key="ccdvf-domain3-v1">not started</span></p>
+      <p class="focus">Permission modes, headless flags, sessions, plugins and marketplaces, extension choice</p>
+      <ul><li><b>3.1</b> Claude Code operation (4)</li><li><b>3.2</b> Claude Code customisation and extension (4)</li></ul>
+    </a>
+    <a class="tile" href="ccdvf_domain4_eval_testing_debugging.html">
+      <div class="tile-top"><span class="dn">Domain 4</span><span class="wt">10% · gap medium</span></div>
+      <h3>Eval, Testing and Debugging</h3>
+      <p class="meta">10 questions · 18 min · progress: <span class="st" data-key="ccdvf-domain4-v1">not started</span></p>
+      <p class="focus">Judge calibration against human labels, integration vs model failures, named failure modes</p>
+      <ul><li><b>4.1</b> Evaluation design (5)</li><li><b>4.2</b> Failure-mode diagnosis (5)</li></ul>
+    </a>
+    <a class="tile" href="ccdvf_domain5_model_selection_optimisation.html">
+      <div class="tile-top"><span class="dn">Domain 5</span><span class="wt">12% · gap high</span></div>
+      <h3>Model Selection and Optimisation</h3>
+      <p class="meta">14 questions · 24 min · progress: <span class="st" data-key="ccdvf-domain5-v1">not started</span></p>
+      <p class="focus">Adaptive thinking and effort, layered cache breakpoints, cost maths, release planning</p>
+      <ul><li><b>5.1</b> Generation mechanics and model options (4)</li><li><b>5.2</b> Model tier selection and release planning (4)</li><li><b>5.3</b> Cost diagnosis and optimisation (6)</li></ul>
+    </a>
+    <a class="tile" href="ccdvf_domain6_prompt_context_engineering.html">
+      <div class="tile-top"><span class="dn">Domain 6</span><span class="wt">15% · gap medium</span></div>
+      <h3>Prompt and Context Engineering</h3>
+      <p class="meta">12 questions · 21 min · progress: <span class="st" data-key="ccdvf-domain6-v1">not started</span></p>
+      <p class="focus">Structured outputs, parse order, Citations API, not-found grounding, context editing</p>
+      <ul><li><b>6.1</b> Context management for long-running sessions (3)</li><li><b>6.2</b> Prompt revision (2)</li><li><b>6.3</b> Structured output and defensive parsing (3)</li><li><b>6.4</b> Grounding and source citation (4)</li></ul>
+    </a>
+    <a class="tile" href="ccdvf_domain7_security_safety.html">
+      <div class="tile-top"><span class="dn">Domain 7</span><span class="wt">8% · gap high (keys)</span></div>
+      <h3>Security and Safety</h3>
+      <p class="meta">10 questions · 18 min · progress: <span class="st" data-key="ccdvf-domain7-v1">not started</span></p>
+      <p class="focus">Server-side proxy, workspace vs admin keys, rotation, monitoring, deterministic guardrails</p>
+      <ul><li><b>7.1</b> Prompt injection and jailbreak defence (3)</li><li><b>7.2</b> Deterministic guardrails and least privilege (3)</li><li><b>7.3</b> API key and credential handling (4)</li></ul>
+    </a>
+    <a class="tile" href="ccdvf_domain8_tools_mcp.html">
+      <div class="tile-top"><span class="dn">Domain 8</span><span class="wt">10% · gap low to medium</span></div>
+      <h3>Tools and MCP</h3>
+      <p class="meta">8 questions · 15 min · progress: <span class="st" data-key="ccdvf-domain8-v1">not started</span></p>
+      <p class="focus">Response shaping, execution side, tool search, MCP server build details, mechanism choice</p>
+      <ul><li><b>8.1</b> Tool design and response shaping (3)</li><li><b>8.2</b> MCP server development and integration (3)</li><li><b>8.3</b> Capability mechanism selection (2)</li></ul>
+    </a></div>
+  <div class="foot">
+    <ul>
+      <li>The practice threshold is 72%. The real exam reports a scaled score (100–1,000, pass at 720), and these percentages do not convert to it.</li>
+      <li>Progress is saved in this browser only. Use Export JSON in any test to keep a copy of your results.</li>
+    </ul>
+  </div>
+</div></main>
+<script>
+document.querySelectorAll(".st").forEach(el => {
+  try {
+    const s = JSON.parse(localStorage.getItem(el.dataset.key) || "null");
+    if (!s || !s.started) return;
+    if (s.submitted) { el.textContent = "submitted"; el.className = "st done"; }
+    else { const n = s.order.filter(id => s.answers[id]).length; el.textContent = n + " of " + s.order.length + " answered"; el.className = "st prog"; }
+  } catch (e) {}
+});
+</script>
+</body>
+</html>

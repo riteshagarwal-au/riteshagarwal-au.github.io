@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Sample Questions</title>
+<style>
+:root{
+  --navy:#14233a; --navy-2:#1b2e4b; --navy-3:#24406a; --bg:#f0f2f5; --card:#ffffff;
+  --blue:#1f5f8a; --blue-2:#4a90d9; --text:#1d2633; --muted:#5d6b7e; --line:#dde3ea;
+  --green:#1e8e4f; --green-bg:#e6f5ec; --red:#c0392b; --red-bg:#fbeaea;
+  --amber:#e0a100; --amber-bg:#fff6dc; --orange:#e67e22;
+  --radius:10px; --shadow:0 1px 3px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+code{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:.88em;background:#eef1f5;border:1px solid #e1e6ed;border-radius:4px;padding:1px 5px;word-break:break-word}
+pre{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:.85em;background:#0f1b2d;color:#dce6f2;border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+table{border-collapse:collapse;margin:10px 0;font-size:.92em;width:100%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f4f6f9}
+a{color:var(--blue)}
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:340px;flex:0 0 340px;background:var(--navy);color:#dbe4ef;display:flex;flex-direction:column;min-height:0}
+.sb-head{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.home{color:#9fb6d1;text-decoration:none;font-size:.82em}
+.home:hover{color:#fff}
+.sidebar h1{font-size:1.02em;margin:8px 0 2px;color:#fff;line-height:1.3}
+.sb-sub{font-size:.8em;color:#9fb6d1}
+.progress{margin-top:12px}
+.progress-label{font-size:.82em;margin-bottom:5px}
+.progress-bar{height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
+#progressFill{height:100%;width:0;background:var(--blue-2);transition:width .25s}
+.sb-actions{display:flex;gap:8px;margin-top:12px}
+.sb-actions button{flex:1;background:var(--navy-2);color:#dbe4ef;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 8px;font-size:.82em}
+.sb-actions button:hover{background:var(--navy-3)}
+.qlist{flex:1;overflow-y:auto;padding:8px 8px 16px;min-height:0}
+.qbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#c9d6e5;border-radius:7px;padding:6px 8px;font-size:.84em;margin-bottom:2px}
+.qbtn:hover{background:var(--navy-2)}
+.qbtn.active{background:var(--navy-3);border-color:var(--blue-2);color:#fff}
+.qbtn .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;border:1.5px solid #6c84a3}
+.qbtn.answered .dot{background:var(--blue-2);border-color:var(--blue-2)}
+.qbtn.is-correct .dot{background:#3ccf7d;border-color:#3ccf7d}
+.qbtn.is-wrong .dot{background:#ff6b5b;border-color:#ff6b5b}
+.qbtn .qn{font-weight:600;min-width:30px}
+.qbtn .flag{color:var(--amber);visibility:hidden}
+.qbtn.flagged .flag{visibility:visible}
+.qbtn .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9fb6d1}
+.qbtn .typ{font-size:.72em;border:1px solid #4a6285;border-radius:4px;padding:0 4px;color:#9fb6d1}
+.qlist::-webkit-scrollbar,.pane::-webkit-scrollbar{width:8px}
+.qlist::-webkit-scrollbar-thumb{background:#2e4769;border-radius:4px}
+.pane::-webkit-scrollbar-thumb{background:#c4cdd8;border-radius:4px}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 18px;flex-wrap:wrap}
+.menu{display:none}
+.icon-btn{background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:1.05em}
+.tb-title{font-weight:600;display:flex;align-items:center;gap:8px;flex:1;min-width:160px}
+.mode-badge{font-size:.72em;font-weight:600;border-radius:20px;padding:2px 10px;border:1px solid;cursor:pointer;background:none}
+.mode-badge.practice{color:var(--green);border-color:var(--green);background:var(--green-bg)}
+.mode-badge.mock{color:var(--blue);border-color:var(--blue);background:#e8f1f8}
+.tb-counter{color:var(--muted);font-size:.9em;min-width:60px}
+.timer{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;background:#f4f6f9;border:1px solid var(--line);border-radius:8px;padding:4px 6px 4px 10px;font-size:.92em}
+.timer.warn{background:var(--amber-bg);border-color:var(--amber);color:#8a6100}
+.timer.over{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.timer button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 9px;font-size:.85em}
+.tb-nav{display:flex;gap:6px}
+.btn{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 13px;color:var(--text)}
+.btn:hover{border-color:var(--blue-2)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#174c70}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pane{flex:1;overflow-y:auto;padding:24px 28px 60px;min-height:0;position:relative}
+.wrap{max-width:900px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px}
+
+/* Start screen */
+.start h2{margin:0 0 6px;font-size:1.45em}
+.start .lead{color:var(--muted);margin:0 0 16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.fact{background:#f4f6f9;border-radius:8px;padding:10px 12px}
+.fact b{display:block;font-size:1.25em;color:var(--blue)}
+.fact span{font-size:.82em;color:var(--muted)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.mode-opt{border:2px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;background:#fff;text-align:left}
+.mode-opt.sel{border-color:var(--blue-2);background:#f2f8fe}
+.mode-opt h3{margin:0 0 4px;font-size:1em}
+.mode-opt p{margin:0;font-size:.86em;color:var(--muted)}
+.restore{background:var(--amber-bg);border:1px solid var(--amber);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.restore p{margin:0;flex:1;min-width:200px}
+.notes{font-size:.86em;color:var(--muted);margin:14px 0 0;padding-left:18px}
+
+/* Question */
+.q-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.pill{font-size:.78em;font-weight:600;border-radius:20px;padding:3px 11px;background:#e8f1f8;color:var(--blue)}
+.pill.type{background:#eef0f4;color:#4b5868}
+.pill.src{background:#f4f6f9;color:var(--muted);font-weight:500}
+.flag-btn{margin-left:auto;background:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 11px;font-size:.85em;color:var(--muted)}
+.flag-btn.on{background:var(--amber-bg);border-color:var(--amber);color:#8a6100}
+.qnum{font-size:.82em;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+.situation p{margin:0 0 10px}
+.situation ul{margin:0 0 10px;padding-left:22px}
+.qline{font-weight:600;margin:12px 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:11px 14px;margin-bottom:9px;color:var(--text);transition:border-color .12s,background .12s}
+.opt:hover:not(.locked){border-color:var(--blue-2);background:#f7fafd}
+.opt .ltr{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid #b7c2cf;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88em;color:#4b5868}
+.opt.mr .ltr{border-radius:6px}
+.opt .body{flex:1}
+.opt .rat{display:none;font-size:.86em;margin-top:6px;color:var(--muted)}
+.opt.show-rat .rat{display:block}
+.opt.selected{border-color:var(--blue-2);background:#f2f8fe}
+.opt.selected .ltr{background:var(--blue-2);border-color:var(--blue-2);color:#fff}
+.opt.locked{cursor:default}
+.opt.correct{border-color:var(--green);background:var(--green-bg)}
+.opt.correct .ltr{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt.wrong .ltr{background:var(--red);border-color:var(--red);color:#fff}
+.opt.missed{border-color:var(--green);border-style:dashed;background:#f3fbf6}
+.opt.missed .ltr{border-color:var(--green);color:var(--green)}
+.opt.dim{opacity:.72}
+.opt .tag{font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-left:6px}
+.opt.correct .tag{color:var(--green)} .opt.wrong .tag{color:var(--red)} .opt.missed .tag{color:var(--green)}
+.hs{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.hs-row{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff}
+.hs-row:last-child{border-bottom:none}
+.hs-row.ok{background:var(--green-bg)} .hs-row.bad{background:var(--red-bg)}
+.hs-n{width:26px;height:26px;border-radius:50%;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82em;color:#4b5868}
+.hs-row.ok .hs-n{background:var(--green);color:#fff} .hs-row.bad .hs-n{background:var(--red);color:#fff}
+.hs-text .rat{font-size:.86em;color:var(--muted);margin-top:5px}
+.hs-text .yours{font-size:.8em;font-weight:700;color:var(--red);margin-top:3px}
+.hs-ch{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hs-ch button{border:1.5px solid var(--line);background:#fff;border-radius:7px;padding:5px 11px;font-size:.85em;color:var(--text);white-space:nowrap}
+.hs-ch button:hover:not(:disabled){border-color:var(--blue-2)}
+.hs-ch button:disabled{cursor:default}
+.hs-ch button.sel{background:var(--blue-2);border-color:var(--blue-2);color:#fff}
+.hs-ch button.right{background:var(--green);border-color:var(--green);color:#fff}
+.hs-ch button.wrongpick{background:var(--red);border-color:var(--red);color:#fff;text-decoration:line-through}
+.hs-ch button.muted{opacity:.45}
+.mr-bar{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-size:.9em;color:var(--muted)}
+.explain{border-left:4px solid var(--blue-2);background:#f6f9fc;border-radius:0 9px 9px 0;padding:14px 16px;margin-top:16px}
+.explain.ok{border-left-color:var(--green)} .explain.bad{border-left-color:var(--red)}
+.explain h4{margin:0 0 8px;font-size:1em}
+.explain p{margin:0 0 8px}
+.explain .k{font-size:.86em;color:var(--muted);margin-top:8px}
+.qnav-bottom{display:flex;justify-content:space-between;margin-top:18px}
+.paused-cover{position:absolute;inset:0;background:rgba(240,242,245,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5}
+.paused-cover h3{margin:0}
+
+/* Summary */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.scard{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;cursor:pointer;border:2px solid transparent;text-align:left}
+.scard.active{border-color:var(--blue-2)}
+.scard b{display:block;font-size:1.7em;line-height:1.2}
+.scard span{font-size:.82em;color:var(--muted)}
+.scard.c b{color:var(--green)} .scard.i b{color:var(--red)} .scard.f b{color:#b07d00} .scard.s b{color:var(--blue)}
+.passbar{position:relative;height:16px;background:#e7ebf0;border-radius:9px;overflow:visible;margin:10px 0 6px}
+.passbar .fill{height:100%;border-radius:9px}
+.passbar .mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--navy)}
+.passbar .mark span{position:absolute;top:-20px;left:-24px;font-size:.72em;color:var(--navy);white-space:nowrap}
+.verdict{font-weight:700;font-size:1.1em}
+.verdict.pass{color:var(--green)} .verdict.fail{color:var(--red)}
+.grp{display:grid;grid-template-columns:minmax(150px,2.2fr) 3fr 70px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f4;font-size:.9em}
+.grp:last-child{border-bottom:none}
+.grp .bar{height:10px;background:#e7ebf0;border-radius:6px;overflow:hidden}
+.grp .bar div{height:100%}
+.grp .pct{text-align:right;font-variant-numeric:tabular-nums}
+.g-hi{background:var(--green)} .g-mid{background:var(--orange)} .g-lo{background:var(--red)}
+.flaglist a{display:inline-block;margin:3px 6px 3px 0;padding:3px 10px;border-radius:14px;background:var(--amber-bg);color:#8a6100;text-decoration:none;font-size:.85em;border:1px solid #f0d27a;cursor:pointer}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 13px;font-size:.85em}
+.filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rv{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.rv-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rv-head .res{font-weight:700;font-size:.85em}
+.rv-head .res.ok{color:var(--green)} .rv-head .res.bad{color:var(--red)}
+.rv-head .goto{margin-left:auto;font-size:.82em}
+.rv .ans{font-size:.88em;color:var(--muted);margin-bottom:8px}
+.rv .opt{padding:8px 12px;margin-bottom:6px;font-size:.93em}
+.summary-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-bg[hidden]{display:none}
+.modal{background:#fff;border-radius:12px;max-width:440px;width:100%;padding:22px 24px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 8px}
+.modal p{margin:0 0 14px;color:var(--muted)}
+.modal .row{display:flex;gap:8px;justify-content:flex-end}
+[hidden]{display:none !important}
+
+@media (max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .sidebar.open{transform:none;box-shadow:4px 0 20px rgba(0,0,0,.3)}
+  .menu{display:inline-block}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .pane{padding:16px 16px 60px}
+  .card{padding:16px}
+  .modes{grid-template-columns:1fr}
+  .grp{grid-template-columns:1fr 70px}
+  .grp .bar{grid-column:1 / -1;order:3}
+  .topbar{padding:8px 12px;gap:8px}
+  .hs-row{grid-template-columns:30px 1fr}
+  .hs-ch{grid-column:1 / -1;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <a class="home" href="index.html">&larr; All CCDV-F practice tests</a>
+      <h1 id="sbTitle"></h1>
+      <div class="sb-sub" id="sbSub"></div>
+      <div class="progress">
+        <div class="progress-label">Answered: <span id="answeredCount">0</span> / <span id="totalCount">0</span></div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+      <div class="sb-actions">
+        <button onclick="downloadResults()">Export JSON</button>
+        <button onclick="restart(true)">Reset</button>
+      </div>
+    </div>
+    <div class="qlist" id="qlist"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" onclick="toggleSidebar()" aria-label="Question list">&#9776;</button>
+      <div class="tb-title"><span id="tbTitle"></span><button class="mode-badge" id="modeBadge" onclick="switchMode()" title="Switch mode"></button></div>
+      <div class="tb-counter" id="counter"></div>
+      <div class="timer" id="timer"><span id="timerText">00:00</span><span>/ <span id="timerLimit"></span></span><button id="timerBtn" onclick="toggleTimer()">Pause</button></div>
+      <div class="tb-nav">
+        <button class="btn" id="prevBtn" onclick="navigate(-1)">Prev</button>
+        <button class="btn" id="nextBtn" onclick="navigate(1)">Next</button>
+        <button class="btn" id="reviewBtn" onclick="showSummary()" hidden>Results</button>
+        <button class="btn primary" id="submitBtn" onclick="openModal()">Submit</button>
+      </div>
+    </header>
+
+    <section class="pane" id="startScreen">
+      <div class="wrap">
+        <div id="restoreBanner" class="restore" hidden>
+          <p id="restoreText"></p>
+          <button class="btn primary" onclick="doRestore()">Resume</button>
+          <button class="btn" onclick="dismissRestore()">Discard</button>
+        </div>
+        <div class="card start">
+          <h2 id="startTitle"></h2>
+          <p class="lead" id="startLead"></p>
+          <div class="facts" id="facts"></div>
+          <strong>Choose a mode</strong>
+          <div class="modes">
+            <button class="mode-opt" id="optPractice" onclick="pickMode('practice')">
+              <h3>Practice</h3>
+              <p>Feedback straight after each answer: the correct option, why each option is right or wrong, and the deciding detail.</p>
+            </button>
+            <button class="mode-opt" id="optMock" onclick="pickMode('mock')">
+              <h3>Mock exam</h3>
+              <p>Exam conditions. Answers lock silently and nothing is revealed until you submit.</p>
+            </button>
+          </div>
+          <button class="btn primary" onclick="startExam()">Start</button>
+          <ul class="notes" id="notes"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="questionScreen" hidden>
+      <div class="wrap" id="qWrap"></div>
+    </section>
+
+    <section class="pane" id="summaryScreen" hidden>
+      <div class="wrap" id="sumWrap"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal" hidden>
+  <div class="modal">
+    <h3 id="modalTitle">Submit exam?</h3>
+    <p id="modalText"></p>
+    <div class="row" id="modalRow">
+      <button class="btn" onclick="closeModal()">Keep going</button>
+      <button class="btn primary" onclick="confirmSubmit()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = {"title": "CCDV-F Sample Questions", "shortTitle": "CCDV-F · Samples", "subtitle": "20 questions · 35 minutes · from Sample-questions.pdf", "lead": "The 20 questions from Sample-questions.pdf, word for word, so you can practise on Anthropic's own item style. The answer key and notes are unofficial.", "storageKey": "ccdvf-samples-v1", "fileSlug": "ccdvf-samples", "timeLimitMin": 35, "passPct": 72, "defaultMode": "practice", "groupBy": "domain", "groupNames": {"1": "D1 · Agents and Workflows (17%)", "2": "D2 · Applications and Integration (20%)", "3": "D3 · Claude Code (8%)", "4": "D4 · Eval, Testing and Debugging (10%)", "5": "D5 · Model Selection and Optimisation (12%)", "6": "D6 · Prompt and Context Engineering (15%)", "7": "D7 · Security and Safety (8%)", "8": "D8 · Tools and MCP (10%)"}, "objectiveNames": {"1.1": "Architecture and runtime selection", "1.2": "Agent SDK construction and hooks", "1.3": "Agent pattern diagnosis", "2.1": "Messages API mechanics", "2.2": "Application boundary and surface behaviour", "2.3": "Configuration and SDLC integration", "2.4": "Integration resilience", "3.1": "Claude Code operation", "3.2": "Claude Code customisation and extension", "4.1": "Evaluation design", "4.2": "Failure-mode diagnosis", "5.1": "Generation mechanics and model options", "5.2": "Model tier selection and release planning", "5.3": "Cost diagnosis and optimisation", "6.1": "Context management for long-running sessions", "6.2": "Prompt revision", "6.3": "Structured output and defensive parsing", "6.4": "Grounding and source citation", "7.1": "Prompt injection and jailbreak defence", "7.2": "Deterministic guardrails and least privilege", "7.3": "API key and credential handling", "8.1": "Tool design and response shaping", "8.2": "MCP server development and integration", "8.3": "Capability mechanism selection"}, "notes": ["Multiple-response items say how many to select and score only if the whole set is right.", "Every question has a Confirm button: you can change your pick until you confirm, then the answer locks (and, in Practice mode, the result shows). Flag any question to come back to it.", "Progress saves in this browser automatically, so you can close the tab and resume later.", "Objective numbers are study labels based on the CCDV-F guide's skill areas, not official numbering. Questions are not from the live item bank."], "fixedPaper": true, "questions": [{"n": 1, "scenario": "", "situation": "<p>You are starting a new Claude application and have a small set of well-labeled examples that demonstrate the desired output format. You want to use these examples to guide Claude's behavior.<\/p>", "question": "How would you guide the application's behavior?", "options": [{"letter": "A", "text": "Embed the examples in a database and retrieve them at runtime as reference material for the team."}, {"letter": "B", "text": "Use zero-shot prompting and rely on the model's general capability to produce the desired output format consistently across all incoming requests."}, {"letter": "C", "text": "Train a custom model on the labeled examples before deployment so that the application does not need to include the examples in any prompt during operation."}, {"letter": "D", "text": "Use multi-shot prompting by including the labeled examples in the prompt so Claude can match the desired output format on each request."}], "type": "MC", "correct": ["D"], "objective": "6.2", "domain": 6, "explanation": "<p>Labelled examples belong in the prompt as multi-shot examples.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Storing examples in a database for the team doesn't put them in front of the model on each request.", "B": "Zero-shot ignores the labelled examples you already have and gives no format anchor.", "C": "Training a custom model is heavy and unnecessary when a few examples in the prompt achieve the format.", "D": "Multi-shot prompting shows Claude the exact target format on every request."}, "id": "S-Q1", "topic": "Prompt revision", "label": "6.2 · Prompt revision"}, {"n": 2, "scenario": "", "situation": "<p>Your Claude application's content policy specifies categories of content it should not produce under any circumstance. The application currently has no mechanism to enforce this policy, and content matching these categories is appearing in the application's output.<\/p>", "question": "How would you enforce the content policy?", "options": [{"letter": "A", "text": "Enhance the system prompt to contain explicit instructions for the categories to avoid, complete with examples of each category. Treat the strengthened prompt as the primary enforcement mechanism for the application's content policy across all responses."}, {"letter": "B", "text": "Remove the content policy entirely and let any output reach users during normal operation, accepting whatever content the application produces in response to incoming traffic."}, {"letter": "C", "text": "Add deterministic output filtering that checks responses against the content policy before they reach users."}, {"letter": "D", "text": "Move enforcement to users by asking them to report content policy violations after the violating content has already reached them in the application's responses."}], "type": "MC", "correct": ["C"], "objective": "7.2", "domain": 7, "explanation": "<p>\"Under any circumstance\" needs deterministic enforcement, not a prompt.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A stronger prompt reduces violations but can't guarantee them away, so it isn't enforcement.", "B": "Abandoning the policy ignores the requirement entirely.", "D": "User reports happen after harm and aren't enforcement.", "C": "A deterministic filter in the output path blocks policy categories regardless of what the model produced."}, "id": "S-Q2", "topic": "Deterministic guardrails and least privilege", "label": "7.2 · Deterministic guardrails and least privilege"}, {"n": 3, "scenario": "", "situation": "<p>A new Claude model release includes performance improvements for several reasoning tasks but has changed the format of its responses to system prompts that use multi-section instructions. Your application uses multi-section system prompts heavily. Initial evaluation on the application's actual workload shows the new model performs 8 percent better on reasoning tasks but produces malformed output on roughly 3 percent of requests because of the format change. The team is debating whether to upgrade.<\/p>", "question": "How would you decide?", "options": [{"letter": "A", "text": "Upgrade and add a downstream validation step that catches the 3 percent malformed output before it reaches users, treating the validation step as the team's mitigation for the format change."}, {"letter": "B", "text": "Adapt the application's system prompt to the new model's format expectations and re-evaluate, then upgrade only if the adapted prompt eliminates the malformed output while preserving the reasoning improvements."}, {"letter": "C", "text": "Stay on the previous model permanently to avoid the malformed output rate and any future format changes that subsequent model releases might introduce in the application."}, {"letter": "D", "text": "Upgrade immediately, because the 8 percent reasoning improvement outweighs the 3 percent malformed output rate across the application's typical request distribution."}], "type": "MC", "correct": ["B"], "objective": "5.2", "domain": 5, "explanation": "<p>Adapt the prompt, re-run the evaluation, upgrade only if both goals hold.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Validation catches the malformed output but leaves the root cause (the prompt-format mismatch) in place.", "C": "Never upgrading forfeits the improvement and every future release.", "D": "Upgrading without fixing the regression ships a known 3% defect.", "B": "It fixes the cause, re-measures on the real workload, and upgrades only when both goals hold."}, "id": "S-Q3", "topic": "Model tier selection and release planning", "label": "5.2 · Model tier selection and release planning"}, {"n": 4, "scenario": "", "situation": "<p>Your team's Claude application has been in production for a year, and the team has decided to formalize its testing strategy. Currently, the team writes ad-hoc tests for individual features but has no overall testing approach.<\/p>", "question": "What testing approach would you formalize?", "options": [{"letter": "A", "text": "Adopt a test-driven development practice where unit tests are written before each feature is implemented and must pass before code is merged."}, {"letter": "B", "text": "Define unit tests for individual functions, integration tests for the Claude integration, and end-to-end tests for critical user flows, applied consistently across the codebase."}, {"letter": "C", "text": "Continue writing ad-hoc tests as features ship and introduce a peer review step to ensure each test adequately covers the feature being released."}, {"letter": "D", "text": "Define a single testing approach that uses end-to-end tests and apply it consistently across all new features as they are added to the codebase."}], "type": "MC", "correct": ["B"], "objective": "4.1", "domain": 4, "explanation": "<p>Layered tests: unit, integration for the Claude call, end-to-end for critical flows.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "TDD is a practice for writing tests, not an overall strategy that covers the Claude integration and user flows.", "C": "Keeps the ad-hoc approach the team wants to replace.", "D": "End-to-end tests alone are slow and miss unit and integration failures.", "B": "Each layer catches a different class of failure, applied consistently."}, "id": "S-Q4", "topic": "Evaluation design", "label": "4.1 · Evaluation design"}, {"n": 5, "scenario": "", "situation": "<p>Your Claude application makes high-volume API calls during business hours and very few calls overnight. The team is concerned about staying within rate limits during peak hours and wants to understand how the Claude API enforces those limits.<\/p>", "question": "How would you proceed?", "options": [{"letter": "A", "text": "Examine the peak-hour request patterns in your application logs and smooth traffic by distributing requests more evenly across the business-hours window."}, {"letter": "B", "text": "Assess the average payload size of current API calls and consolidate requests where possible to reduce the total number of calls made during peak hours."}, {"letter": "C", "text": "Review the API documentation for streaming endpoints and evaluate whether migrating peak-hour calls to streaming reduces exposure to rate limit enforcement."}, {"letter": "D", "text": "Identify the rate limits, design the application to stay within them during peak hours, and use exponential backoff when limits are reached."}], "type": "MC", "correct": ["D"], "objective": "2.4", "domain": 2, "explanation": "<p>Know the limits, design within them, back off when they are hit.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Smoothing traffic helps but skips understanding the limits and handling 429s.", "B": "Consolidating calls may help one limit but ignores token limits and backoff.", "C": "Streaming doesn't change how rate limits are enforced.", "D": "Knowing the limits, designing within them and backing off on 429s is how the API expects clients to behave."}, "id": "S-Q5", "topic": "Integration resilience", "label": "2.4 · Integration resilience"}, {"n": 6, "scenario": "", "situation": "<p>You are designing a Claude application that will require structured JSON output for downstream processing. The output schema is well-defined, and downstream systems will reject malformed JSON.<\/p>", "question": "Your application design would ...", "options": [{"letter": "A", "text": "avoid structured output and use free-form text everywhere instead, on the grounds that free-form text is more flexible and handles edge cases better than structured schemas."}, {"letter": "B", "text": "structure the prompt to request output in a schema that is described in plain English, with downstream systems parsing whatever shape Claude produces."}, {"letter": "C", "text": "define a clear schema and structure the prompt to request output in that schema, with downstream systems handling any validation needed."}, {"letter": "D", "text": "define a clear schema, structure the prompt to request output in that schema, and validate Claude's output against the schema before passing it downstream."}], "type": "MC", "correct": ["D"], "objective": "6.3", "domain": 6, "explanation": "<p>Schema in the request plus validation before anything goes downstream.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Free-form text is the opposite of what downstream systems need.", "B": "A plain-English schema with no validation lets malformed shapes through.", "C": "Pushing validation to every downstream system means malformed JSON is passed on before anyone checks it.", "D": "The schema guides generation and validation guarantees only conforming JSON goes downstream."}, "id": "S-Q6", "topic": "Structured output and defensive parsing", "label": "6.3 · Structured output and defensive parsing"}, {"n": 7, "scenario": "", "situation": "<p>Your Claude application produces good responses for typical inputs but struggles with edge cases. You have several labeled examples of edge-case inputs and the desired response for each. You want to use these examples to improve the model's handling of edge cases.<\/p>", "question": "What is the best way to use these examples?", "options": [{"letter": "A", "text": "Embed the examples in a database for the model to find during inference."}, {"letter": "B", "text": "Train a custom model on the edge-case examples and deploy that custom model in place of the team's current Claude integration."}, {"letter": "C", "text": "Add the labeled edge-case examples to the prompt as few-shot examples so the model can learn the pattern."}, {"letter": "D", "text": "Tell users to avoid submitting the edge-case inputs to the application by adding warnings in the application's user interface."}], "type": "MC", "correct": ["C"], "objective": "6.2", "domain": 6, "explanation": "<p>Edge-case examples as few-shot examples in the prompt.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A database the model may or may not consult is less reliable than examples placed in the prompt.", "B": "Fine-tuning a custom model is disproportionate for a handful of edge cases.", "D": "Telling users to avoid inputs doesn't fix the application.", "C": "Few-shot examples teach the edge-case pattern directly in context."}, "id": "S-Q7", "topic": "Prompt revision", "label": "6.2 · Prompt revision"}, {"n": 8, "scenario": "", "situation": "<p>The team is debating whether to build a new capability as a custom tool or to use an existing built-in tool that nearly covers the use case but lacks one specific feature.<\/p>", "question": "How would you decide?", "options": [{"letter": "A", "text": "Review the built-in tool's documentation and assess whether its existing capabilities are sufficient to cover the use case without any modification or extension."}, {"letter": "B", "text": "Identify whether the team has previously built similar custom tools and use those precedents to determine which approach is more consistent with the existing codebase."}, {"letter": "C", "text": "Examine the custom tool option by scoping the implementation effort and determining whether the additional flexibility justifies the development and maintenance cost."}, {"letter": "D", "text": "Evaluate whether the missing feature can be addressed by extending the built-in tool or warrants a custom tool, then choose accordingly."}], "type": "MC", "correct": ["D"], "objective": "8.3", "domain": 8, "explanation": "<p>Decide on the gap itself: extend the built-in or justify a custom tool.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Only asks whether the built-in suffices unchanged, ignoring the known missing feature.", "B": "Precedent is a weak basis; the decision should rest on the gap and its cost.", "C": "Looks only at the custom option, skipping whether extending the built-in tool would do.", "D": "It weighs both paths against the specific missing feature before choosing."}, "id": "S-Q8", "topic": "Capability mechanism selection", "label": "8.3 · Capability mechanism selection"}, {"n": 9, "scenario": "", "situation": "<p>Your Claude agent's hooks are currently triggered for every action, which slows down the agent significantly even when actions pose no risk. The team wants to scope hooks more carefully.<\/p>", "question": "How would you scope the hooks?", "options": [{"letter": "A", "text": "Replace hooks with system prompt instructions on the grounds that prompt instructions can produce the same enforcement effect that hooks produce on the agent's actions."}, {"letter": "B", "text": "Scope hooks to only the high-risk actions, such as destructive operations or sensitive data access, and remove hooks from low-risk actions to balance safety with performance."}, {"letter": "C", "text": "Disable all hooks while the team re-scopes them, treating the period of no hook enforcement as a temporary state during the re-scoping work."}, {"letter": "D", "text": "Disable the agent during peak hours so the hook overhead does not slow the application down during the busiest periods of the day across the application's operation."}], "type": "MC", "correct": ["B"], "objective": "1.2", "domain": 1, "explanation": "<p>Hooks on high-risk actions only; keep deterministic enforcement where it matters.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Prompts can't give the deterministic enforcement hooks provide.", "C": "Leaves the agent with no enforcement during re-scoping.", "D": "Disabling the agent is not a scoping fix.", "B": "Hooks stay where risk is, so enforcement remains deterministic without slowing low-risk actions."}, "id": "S-Q9", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 10, "scenario": "", "situation": "<p>You are running Claude Code as part of an automated continuous integration pipeline. The pipeline needs Claude Code to execute a set of well-defined tasks without prompting for confirmation, and the output needs to be captured for downstream processing.<\/p>", "question": "How would you configure the pipeline?", "options": [{"letter": "A", "text": "Disable Claude Code's confirmation prompts globally across all environments so the pipeline runs without interruption from any prompt."}, {"letter": "B", "text": "Run Claude Code in headless mode with the required permissions configured in settings.json and capture its output for downstream processing."}, {"letter": "C", "text": "Replace Claude Code with a different tool that does not require any configuration to operate without confirmation prompts in the pipeline."}, {"letter": "D", "text": "Run Claude Code in interactive mode and have a developer manually approve every confirmation prompt while the pipeline executes its tasks."}], "type": "MC", "correct": ["B"], "objective": "3.1", "domain": 3, "explanation": "<p>Headless mode, permissions in settings.json, captured output.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Disabling prompts globally removes safeguards in every environment, not just CI.", "C": "Replacing the tool avoids the configuration question rather than answering it.", "D": "Manual approval defeats automation.", "B": "Headless mode with scoped permissions runs unattended and returns capturable output."}, "id": "S-Q10", "topic": "Claude Code operation", "label": "3.1 · Claude Code operation"}, {"n": 11, "scenario": "", "situation": "<p>The Anthropic API deprecated a request parameter that your Claude application uses in approximately 40 places across the codebase. The deprecation notice gives a six-month window before the parameter is removed and recommends a replacement parameter with slightly different semantics.<\/p>", "question": "You would respond to the deprecation by ...", "options": [{"letter": "A", "text": "swapping all 40 call sites in a single change right away to prevent drawn-out migration work that will delay ongoing functioning."}, {"letter": "B", "text": "migrating all 40 call sites in a single change near the removal date to ensure the deprecated parameter continues to work as long as possible."}, {"letter": "C", "text": "adding regression tests to cover the parameter's behavior, then migrating call sites in batches that you validate against regression tests."}, {"letter": "D", "text": "keeping the deprecated parameter in place while writing a wrapper function around it to insulate the rest of the codebase from the eventual change."}], "type": "MC", "correct": ["C"], "objective": "2.3", "domain": 2, "explanation": "<p>Regression tests first, then validated batch migration inside the window.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "One big untested swap of a parameter with different semantics risks regressions.", "B": "Waiting until the deadline compresses risk into the last moment.", "D": "A wrapper around a parameter that will be removed only delays the work.", "C": "Tests pin current behaviour so each batch can be checked against the new parameter's semantics."}, "id": "S-Q11", "topic": "Configuration and SDLC integration", "label": "2.3 · Configuration and SDLC integration"}, {"n": 12, "scenario": "", "situation": "<p>Your Claude application's API keys are stored in a secrets manager. The team is debating whether the same key should be used in development, staging, and production environments.<\/p>", "question": "How would you handle the keys across environments?", "options": [{"letter": "A", "text": "Use a single development key everywhere on the grounds that production keys are too risky to deploy across the application's three environments during normal operation."}, {"letter": "B", "text": "Use distinct keys for each environment so a compromise in one environment does not affect the others during normal operation across the application's lifecycle."}, {"letter": "C", "text": "Rotate the same key across environments at random intervals on the grounds that random rotation provides isolation between environments without requiring distinct keys."}, {"letter": "D", "text": "Use the same key across all environments for simplicity and treat the propagation of any compromise as a known operational tradeoff for the team's key management approach."}], "type": "MC", "correct": ["B"], "objective": "7.3", "domain": 7, "explanation": "<p>Separate keys per environment contain any compromise.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A dev key in production mixes environments and has the wrong limits and monitoring.", "C": "Rotating one shared key doesn't isolate environments.", "D": "Accepting cross-environment compromise is the risk the question is trying to avoid.", "B": "Distinct keys limit a compromise to one environment and allow per-environment monitoring."}, "id": "S-Q12", "topic": "API key and credential handling", "label": "7.3 · API key and credential handling"}, {"n": 13, "scenario": "", "situation": "<p>Your team's Claude agent has accumulated several customizations that bypass the SDK's defaults, including custom history management, retry logic, and error handling. A new team member has proposed reverting all the customizations to maintain the codebase more easily. The tech lead disagrees and says each customization was added for a reason.<\/p>", "question": "How would you advise the team?", "options": [{"letter": "A", "text": "Revert all customizations to the SDK's defaults to standardize the codebase."}, {"letter": "B", "text": "Decide on each customization individually based on its original reason and the SDK's current capabilities."}, {"letter": "C", "text": "Keep all customizations, trusting that the tech lead's original reasoning is still valid."}, {"letter": "D", "text": "Migrate the agent off the SDK and rebuild it with a custom loop."}], "type": "MC", "correct": ["B"], "objective": "1.2", "domain": 1, "explanation": "<p>Judge each customisation on its reason and what the SDK now provides.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Blanket reverting may remove customisations that still matter.", "C": "Blanket keeping ignores that the SDK may now cover some of them.", "D": "Rebuilding on a custom loop adds work and discards the SDK's benefits.", "B": "Case-by-case review keeps what's still needed and drops what the SDK now handles."}, "id": "S-Q13", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 14, "scenario": "", "situation": "<p>A Claude application is occasionally refusing to answer questions that should be in scope, including questions the application has answered correctly in the past. You want to investigate.<\/p>", "question": "What is the first step of your investigation?", "options": [{"letter": "A", "text": "Identify which questions have been refused and compare them against previously answered questions to determine what changed between the successful and refused interactions."}, {"letter": "B", "text": "Test whether removing or adjusting those instructions resolves the behavior."}, {"letter": "C", "text": "Assess whether the refusals cluster around specific input patterns, question types, or time periods by analyzing the distribution of refused requests in the logs."}, {"letter": "D", "text": "Examine traces of the refused requests to identify what triggers the refusal, whether input patterns, system prompt content, or other context."}], "type": "MC", "correct": ["D"], "objective": "4.2", "domain": 4, "explanation": "<p>Traces of the refused requests show what triggers the refusal.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Comparing question lists is useful later but doesn't show what triggered a refusal.", "B": "Changing instructions before you know the cause is acting before diagnosing.", "C": "Clustering analysis comes after you have seen what the traces show.", "D": "Traces show the actual input, system prompt and context behind each refusal, which is where diagnosis starts."}, "id": "S-Q14", "topic": "Failure-mode diagnosis", "label": "4.2 · Failure-mode diagnosis"}, {"n": 15, "scenario": "", "situation": "<p>Your Claude application processes 50-page legal contracts and produces summaries with citation references back to the source. The team is debating whether to send each contract whole or split into smaller pieces. The contracts fit within Claude's context window. Initial testing shows that whole-document processing produces summaries with stronger cross-section reasoning but occasionally drifts on citation accuracy in later sections. Chunked processing produces stronger citation accuracy per chunk but loses cross-section reasoning. The team has not decided which property matters more.<\/p>", "question": "How would you guide the team's decision?", "options": [{"letter": "A", "text": "Assess the cost and latency implications of both approaches against the application's performance requirements before recommending which processing strategy to adopt."}, {"letter": "B", "text": "Examine the use cases where cross-section reasoning failures occur and assess whether whole-document processing meets the application's accuracy requirements across a representative sample of contracts."}, {"letter": "C", "text": "Review the citation accuracy results from chunked processing and determine whether the loss of cross-section reasoning produces summaries that still meet the application's quality bar."}, {"letter": "D", "text": "Identify which property matters more for the application's actual use case and let that decision drive the chunking approach, then validate the choice against representative contracts."}], "type": "MC", "correct": ["D"], "objective": "6.4", "domain": 6, "explanation": "<p>Decide which property the use case needs, then validate on representative contracts.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Cost and latency matter, but the open question is which quality property matters.", "B": "Evaluates only the whole-document option against an undecided requirement.", "C": "Evaluates only the chunked option against an undecided quality bar.", "D": "The requirement decides the design, and validation on representative contracts confirms it."}, "id": "S-Q15", "topic": "Grounding and source citation", "label": "6.4 · Grounding and source citation"}, {"n": 16, "scenario": "", "situation": "<p>A teammate is reviewing the team's threat model for a Claude application and has asked you to identify the categories of AI-specific threats that the model should cover. The teammate has already listed traditional web application threats and wants to know what additional categories apply to a Claude application.<\/p>", "question": "Which AI-specific threat categories would you add?", "options": [{"letter": "A", "text": "Supply chain attacks on the Claude SDK because the SDK itself is the only point of vulnerability that a Claude application introduces beyond traditional web application threats."}, {"letter": "B", "text": "Network-level denial of service and physical infrastructure attacks, because these categories cover the threats most likely to affect any Claude application in production."}, {"letter": "C", "text": "Cross-site scripting and SQL injection, because these traditional web application threats apply with equal weight to any application that uses Claude in any way."}, {"letter": "D", "text": "Prompt injection, data leakage from prompts or context, jailbreak attempts, and unsafe model output that bypasses application controls."}], "type": "MC", "correct": ["D"], "objective": "7.1", "domain": 7, "explanation": "<p>The AI-specific categories: injection, leakage, jailbreaks, unsafe output.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "The SDK is not the only new attack surface.", "B": "DoS and physical attacks are traditional, not AI-specific.", "C": "XSS and SQL injection are traditional web threats the teammate already covered.", "D": "These are the categories that exist because the application uses a model."}, "id": "S-Q16", "topic": "Prompt injection and jailbreak defence", "label": "7.1 · Prompt injection and jailbreak defence"}, {"n": 17, "scenario": "", "situation": "<p>A team has deployed a multi-agent system in which a primary agent decomposes user requests and delegates subtasks to three specialized subagents: one for data retrieval, one for analysis, and one for report generation. In production, the team observes that subagents are making redundant tool calls, occasionally exceeding token budgets, and sometimes producing outputs that contradict each other all of which the primary agent passes along without catching.<\/p>", "question": "What is the most appropriate way to address these failures?", "options": [{"letter": "A", "text": "Strengthen the primary agent's management layer to enforce per-subagent tool budgets, validate outputs against a defined schema before passing them forward, and establish explicit handoff contracts between stages."}, {"letter": "B", "text": "Give each subagent read access to the other subagents' outputs so they can identify and resolve contradictions without routing back through the primary agent."}, {"letter": "C", "text": "Add retry logic to each subagent so that when a tool call fails, the subagent retries automatically before escalating and configure each subagent to log its tool calls and outputs to a shared trace so the team can audit redundancy and contradictions after the fact."}, {"letter": "D", "text": "Collapse the three subagents into a single large-context model call that handles retrieval, analysis, and generation in one pass."}], "type": "MC", "correct": ["A"], "objective": "1.3", "domain": 1, "explanation": "<p>Fix the orchestrator: budgets, schema validation, handoff contracts.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Peer-to-peer subagent access adds coupling and still lacks budgets and validation.", "C": "Retries and after-the-fact logs don't prevent redundancy, overruns or contradictions.", "D": "Collapsing everything loses the decomposition and creates context and quality risks.", "A": "The orchestrator owns budgets, validation and handoffs, so it can catch redundancy, overruns and contradictions."}, "id": "S-Q17", "topic": "Agent pattern diagnosis", "label": "1.3 · Agent pattern diagnosis"}, {"n": 18, "scenario": "", "situation": "<p>A teammate has asked you to explain when a Skill would be the right choice over an MCP server. The teammate is unsure how the two differ in practice when both can be reused across teams.<\/p>", "question": "How would you explain the distinction?", "options": [{"letter": "A", "text": "A Skill is preferable for cross-team reuse because it loads more efficiently than an MCP server during normal operation in the team's typical multi-team workloads."}, {"letter": "B", "text": "A Skill bundles prompts, scripts, and data into a package the model loads as a unit while a MCP server exposes resources, tools, and prompts through a standard client interface."}, {"letter": "C", "text": "A Skill and an MCP server are equivalent extension mechanisms that the team can use interchangeably for any reusable capability that needs to be accessible across teams."}, {"letter": "D", "text": "A Skill is the older mechanism and an MCP server is the newer one, so the team should prefer an MCP server for any reusable capability that the team builds going forward."}], "type": "MC", "correct": ["B"], "objective": "8.3", "domain": 8, "explanation": "<p>Skill = packaged know-how loaded by the model; MCP = standard interface to external capability.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Efficiency claims aren't the distinction between the two.", "C": "They aren't interchangeable: they solve different problems.", "D": "Age isn't a selection criterion.", "B": "It states the real difference: packaged know-how the model loads vs a protocol that exposes external tools, resources and prompts."}, "id": "S-Q18", "topic": "Capability mechanism selection", "label": "8.3 · Capability mechanism selection"}, {"n": 19, "scenario": "", "situation": "<p>You are designing a Claude application that will process customer support tickets in two stages: a triage stage that classifies tickets and a response stage that drafts replies. The team is debating whether to use a single Claude call that handles both stages or separate Claude calls for each stage.<\/p>", "question": "How would you structure the application?", "options": [{"letter": "A", "text": "Use separate Claude calls for triage and response, because each stage has distinct inputs, outputs, and success criteria that benefit from focused prompts."}, {"letter": "B", "text": "Use a single Claude call for triage and then use a non-Claude rule-based system for response generation, on the grounds that rule-based systems are more reliable for drafting replies."}, {"letter": "C", "text": "Use multiple Claude calls in parallel that each draft a complete ticket reply, then have a fourth Claude call select the best one to send to the customer."}, {"letter": "D", "text": "Use a single Claude call for both stages, on the grounds that a single call is cheaper than multiple calls in any production Claude application setup."}], "type": "MC", "correct": ["A"], "objective": "1.1", "domain": 1, "explanation": "<p>Distinct stages with distinct success criteria get focused, separate calls.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Rule-based drafting of replies loses the language quality the response stage needs.", "C": "Parallel full replies plus a judge adds cost without addressing the triage split.", "D": "\"Always cheaper\" is not a sound design rule, and one call blurs two distinct tasks.", "A": "Separate calls give each stage a focused prompt and a clear success criterion to test."}, "id": "S-Q19", "topic": "Architecture and runtime selection", "label": "1.1 · Architecture and runtime selection"}, {"n": 20, "scenario": "", "situation": "<p>Your Claude application uses structured output that is consumed by downstream code. The team wants to handle malformed or unexpected output gracefully so it does not crash downstream systems.<\/p>", "question": "The best choice for handling this issue would be to ...", "options": [{"letter": "A", "text": "use the output the model produces and leave schema enforcement to a later phase of production after the application is more complete."}, {"letter": "B", "text": "apply defensive parsing to handle unexpected fields, missing values, and type mismatches that the downstream code might otherwise crash on."}, {"letter": "C", "text": "crash on any unexpected output and require manual recovery on affected requests the application handles during normal operation."}, {"letter": "D", "text": "silently drop any output that does not match expectations so downstream systems do not see the malformed output the application receives from the model."}], "type": "MC", "correct": ["B"], "objective": "6.3", "domain": 6, "explanation": "<p>Defensive parsing protects downstream code from unexpected shapes.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Deferring enforcement lets malformed output crash downstream now.", "C": "Crashing and manual recovery is the failure the team wants to avoid.", "D": "Silently dropping output hides failures and loses data.", "B": "Defensive parsing handles missing fields, extras and type mismatches before downstream code sees them."}, "id": "S-Q20", "topic": "Structured output and defensive parsing", "label": "6.3 · Structured output and defensive parsing"}]};
+</script>
+<script>
+"use strict";
+const C = CONFIG;
+const STORAGE_KEY = C.storageKey;
+const LIMIT = C.timeLimitMin * 60;
+const POOL = {};
+C.questions.forEach(q => { POOL[q.id] = q; });
+const $ = id => document.getElementById(id);
+const WORDS = {1:"one",2:"two",3:"three"};
+
+let S = null;               // persisted attempt state
+let pending = {};           // unconfirmed multiple-response selections (not persisted)
+let timerId = null;
+let running = false;
+let chosenMode = C.defaultMode || "mock";
+let reviewFilter = "all";
+
+/* ---------- helpers ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function drawOrder(){
+  if(!C.draw) return C.questions.map(q => q.id);
+  let ids = [];
+  Object.keys(C.draw).forEach(d => {
+    const pool = shuffle(C.questions.filter(q => String(q.domain) === d).map(q => q.id));
+    ids = ids.concat(pool.slice(0, C.draw[d]));
+  });
+  return shuffle(ids);
+}
+function freshState(mode){ return {v:1, mode, order:drawOrder(), answers:{}, flagged:[], idx:0, seconds:0, submitted:false, started:false, ts:Date.now()}; }
+function total(){ return S.order.length; }
+function cur(){ return POOL[S.order[S.idx]]; }
+function fmt(s){ s=Math.max(0,Math.floor(s)); const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
+function isCorrect(q){ const a=S.answers[q.id]; if(!a || a.length!==q.correct.length) return false; return q.type==="HS" ? a.every((x,i) => x===q.correct[i]) : a.every(x => q.correct.includes(x)); }
+function rowsRight(q){ const a=S.answers[q.id]||[]; return q.correct.filter((c,i) => a[i]===c).length; }
+function fmtAns(q, a){ if(!a) return "none"; return q.type==="HS" ? a.map((x,i) => (i+1)+" "+(x||"–")).join("; ") : a.join(", "); }
+function revealed(q){ return S.submitted || (S.mode==="practice" && !!S.answers[q.id]); }
+function isFlagged(id){ return S.flagged.includes(id); }
+function answeredCount(){ return S.order.filter(id => S.answers[id]).length; }
+function typeLabel(q){ return q.type==="HS" ? "Hotspot · "+q.rows.length+" rows" : q.type==="MR" ? "Choose "+WORDS[q.correct.length] : "Choose one"; }
+function md(s){ return String(s||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>"); }
+function groupKey(q){ return String(C.groupBy==="domain" ? q.domain : q.objective); }
+
+/* ---------- persistence ---------- */
+function saveState(){ if(!S) return; S.ts=Date.now(); try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){} }
+function loadSaved(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.order) || !s.order.length || !s.order.every(id => POOL[id])) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function clearSaved(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
+function maybeOfferRestore(){
+  const s = loadSaved();
+  if(!s || !s.started) return;
+  if(s.submitted){ S = s; chosenMode = s.mode; buildSidebar(); showSummary(); return; }
+  $("restoreText").innerHTML = "<strong>Unfinished attempt found</strong> ("+(s.mode==="practice"?"Practice":"Mock")+" mode, "+
+    s.order.filter(id => s.answers[id]).length+" of "+s.order.length+" answered, "+fmt(s.seconds)+" elapsed, saved "+new Date(s.ts).toLocaleString()+").";
+  $("restoreBanner").hidden = false;
+}
+function doRestore(){
+  const s = loadSaved(); if(!s){ dismissRestore(); return; }
+  S = s; chosenMode = s.mode; $("restoreBanner").hidden = true;
+  buildSidebar(); goto(S.idx || 0); startTimer();
+}
+function dismissRestore(){ clearSaved(); $("restoreBanner").hidden = true; }
+
+/* ---------- screens ---------- */
+function show(which){
+  ["startScreen","questionScreen","summaryScreen"].forEach(id => { $(id).hidden = (id !== which); });
+  const inExam = which !== "startScreen";
+  $("prevBtn").hidden = $("nextBtn").hidden = !inExam || which==="summaryScreen";
+  $("submitBtn").hidden = !inExam || S.submitted;
+  $("reviewBtn").hidden = !(S && S.submitted && which==="questionScreen");
+  updateTopbar();
+}
+function updateTopbar(){
+  const m = S ? S.mode : chosenMode;
+  const b = $("modeBadge");
+  b.textContent = m==="practice" ? "Practice" : "Mock";
+  b.className = "mode-badge " + m;
+  $("counter").textContent = (S && S.started && !$("questionScreen").hidden) ? (S.idx+1)+" / "+total() : "";
+  $("timerText").textContent = fmt(S ? S.seconds : 0);
+  $("timerBtn").textContent = running ? "Pause" : "Resume";
+  $("timerBtn").disabled = !S || !S.started || S.submitted;
+  const t = $("timer"); const left = LIMIT - (S ? S.seconds : 0);
+  t.classList.toggle("warn", !!S && S.started && !S.submitted && left <= 300 && left > 0);
+  t.classList.toggle("over", !!S && left <= 0);
+}
+function pickMode(m){
+  chosenMode = m;
+  $("optPractice").classList.toggle("sel", m==="practice");
+  $("optMock").classList.toggle("sel", m==="mock");
+  if(!S || !S.started) updateTopbar();
+}
+function switchMode(){
+  const next = (S ? S.mode : chosenMode) === "practice" ? "mock" : "practice";
+  if(S && S.started && !S.submitted){
+    if(!confirm("Switch to "+(next==="practice"?"Practice":"Mock exam")+" mode? Modes can't be mixed in one attempt, so this resets your current progress.")) return;
+  }
+  stopTimer(); clearSaved(); S = freshState(next); pending = {};
+  pickMode(next); buildSidebar(); show("startScreen");
+}
+function startExam(){
+  stopTimer(); clearSaved(); pending = {};
+  S = freshState(chosenMode); S.started = true; saveState();
+  buildSidebar(); goto(0); startTimer();
+}
+
+/* ---------- timer ---------- */
+function startTimer(){
+  if(S.submitted) return;
+  stopTimer(); running = true;
+  timerId = setInterval(() => {
+    S.seconds++;
+    if(S.seconds % 5 === 0) saveState();
+    if(S.seconds >= LIMIT){ S.seconds = LIMIT; timeUp(); }
+    updateTopbar();
+  }, 1000);
+  updateTopbar(); renderPause();
+}
+function stopTimer(){ if(timerId) clearInterval(timerId); timerId = null; running = false; }
+function toggleTimer(){
+  if(!S || !S.started || S.submitted) return;
+  if(running){ stopTimer(); saveState(); } else startTimer();
+  updateTopbar(); renderPause();
+}
+function renderPause(){
+  const old = document.querySelector(".paused-cover"); if(old) old.remove();
+  if(S && S.started && !S.submitted && !running && !$("questionScreen").hidden){
+    const d = document.createElement("div"); d.className = "paused-cover";
+    d.innerHTML = "<h3>Timer paused</h3><p>Questions are hidden while paused.</p><button class='btn primary' onclick='toggleTimer()'>Resume</button>";
+    $("questionScreen").appendChild(d);
+  }
+}
+function timeUp(){
+  stopTimer();
+  S.submitted = true; saveState();
+  $("modalTitle").textContent = "Time is up";
+  $("modalText").textContent = "The "+C.timeLimitMin+"-minute limit has been reached, so your exam was submitted automatically with "+answeredCount()+" of "+total()+" answered.";
+  $("modalRow").innerHTML = "<button class='btn primary' onclick='closeModal()'>See results</button>";
+  $("modal").hidden = false;
+  showSummary();
+}
+
+/* ---------- sidebar ---------- */
+function buildSidebar(){
+  $("totalCount").textContent = total();
+  $("qlist").innerHTML = S.order.map((id,i) => {
+    const q = POOL[id];
+    return "<button class='qbtn' id='qb"+i+"' onclick='goto("+i+")'><span class='dot'></span><span class='qn'>Q"+(i+1)+"</span>"+
+      "<span class='lbl' title='"+q.objective+" "+(C.objectiveNames[q.objective]||"").replace(/'/g,"&#39;")+"'>"+q.label+"</span>"+(q.type==="MR"?"<span class='typ' title='Multiple-response: choose "+WORDS[q.correct.length]+" answers'>MR</span>":q.type==="HS"?"<span class='typ' title='Hotspot: answer every row'>HS</span>":"")+"<span class='flag'>&#9873;</span></button>";
+  }).join("");
+  updateSidebar();
+}
+function updateSidebar(){
+  if(!S) return;
+  S.order.forEach((id,i) => {
+    const b = $("qb"+i); if(!b) return; const q = POOL[id];
+    const ans = !!S.answers[id];
+    const rev = revealed(q);
+    b.className = "qbtn" + (i===S.idx && !$("questionScreen").hidden ? " active" : "") +
+      (ans && !rev ? " answered" : "") + (rev && ans && isCorrect(q) ? " is-correct" : "") +
+      (rev && (ans || S.submitted) && !isCorrect(q) ? " is-wrong" : "") + (isFlagged(id) ? " flagged" : "");
+  });
+  const n = answeredCount();
+  $("answeredCount").textContent = n;
+  $("progressFill").style.width = (100*n/total())+"%";
+}
+function toggleSidebar(){ $("sidebar").classList.toggle("open"); }
+
+/* ---------- question ---------- */
+function goto(i){
+  if(!S || !S.started) return;
+  S.idx = Math.max(0, Math.min(total()-1, i));
+  show("questionScreen"); renderQuestion(); updateSidebar(); saveState();
+  $("sidebar").classList.remove("open");
+  const b = $("qb"+S.idx); if(b) b.scrollIntoView({block:"nearest"});
+}
+function navigate(d){ goto(S.idx + d); }
+
+function optionHTML(q, o, chosen, rev, interactive){
+  const isC = q.correct.includes(o.letter);
+  const picked = chosen.includes(o.letter);
+  let cls = "opt" + (q.type==="MR" ? " mr" : "");
+  let tag = "";
+  if(rev){
+    cls += " locked show-rat";
+    if(isC && picked){ cls += " correct"; tag = "Correct"; }
+    else if(isC){ cls += (S.answers[q.id] ? " missed" : " correct"); tag = S.answers[q.id] ? "Missed" : "Correct answer"; }
+    else if(picked){ cls += " wrong"; tag = "Your answer"; }
+    else cls += " dim";
+  } else {
+    if(picked) cls += " selected";
+    if(!interactive) cls += " locked";
+  }
+  const click = interactive ? " onclick=\"pickOption('"+o.letter+"')\"" : "";
+  const rt = q.optionRationales[o.letter]; const rat = (rev && rt) ? "<div class='rat'>"+rt+"</div>" : "";
+  return "<button class='"+cls+"'"+click+"><span class='ltr'>"+o.letter+"</span><span class='body'>"+o.text+
+    (tag ? "<span class='tag'>"+tag+"</span>" : "")+rat+"</span></button>";
+}
+function hsHTML(q, chosen, rev, interactive){
+  let h = "<div class='hs'>";
+  q.rows.forEach((row,i) => {
+    const pick = chosen[i];
+    const rowCls = rev ? (pick===q.correct[i] ? " ok" : " bad") : "";
+    h += "<div class='hs-row"+rowCls+"'><span class='hs-n'>"+(i+1)+"</span><div class='hs-text'>"+row;
+    if(rev && S.answers[q.id] && pick!==q.correct[i]) h += "<div class='yours'>Your answer: "+(pick||"none")+"</div>";
+    if(rev && q.rowRationales[i]) h += "<div class='rat'>"+q.rowRationales[i]+"</div>";
+    h += "</div><div class='hs-ch'>";
+    q.choices.forEach((c,ci) => {
+      let cls = "";
+      if(rev){ cls = c===q.correct[i] ? "right" : (c===pick ? "wrongpick" : "muted"); }
+      else if(c===pick) cls = "sel";
+      h += "<button class='"+cls+"' "+(interactive ? "onclick='pickHS("+i+","+ci+")'" : "disabled")+">"+c+"</button>";
+    });
+    h += "</div></div>";
+  });
+  return h + "</div>";
+}
+function explainHTML(q){
+  const ans = S.answers[q.id];
+  const ok = isCorrect(q);
+  const head = !ans ? "Not answered" : ok ? "Correct" : "Incorrect";
+  const gname = C.groupNames[groupKey(q)] || groupKey(q);
+  const partial = (q.type==="HS" && ans && !ok) ? " ("+rowsRight(q)+" of "+q.rows.length+" rows right)" : "";
+  return "<div class='explain "+(ok?"ok":"bad")+"'><h4>"+head+partial+" &middot; Answer: "+fmtAns(q, q.correct)+"</h4>"+
+    "<p><strong>Deciding detail:</strong></p>"+q.explanation+
+    "<div class='k'><strong>Objective "+q.objective+"</strong> &middot; "+(C.objectiveNames[q.objective]||"")+"</div>"+
+    (q.trap ? "<div class='k'><strong>Trap:</strong> "+q.trap+"</div>" : "")+
+    (q.source ? "<div class='k'><strong>Source:</strong> "+q.source+"</div>" : "")+
+    (C.groupBy==="domain" && !C.fixedPaper ? "<div class='k'>From "+gname+", question "+q.n+" in the domain file.</div>" : "")+
+    "</div>";
+}
+function renderQuestion(){
+  const q = cur();
+  const ans = S.answers[q.id];
+  const rev = revealed(q);
+  const interactive = !ans && !S.submitted;
+  const chosen = ans || pending[q.id] || [];
+  let h = "<div class='card'>";
+  h += "<div class='q-meta'>"+(q.scenario ? "<span class='pill'>"+q.scenario+"</span>" : "")+"<span class='pill type'>"+typeLabel(q)+"</span>";
+  if(C.groupBy==="domain") h += "<span class='pill src'>Domain "+q.domain+"</span>";
+  h += "<button class='flag-btn"+(isFlagged(q.id)?" on":"")+"' onclick='toggleFlag()'>&#9873; "+(isFlagged(q.id)?"Flagged":"Flag for review")+"</button></div>";
+  h += "<div class='qnum'>Question "+(S.idx+1)+" of "+total()+"</div>";
+  h += "<div class='situation'>"+q.situation+"</div><div class='qline'>"+q.question+"</div>";
+  if(q.type==="HS"){
+    h += hsHTML(q, chosen, rev, interactive);
+    if(interactive){
+      const n = chosen.filter(x => x).length, k = q.rows.length;
+      h += "<div class='mr-bar'><span>Answered "+n+" of "+k+" rows</span><button class='btn primary' "+(n===k?"":"disabled")+" onclick='confirmHS()'>Confirm answer</button></div>";
+    }
+  } else h += q.options.map(o => optionHTML(q, o, chosen, rev, interactive)).join("");
+  if(q.type==="MC" && interactive){
+    const sel = chosen[0];
+    h += "<div class='mr-bar'><span>"+(sel ? "Selected "+sel : "Choose one answer")+"</span><button class='btn primary' "+(sel?"":"disabled")+" onclick='confirmMC()'>Confirm answer</button></div>";
+  }
+  if(q.type==="MR" && interactive){
+    const k = q.correct.length, n = chosen.length;
+    h += "<div class='mr-bar'><span>Selected "+n+" of "+k+"</span><button class='btn primary' "+(n===k?"":"disabled")+" onclick='confirmMR()'>Confirm answer</button></div>";
+  }
+  if(ans && !rev) h += "<div class='mr-bar'>Answer locked. Feedback appears after you submit.</div>";
+  if(rev) h += explainHTML(q);
+  h += "<div class='qnav-bottom'><button class='btn' onclick='navigate(-1)' "+(S.idx===0?"disabled":"")+">&larr; Previous</button>"+
+       "<button class='btn' onclick='navigate(1)' "+(S.idx===total()-1?"disabled":"")+">Next &rarr;</button></div></div>";
+  $("qWrap").innerHTML = h;
+  $("questionScreen").scrollTop = 0;
+  updateTopbar(); renderPause();
+}
+function pickOption(letter){
+  const q = cur();
+  if(S.answers[q.id] || S.submitted) return;
+  if(q.type==="MC"){ pending[q.id] = [letter]; renderQuestion(); return; }
+  const p = pending[q.id] || [];
+  const i = p.indexOf(letter);
+  if(i >= 0) p.splice(i,1);
+  else if(p.length < q.correct.length) p.push(letter);
+  pending[q.id] = p;
+  renderQuestion();
+}
+function pickHS(r, ci){
+  const q = cur();
+  if(S.answers[q.id] || S.submitted) return;
+  const p = pending[q.id] || new Array(q.rows.length).fill(null);
+  p[r] = q.choices[ci];
+  pending[q.id] = p;
+  renderQuestion();
+}
+function confirmHS(){ const q = cur(); const p = pending[q.id] || []; if(p.length === q.rows.length && p.every(x => x)) answer(p.slice()); }
+function confirmMC(){ const q = cur(); const p = pending[q.id] || []; if(p.length === 1) answer(p.slice()); }
+function confirmMR(){ const q = cur(); const p = pending[q.id] || []; if(p.length === q.correct.length) answer(p.slice()); }
+function answer(letters){
+  const q = cur();
+  if(S.submitted || S.answers[q.id]) return;
+  S.answers[q.id] = q.type==="HS" ? letters.slice() : letters.slice().sort();
+  delete pending[q.id];
+  saveState(); renderQuestion(); updateSidebar();
+}
+function toggleFlag(){
+  const id = cur().id; const i = S.flagged.indexOf(id);
+  if(i >= 0) S.flagged.splice(i,1); else S.flagged.push(id);
+  saveState(); renderQuestion(); updateSidebar();
+}
+
+/* ---------- submit ---------- */
+function openModal(){
+  if(!S || !S.started || S.submitted) return;
+  const n = answeredCount(), t = total();
+  $("modalTitle").textContent = "Submit exam?";
+  $("modalText").textContent = "You have answered "+n+" of "+t+"."+(n<t ? " Unanswered questions score as incorrect." : "")+
+    (S.flagged.length ? " "+S.flagged.length+" question(s) are flagged for review." : "");
+  $("modalRow").innerHTML = "<button class='btn' onclick='closeModal()'>Keep going</button><button class='btn primary' onclick='confirmSubmit()'>Submit</button>";
+  $("modal").hidden = false;
+}
+function closeModal(){ $("modal").hidden = true; }
+function confirmSubmit(){ closeModal(); stopTimer(); S.submitted = true; saveState(); showSummary(); }
+
+/* ---------- results ---------- */
+function stats(){
+  const qs = S.order.map(id => POOL[id]);
+  const correct = qs.filter(isCorrect).length;
+  const groups = {};
+  const types = {MC:{c:0,t:0}, MR:{c:0,t:0}, HS:{c:0,t:0}};
+  qs.forEach(q => {
+    const k = groupKey(q);
+    groups[k] = groups[k] || {c:0,t:0};
+    groups[k].t++; types[q.type].t++;
+    if(isCorrect(q)){ groups[k].c++; types[q.type].c++; }
+  });
+  return {qs, correct, incorrect: qs.length-correct, pct: Math.round(1000*correct/qs.length)/10, groups, types};
+}
+function bandClass(p){ return p >= C.passPct ? "g-hi" : p >= 50 ? "g-mid" : "g-lo"; }
+function showSummary(){
+  stopTimer(); updateSidebar();
+  const st = stats();
+  const pass = st.pct >= C.passPct;
+  let h = "<div class='cards'>"+
+    "<button class='scard s' data-f='all' onclick=\"applyReviewFilter('all')\"><b>"+st.pct+"%</b><span>Score</span></button>"+
+    "<button class='scard c' data-f='correct' onclick=\"applyReviewFilter('correct')\"><b>"+st.correct+"</b><span>Correct</span></button>"+
+    "<button class='scard i' data-f='incorrect' onclick=\"applyReviewFilter('incorrect')\"><b>"+st.incorrect+"</b><span>Incorrect or unanswered</span></button>"+
+    "<button class='scard f' data-f='flagged' onclick=\"applyReviewFilter('flagged')\"><b>"+S.flagged.length+"</b><span>Flagged</span></button></div>";
+  h += "<div class='card'><div class='verdict "+(pass?"pass":"fail")+"'>"+(pass?"Above":"Below")+" the "+C.passPct+"% practice threshold</div>"+
+    "<div class='passbar'><div class='fill "+bandClass(st.pct)+"' style='width:"+st.pct+"%'></div><div class='mark' style='left:"+C.passPct+"%'><span>"+C.passPct+"% target</span></div></div>"+
+    "<div class='k' style='font-size:.85em;color:var(--muted)'>"+(S.mode==="practice"?"Practice":"Mock")+" mode &middot; time taken "+fmt(S.seconds)+" of "+C.timeLimitMin+":00 &middot; "+
+    answeredCount()+" of "+total()+" answered. The real exam reports a scaled score (pass mark 720); this percentage does not convert to it.</div></div>";
+  h += "<div class='card'><h3 style='margin-top:0'>Score by "+(C.groupBy==="domain"?"domain":"objective")+"</h3>";
+  Object.keys(st.groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(k => {
+    const g = st.groups[k]; const p = Math.round(100*g.c/g.t);
+    h += "<div class='grp'><span>"+(C.groupNames[k]||k)+"</span><div class='bar'><div class='"+bandClass(p)+"' style='width:"+p+"%'></div></div><span class='pct'>"+g.c+"/"+g.t+" ("+p+"%)</span></div>";
+  });
+  h += "<h3>Score by item type</h3>";
+  [["MC","Multiple-choice"],["MR","Multiple-response (all-or-nothing)"],["HS","Hotspot (every row right)"]].forEach(([k,lbl]) => {
+    const g = st.types[k]; if(!g.t) return; const p = Math.round(100*g.c/g.t);
+    h += "<div class='grp'><span>"+lbl+"</span><div class='bar'><div class='"+bandClass(p)+"' style='width:"+p+"%'></div></div><span class='pct'>"+g.c+"/"+g.t+" ("+p+"%)</span></div>";
+  });
+  h += "</div>";
+  if(S.flagged.length){
+    h += "<div class='card flaglist'><h3 style='margin-top:0'>Flagged questions</h3>"+
+      S.flagged.map(id => { const i = S.order.indexOf(id); return "<a onclick='goto("+i+")'>Q"+(i+1)+" &middot; "+POOL[id].label+"</a>"; }).join("")+"</div>";
+  }
+  h += "<div class='card'><h3 style='margin-top:0'>Question review</h3><div class='filters'>"+
+    ["all","correct","incorrect","flagged"].map(f => "<button data-f='"+f+"' onclick=\"applyReviewFilter('"+f+"')\">"+f[0].toUpperCase()+f.slice(1)+"</button>").join("")+"</div><div id='rvList'>";
+  st.qs.forEach((q,i) => {
+    const ok = isCorrect(q); const a = S.answers[q.id];
+    h += "<div class='rv' data-ok='"+(ok?1:0)+"' data-fl='"+(isFlagged(q.id)?1:0)+"'><div class='rv-head'><strong>Q"+(i+1)+"</strong>"+(q.scenario ? "<span class='pill'>"+q.scenario+"</span>" : "")+
+      "<span class='pill src'>"+q.label+"</span><span class='pill type'>"+typeLabel(q)+"</span><span class='res "+(ok?"ok":"bad")+"'>"+(ok?"Correct":a?"Incorrect":"Not answered")+"</span>"+
+      (isFlagged(q.id)?"<span style='color:#b07d00'>&#9873;</span>":"")+"<a class='goto' href='#' onclick='goto("+i+");return false'>Open</a></div>"+
+      "<div class='situation'>"+q.situation+"</div><div class='qline'>"+q.question+"</div>"+
+      "<div class='ans'>Your answer: <strong>"+fmtAns(q, a)+"</strong> &middot; Correct: <strong>"+fmtAns(q, q.correct)+"</strong></div>"+
+      (q.type==="HS" ? hsHTML(q, a||[], true, false) : q.options.map(o => optionHTML(q, o, a||[], true, false)).join(""))+explainHTML(q)+"</div>";
+  });
+  h += "</div></div><div class='summary-actions'><button class='btn primary' onclick='restart(true)'>Restart exam</button><button class='btn' onclick='downloadResults()'>Export JSON</button>"+
+    "<a class='btn' href='index.html' style='text-decoration:none'>All practice tests</a></div>";
+  $("sumWrap").innerHTML = h;
+  show("summaryScreen");
+  applyReviewFilter(reviewFilter);
+  $("summaryScreen").scrollTop = 0;
+}
+function applyReviewFilter(f){
+  reviewFilter = f;
+  document.querySelectorAll("#rvList .rv").forEach(el => {
+    const ok = el.dataset.ok==="1", fl = el.dataset.fl==="1";
+    el.hidden = !(f==="all" || (f==="correct" && ok) || (f==="incorrect" && !ok) || (f==="flagged" && fl));
+  });
+  document.querySelectorAll(".filters button, .scard").forEach(b => b.classList.toggle(b.classList.contains("scard")?"active":"on", b.dataset.f===f));
+}
+function restart(ask){
+  if(ask && S && S.started && !confirm("Reset this attempt and clear all saved progress?")) return;
+  stopTimer(); clearSaved(); pending = {}; reviewFilter = "all";
+  S = freshState(S ? S.mode : chosenMode);
+  pickMode(S.mode); buildSidebar(); show("startScreen");
+}
+
+/* ---------- export ---------- */
+function downloadResults(){
+  if(!S) return;
+  const st = stats();
+  const groups = {};
+  Object.keys(st.groups).forEach(k => { groups[C.groupNames[k]||k] = {correct:st.groups[k].c, total:st.groups[k].t}; });
+  const payload = {
+    test: C.title, mode: S.mode, timestamp: new Date().toISOString(), submitted: S.submitted,
+    timeTaken: fmt(S.seconds), timeTakenSeconds: S.seconds, timeLimitMinutes: C.timeLimitMin,
+    answered: answeredCount(), total: total(), correct: st.correct, incorrect: st.incorrect, scorePct: st.pct,
+    passThresholdPct: C.passPct, passed: st.pct >= C.passPct,
+    byItemType: {MC:{correct:st.types.MC.c,total:st.types.MC.t}, MR:{correct:st.types.MR.c,total:st.types.MR.t}, HS:{correct:st.types.HS.c,total:st.types.HS.t}},
+    byGroup: groups,
+    flagged: S.flagged.map(id => S.order.indexOf(id)+1),
+    questions: st.qs.map((q,i) => ({q:i+1, id:q.id, scenario:q.scenario, domain:q.domain, objective:q.objective, type:q.type,
+      yourAnswer: S.answers[q.id] ? fmtAns(q, S.answers[q.id]) : null, correct:fmtAns(q, q.correct), isCorrect:isCorrect(q), flagged:isFlagged(q.id)}))
+  };
+  const d = new Date(), pad = n => String(n).padStart(2,"0");
+  const name = C.fileSlug+"-results-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+".json";
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- init ---------- */
+function init(){
+  document.title = C.title;
+  $("sbTitle").textContent = C.title; $("sbSub").textContent = C.subtitle;
+  $("tbTitle").textContent = C.shortTitle;
+  $("startTitle").textContent = C.title; $("startLead").textContent = C.lead;
+  $("timerLimit").textContent = C.timeLimitMin+":00";
+  const cnt = t => C.questions.filter(q => q.type===t).length;
+  const facts = [
+    [C.draw ? Object.values(C.draw).reduce((a,b)=>a+b,0) : C.questions.length, "questions"],
+    [C.draw ? "Mixed" : cnt("MC")+" / "+cnt("MR")+" / "+cnt("HS"), C.draw ? "MC, MR and hotspot items" : "multiple-choice / multiple-response / hotspot"],
+    [C.timeLimitMin+" min", "time limit"],
+    [C.passPct+"%", "practice threshold"]
+  ];
+  $("facts").innerHTML = facts.map(f => "<div class='fact'><b>"+f[0]+"</b><span>"+f[1]+"</span></div>").join("");
+  $("notes").innerHTML = C.notes.map(n => "<li>"+n+"</li>").join("");
+  S = freshState(chosenMode);
+  pickMode(chosenMode); buildSidebar(); show("startScreen");
+  maybeOfferRestore();
+  window.addEventListener("beforeunload", saveState);
+  document.addEventListener("keydown", e => {
+    if($("questionScreen").hidden || !$("modal").hidden || e.target.tagName==="INPUT") return;
+    if(e.key==="ArrowRight") navigate(1);
+    else if(e.key==="ArrowLeft") navigate(-1);
+  });
+}
+init();
+</script>
+</body>
+</html>

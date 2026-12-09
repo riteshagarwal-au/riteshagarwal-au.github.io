@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Domain 1 Gap Test: Agents and Workflows</title>
+<style>
+:root{
+  --navy:#14233a; --navy-2:#1b2e4b; --navy-3:#24406a; --bg:#f0f2f5; --card:#ffffff;
+  --blue:#1f5f8a; --blue-2:#4a90d9; --text:#1d2633; --muted:#5d6b7e; --line:#dde3ea;
+  --green:#1e8e4f; --green-bg:#e6f5ec; --red:#c0392b; --red-bg:#fbeaea;
+  --amber:#e0a100; --amber-bg:#fff6dc; --orange:#e67e22;
+  --radius:10px; --shadow:0 1px 3px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+code{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:.88em;background:#eef1f5;border:1px solid #e1e6ed;border-radius:4px;padding:1px 5px;word-break:break-word}
+pre{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:.85em;background:#0f1b2d;color:#dce6f2;border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+table{border-collapse:collapse;margin:10px 0;font-size:.92em;width:100%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f4f6f9}
+a{color:var(--blue)}
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:340px;flex:0 0 340px;background:var(--navy);color:#dbe4ef;display:flex;flex-direction:column;min-height:0}
+.sb-head{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.home{color:#9fb6d1;text-decoration:none;font-size:.82em}
+.home:hover{color:#fff}
+.sidebar h1{font-size:1.02em;margin:8px 0 2px;color:#fff;line-height:1.3}
+.sb-sub{font-size:.8em;color:#9fb6d1}
+.progress{margin-top:12px}
+.progress-label{font-size:.82em;margin-bottom:5px}
+.progress-bar{height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
+#progressFill{height:100%;width:0;background:var(--blue-2);transition:width .25s}
+.sb-actions{display:flex;gap:8px;margin-top:12px}
+.sb-actions button{flex:1;background:var(--navy-2);color:#dbe4ef;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 8px;font-size:.82em}
+.sb-actions button:hover{background:var(--navy-3)}
+.qlist{flex:1;overflow-y:auto;padding:8px 8px 16px;min-height:0}
+.qbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#c9d6e5;border-radius:7px;padding:6px 8px;font-size:.84em;margin-bottom:2px}
+.qbtn:hover{background:var(--navy-2)}
+.qbtn.active{background:var(--navy-3);border-color:var(--blue-2);color:#fff}
+.qbtn .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;border:1.5px solid #6c84a3}
+.qbtn.answered .dot{background:var(--blue-2);border-color:var(--blue-2)}
+.qbtn.is-correct .dot{background:#3ccf7d;border-color:#3ccf7d}
+.qbtn.is-wrong .dot{background:#ff6b5b;border-color:#ff6b5b}
+.qbtn .qn{font-weight:600;min-width:30px}
+.qbtn .flag{color:var(--amber);visibility:hidden}
+.qbtn.flagged .flag{visibility:visible}
+.qbtn .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9fb6d1}
+.qbtn .typ{font-size:.72em;border:1px solid #4a6285;border-radius:4px;padding:0 4px;color:#9fb6d1}
+.qlist::-webkit-scrollbar,.pane::-webkit-scrollbar{width:8px}
+.qlist::-webkit-scrollbar-thumb{background:#2e4769;border-radius:4px}
+.pane::-webkit-scrollbar-thumb{background:#c4cdd8;border-radius:4px}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 18px;flex-wrap:wrap}
+.menu{display:none}
+.icon-btn{background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:1.05em}
+.tb-title{font-weight:600;display:flex;align-items:center;gap:8px;flex:1;min-width:160px}
+.mode-badge{font-size:.72em;font-weight:600;border-radius:20px;padding:2px 10px;border:1px solid;cursor:pointer;background:none}
+.mode-badge.practice{color:var(--green);border-color:var(--green);background:var(--green-bg)}
+.mode-badge.mock{color:var(--blue);border-color:var(--blue);background:#e8f1f8}
+.tb-counter{color:var(--muted);font-size:.9em;min-width:60px}
+.timer{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;background:#f4f6f9;border:1px solid var(--line);border-radius:8px;padding:4px 6px 4px 10px;font-size:.92em}
+.timer.warn{background:var(--amber-bg);border-color:var(--amber);color:#8a6100}
+.timer.over{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.timer button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 9px;font-size:.85em}
+.tb-nav{display:flex;gap:6px}
+.btn{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 13px;color:var(--text)}
+.btn:hover{border-color:var(--blue-2)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#174c70}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pane{flex:1;overflow-y:auto;padding:24px 28px 60px;min-height:0;position:relative}
+.wrap{max-width:900px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px}
+
+/* Start screen */
+.start h2{margin:0 0 6px;font-size:1.45em}
+.start .lead{color:var(--muted);margin:0 0 16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.fact{background:#f4f6f9;border-radius:8px;padding:10px 12px}
+.fact b{display:block;font-size:1.25em;color:var(--blue)}
+.fact span{font-size:.82em;color:var(--muted)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.mode-opt{border:2px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;background:#fff;text-align:left}
+.mode-opt.sel{border-color:var(--blue-2);background:#f2f8fe}
+.mode-opt h3{margin:0 0 4px;font-size:1em}
+.mode-opt p{margin:0;font-size:.86em;color:var(--muted)}
+.restore{background:var(--amber-bg);border:1px solid var(--amber);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.restore p{margin:0;flex:1;min-width:200px}
+.notes{font-size:.86em;color:var(--muted);margin:14px 0 0;padding-left:18px}
+
+/* Question */
+.q-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.pill{font-size:.78em;font-weight:600;border-radius:20px;padding:3px 11px;background:#e8f1f8;color:var(--blue)}
+.pill.type{background:#eef0f4;color:#4b5868}
+.pill.src{background:#f4f6f9;color:var(--muted);font-weight:500}
+.flag-btn{margin-left:auto;background:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 11px;font-size:.85em;color:var(--muted)}
+.flag-btn.on{background:var(--amber-bg);border-color:var(--amber);color:#8a6100}
+.qnum{font-size:.82em;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+.situation p{margin:0 0 10px}
+.situation ul{margin:0 0 10px;padding-left:22px}
+.qline{font-weight:600;margin:12px 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:11px 14px;margin-bottom:9px;color:var(--text);transition:border-color .12s,background .12s}
+.opt:hover:not(.locked){border-color:var(--blue-2);background:#f7fafd}
+.opt .ltr{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid #b7c2cf;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88em;color:#4b5868}
+.opt.mr .ltr{border-radius:6px}
+.opt .body{flex:1}
+.opt .rat{display:none;font-size:.86em;margin-top:6px;color:var(--muted)}
+.opt.show-rat .rat{display:block}
+.opt.selected{border-color:var(--blue-2);background:#f2f8fe}
+.opt.selected .ltr{background:var(--blue-2);border-color:var(--blue-2);color:#fff}
+.opt.locked{cursor:default}
+.opt.correct{border-color:var(--green);background:var(--green-bg)}
+.opt.correct .ltr{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt.wrong .ltr{background:var(--red);border-color:var(--red);color:#fff}
+.opt.missed{border-color:var(--green);border-style:dashed;background:#f3fbf6}
+.opt.missed .ltr{border-color:var(--green);color:var(--green)}
+.opt.dim{opacity:.72}
+.opt .tag{font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-left:6px}
+.opt.correct .tag{color:var(--green)} .opt.wrong .tag{color:var(--red)} .opt.missed .tag{color:var(--green)}
+.hs{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.hs-row{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff}
+.hs-row:last-child{border-bottom:none}
+.hs-row.ok{background:var(--green-bg)} .hs-row.bad{background:var(--red-bg)}
+.hs-n{width:26px;height:26px;border-radius:50%;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82em;color:#4b5868}
+.hs-row.ok .hs-n{background:var(--green);color:#fff} .hs-row.bad .hs-n{background:var(--red);color:#fff}
+.hs-text .rat{font-size:.86em;color:var(--muted);margin-top:5px}
+.hs-text .yours{font-size:.8em;font-weight:700;color:var(--red);margin-top:3px}
+.hs-ch{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hs-ch button{border:1.5px solid var(--line);background:#fff;border-radius:7px;padding:5px 11px;font-size:.85em;color:var(--text);white-space:nowrap}
+.hs-ch button:hover:not(:disabled){border-color:var(--blue-2)}
+.hs-ch button:disabled{cursor:default}
+.hs-ch button.sel{background:var(--blue-2);border-color:var(--blue-2);color:#fff}
+.hs-ch button.right{background:var(--green);border-color:var(--green);color:#fff}
+.hs-ch button.wrongpick{background:var(--red);border-color:var(--red);color:#fff;text-decoration:line-through}
+.hs-ch button.muted{opacity:.45}
+.mr-bar{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-size:.9em;color:var(--muted)}
+.explain{border-left:4px solid var(--blue-2);background:#f6f9fc;border-radius:0 9px 9px 0;padding:14px 16px;margin-top:16px}
+.explain.ok{border-left-color:var(--green)} .explain.bad{border-left-color:var(--red)}
+.explain h4{margin:0 0 8px;font-size:1em}
+.explain p{margin:0 0 8px}
+.explain .k{font-size:.86em;color:var(--muted);margin-top:8px}
+.qnav-bottom{display:flex;justify-content:space-between;margin-top:18px}
+.paused-cover{position:absolute;inset:0;background:rgba(240,242,245,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5}
+.paused-cover h3{margin:0}
+
+/* Summary */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.scard{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;cursor:pointer;border:2px solid transparent;text-align:left}
+.scard.active{border-color:var(--blue-2)}
+.scard b{display:block;font-size:1.7em;line-height:1.2}
+.scard span{font-size:.82em;color:var(--muted)}
+.scard.c b{color:var(--green)} .scard.i b{color:var(--red)} .scard.f b{color:#b07d00} .scard.s b{color:var(--blue)}
+.passbar{position:relative;height:16px;background:#e7ebf0;border-radius:9px;overflow:visible;margin:10px 0 6px}
+.passbar .fill{height:100%;border-radius:9px}
+.passbar .mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--navy)}
+.passbar .mark span{position:absolute;top:-20px;left:-24px;font-size:.72em;color:var(--navy);white-space:nowrap}
+.verdict{font-weight:700;font-size:1.1em}
+.verdict.pass{color:var(--green)} .verdict.fail{color:var(--red)}
+.grp{display:grid;grid-template-columns:minmax(150px,2.2fr) 3fr 70px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f4;font-size:.9em}
+.grp:last-child{border-bottom:none}
+.grp .bar{height:10px;background:#e7ebf0;border-radius:6px;overflow:hidden}
+.grp .bar div{height:100%}
+.grp .pct{text-align:right;font-variant-numeric:tabular-nums}
+.g-hi{background:var(--green)} .g-mid{background:var(--orange)} .g-lo{background:var(--red)}
+.flaglist a{display:inline-block;margin:3px 6px 3px 0;padding:3px 10px;border-radius:14px;background:var(--amber-bg);color:#8a6100;text-decoration:none;font-size:.85em;border:1px solid #f0d27a;cursor:pointer}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 13px;font-size:.85em}
+.filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rv{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.rv-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rv-head .res{font-weight:700;font-size:.85em}
+.rv-head .res.ok{color:var(--green)} .rv-head .res.bad{color:var(--red)}
+.rv-head .goto{margin-left:auto;font-size:.82em}
+.rv .ans{font-size:.88em;color:var(--muted);margin-bottom:8px}
+.rv .opt{padding:8px 12px;margin-bottom:6px;font-size:.93em}
+.summary-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-bg[hidden]{display:none}
+.modal{background:#fff;border-radius:12px;max-width:440px;width:100%;padding:22px 24px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 8px}
+.modal p{margin:0 0 14px;color:var(--muted)}
+.modal .row{display:flex;gap:8px;justify-content:flex-end}
+[hidden]{display:none !important}
+
+@media (max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .sidebar.open{transform:none;box-shadow:4px 0 20px rgba(0,0,0,.3)}
+  .menu{display:inline-block}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .pane{padding:16px 16px 60px}
+  .card{padding:16px}
+  .modes{grid-template-columns:1fr}
+  .grp{grid-template-columns:1fr 70px}
+  .grp .bar{grid-column:1 / -1;order:3}
+  .topbar{padding:8px 12px;gap:8px}
+  .hs-row{grid-template-columns:30px 1fr}
+  .hs-ch{grid-column:1 / -1;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <a class="home" href="index.html">&larr; All CCDV-F practice tests</a>
+      <h1 id="sbTitle"></h1>
+      <div class="sb-sub" id="sbSub"></div>
+      <div class="progress">
+        <div class="progress-label">Answered: <span id="answeredCount">0</span> / <span id="totalCount">0</span></div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+      <div class="sb-actions">
+        <button onclick="downloadResults()">Export JSON</button>
+        <button onclick="restart(true)">Reset</button>
+      </div>
+    </div>
+    <div class="qlist" id="qlist"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" onclick="toggleSidebar()" aria-label="Question list">&#9776;</button>
+      <div class="tb-title"><span id="tbTitle"></span><button class="mode-badge" id="modeBadge" onclick="switchMode()" title="Switch mode"></button></div>
+      <div class="tb-counter" id="counter"></div>
+      <div class="timer" id="timer"><span id="timerText">00:00</span><span>/ <span id="timerLimit"></span></span><button id="timerBtn" onclick="toggleTimer()">Pause</button></div>
+      <div class="tb-nav">
+        <button class="btn" id="prevBtn" onclick="navigate(-1)">Prev</button>
+        <button class="btn" id="nextBtn" onclick="navigate(1)">Next</button>
+        <button class="btn" id="reviewBtn" onclick="showSummary()" hidden>Results</button>
+        <button class="btn primary" id="submitBtn" onclick="openModal()">Submit</button>
+      </div>
+    </header>
+
+    <section class="pane" id="startScreen">
+      <div class="wrap">
+        <div id="restoreBanner" class="restore" hidden>
+          <p id="restoreText"></p>
+          <button class="btn primary" onclick="doRestore()">Resume</button>
+          <button class="btn" onclick="dismissRestore()">Discard</button>
+        </div>
+        <div class="card start">
+          <h2 id="startTitle"></h2>
+          <p class="lead" id="startLead"></p>
+          <div class="facts" id="facts"></div>
+          <strong>Choose a mode</strong>
+          <div class="modes">
+            <button class="mode-opt" id="optPractice" onclick="pickMode('practice')">
+              <h3>Practice</h3>
+              <p>Feedback straight after each answer: the correct option, why each option is right or wrong, and the deciding detail.</p>
+            </button>
+            <button class="mode-opt" id="optMock" onclick="pickMode('mock')">
+              <h3>Mock exam</h3>
+              <p>Exam conditions. Answers lock silently and nothing is revealed until you submit.</p>
+            </button>
+          </div>
+          <button class="btn primary" onclick="startExam()">Start</button>
+          <ul class="notes" id="notes"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="questionScreen" hidden>
+      <div class="wrap" id="qWrap"></div>
+    </section>
+
+    <section class="pane" id="summaryScreen" hidden>
+      <div class="wrap" id="sumWrap"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal" hidden>
+  <div class="modal">
+    <h3 id="modalTitle">Submit exam?</h3>
+    <p id="modalText"></p>
+    <div class="row" id="modalRow">
+      <button class="btn" onclick="closeModal()">Keep going</button>
+      <button class="btn primary" onclick="confirmSubmit()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = {"title": "CCDV-F Domain 1 Gap Test: Agents and Workflows", "shortTitle": "CCDV-F · Domain 1 gaps", "subtitle": "17% of the exam · 12 questions · gap level medium", "lead": "12 questions on what Domain 1 adds beyond CCAR-F and CCAR-P: Agent SDK options and setting_sources, hooks as enforcement, harness vs managed runtime, trace diagnosis. 21 minutes. Results break down by objective.", "storageKey": "ccdvf-domain1-v1", "fileSlug": "ccdvf-domain1", "timeLimitMin": 21, "passPct": 72, "defaultMode": "practice", "groupBy": "objective", "groupNames": {"1.1": "1.1 · Architecture and runtime selection", "1.2": "1.2 · Agent SDK construction and hooks", "1.3": "1.3 · Agent pattern diagnosis", "2.1": "2.1 · Messages API mechanics", "2.2": "2.2 · Application boundary and surface behaviour", "2.3": "2.3 · Configuration and SDLC integration", "2.4": "2.4 · Integration resilience", "3.1": "3.1 · Claude Code operation", "3.2": "3.2 · Claude Code customisation and extension", "4.1": "4.1 · Evaluation design", "4.2": "4.2 · Failure-mode diagnosis", "5.1": "5.1 · Generation mechanics and model options", "5.2": "5.2 · Model tier selection and release planning", "5.3": "5.3 · Cost diagnosis and optimisation", "6.1": "6.1 · Context management for long-running sessions", "6.2": "6.2 · Prompt revision", "6.3": "6.3 · Structured output and defensive parsing", "6.4": "6.4 · Grounding and source citation", "7.1": "7.1 · Prompt injection and jailbreak defence", "7.2": "7.2 · Deterministic guardrails and least privilege", "7.3": "7.3 · API key and credential handling", "8.1": "8.1 · Tool design and response shaping", "8.2": "8.2 · MCP server development and integration", "8.3": "8.3 · Capability mechanism selection"}, "objectiveNames": {"1.1": "Architecture and runtime selection", "1.2": "Agent SDK construction and hooks", "1.3": "Agent pattern diagnosis", "2.1": "Messages API mechanics", "2.2": "Application boundary and surface behaviour", "2.3": "Configuration and SDLC integration", "2.4": "Integration resilience", "3.1": "Claude Code operation", "3.2": "Claude Code customisation and extension", "4.1": "Evaluation design", "4.2": "Failure-mode diagnosis", "5.1": "Generation mechanics and model options", "5.2": "Model tier selection and release planning", "5.3": "Cost diagnosis and optimisation", "6.1": "Context management for long-running sessions", "6.2": "Prompt revision", "6.3": "Structured output and defensive parsing", "6.4": "Grounding and source citation", "7.1": "Prompt injection and jailbreak defence", "7.2": "Deterministic guardrails and least privilege", "7.3": "API key and credential handling", "8.1": "Tool design and response shaping", "8.2": "MCP server development and integration", "8.3": "Capability mechanism selection"}, "notes": ["Multiple-response items say how many to select and score only if the whole set is right.", "Every question has a Confirm button: you can change your pick until you confirm, then the answer locks (and, in Practice mode, the result shows). Flag any question to come back to it.", "Progress saves in this browser automatically, so you can close the tab and resume later.", "Objective numbers are study labels based on the CCDV-F guide's skill areas, not official numbering. Questions are not from the live item bank."], "fixedPaper": true, "questions": [{"n": 1, "scenario": "", "situation": "<p>An internal analytics team wants an agent that writes and runs data notebooks every night, each run in its own sandbox. The team does not want to host or maintain any agent infrastructure.<\/p>", "question": "Which runtime fits best?", "options": [{"letter": "A", "text": "A manual Messages API loop on the team's own scheduler host, with tools they write and maintain themselves."}, {"letter": "B", "text": "Claude Managed Agents, which runs the agent loop and a per-session sandbox for them on a schedule."}, {"letter": "C", "text": "The Agent SDK on a laptop runner, since its built-in tools include bash and file editing out of the box."}, {"letter": "D", "text": "The SDK Tool Runner inside a cron job, since it supplies the loop and executes server tools for them."}], "type": "MC", "correct": ["B"], "objective": "1.1", "domain": 1, "explanation": "<p>No hosting wanted, per-session sandbox and scheduling: that is what the managed runtime provides.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A self-built loop on their own host means they host and maintain the infrastructure they wanted to avoid, and they must build the sandboxing too.", "C": "The Agent SDK is self-hosted; running it on a laptop runner is still infrastructure the team owns, with no managed sandbox per run.", "D": "The Tool Runner only loops over tools you define and you still host it; it does not provide a sandbox or schedule runs.", "B": "Managed Agents runs the loop on Anthropic's side, provisions a sandbox per session and supports scheduled runs, so the team hosts nothing."}, "id": "D1-Q1", "topic": "Architecture and runtime selection", "label": "1.1 · Architecture and runtime selection"}, {"n": 2, "scenario": "", "situation": "<p>A manufacturing company's maintenance agent, built on the Agent SDK, must never call the <code>delete_work_order<\/code> tool, even when a technician's note asks it to.<\/p>", "question": "Which configuration enforces this?", "options": [{"letter": "A", "text": "Add a system prompt rule saying the tool is forbidden and explain why deleting records breaks the audit trail."}, {"letter": "B", "text": "Set permission_mode to plan so the agent proposes each action and the technician approves the deletions."}, {"letter": "C", "text": "Lower max_turns so the agent has fewer opportunities to reach the deletion step during a long session."}, {"letter": "D", "text": "List the tool in disallowed_tools, or deny it in a PreToolUse hook, so the call is blocked before it runs."}], "type": "MC", "correct": ["D"], "objective": "1.2", "domain": 1, "explanation": "<p>A forbidden call must be blocked deterministically, before it runs.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A system prompt rule is advisory and can be overridden by injected instructions in the technician's note.", "B": "Plan mode makes the agent propose actions for approval, but it does not stop an approved deletion; the requirement is that the call never happens.", "C": "Fewer turns only reduce the chance of reaching the call; they do not prevent it.", "D": "A disallowed tool or a PreToolUse deny is enforced by the harness before execution, whatever the model was told."}, "id": "D1-Q2", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 3, "scenario": "", "situation": "<p>A trace shows an agent calling <code>search_docs<\/code>. On the next request the API returns a 400 saying the <code>tool_use<\/code> ids have no matching results. The harness appended the assistant message, then a user message containing the search results as plain text.<\/p>", "question": "What is missing?", "options": [{"letter": "A", "text": "The results must go back as tool_result blocks whose tool_use_id matches each tool_use block."}, {"letter": "B", "text": "The assistant turn must be dropped before the results are sent, so the history stays short."}, {"letter": "C", "text": "The loop should switch tool_choice to none after the first call so no further ids are created."}, {"letter": "D", "text": "The search results should be moved into the system prompt where the model reads them directly."}], "type": "MC", "correct": ["A"], "objective": "1.3", "domain": 1, "explanation": "<p>Every tool_use needs a matching tool_result block in the next user turn.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "The assistant turn containing the tool_use blocks must stay in the history; dropping it breaks the pairing the API checks.", "C": "tool_choice none prevents future calls but does not supply the missing results for the calls already made.", "D": "The system prompt is not where tool results go; the API still expects tool_result blocks answering each tool_use.", "A": "The API pairs each tool_use with a tool_result carrying the same tool_use_id in the next user message; plain text does not satisfy that."}, "id": "D1-Q3", "topic": "Agent pattern diagnosis", "label": "1.3 · Agent pattern diagnosis"}, {"n": 4, "scenario": "", "situation": "<p>A real estate platform drafts listing descriptions in fixed steps: extract features from a form, write the copy, check it against advertising rules, then store it. Compliance needs the same steps every time, with an audit trail.<\/p>", "question": "Which architecture fits?", "options": [{"letter": "A", "text": "An autonomous agent with all four capabilities as tools, letting the model choose the order per listing."}, {"letter": "B", "text": "An orchestrator that spawns a subagent per step so each step has an isolated context window."}, {"letter": "C", "text": "A code-controlled workflow chaining the calls in order, with the rules check as a gate before storing."}, {"letter": "D", "text": "A single call that does all four steps, asking the model to report which steps it completed."}], "type": "MC", "correct": ["C"], "objective": "1.1", "domain": 1, "explanation": "<p>Fixed steps plus audit needs mean a workflow, not an agent.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Letting the model choose the order removes the guarantee that the rules check always runs, which compliance requires.", "B": "Subagents add cost and coordination for steps that are short and predictable; isolation is not the problem here.", "D": "A self-reported list of completed steps is not an audit trail, and nothing forces the rules check to happen.", "C": "A code-controlled chain runs every step in a fixed order, so the rules gate always applies and each step can be logged."}, "id": "D1-Q4", "topic": "Architecture and runtime selection", "label": "1.1 · Architecture and runtime selection"}, {"n": 5, "scenario": "", "situation": "<p>An Agent SDK agent on a developer platform must always run the test suite before it reports a task complete, and every file edit must be logged for audit.<\/p>", "question": "Which TWO configurations achieve this deterministically? (Choose two.)", "options": [{"letter": "A", "text": "A system prompt line reminding the agent to run tests and log edits before it finishes."}, {"letter": "B", "text": "A Stop hook that blocks finishing until the test suite has run and passed in this session."}, {"letter": "C", "text": "A higher max_turns value so the agent has room to run the tests before the turn limit."}, {"letter": "D", "text": "A PostToolUse hook on the edit tools that writes each change to the audit log."}, {"letter": "E", "text": "A subagent dedicated to testing that the main agent is told to call at the end."}], "type": "MR", "correct": ["B", "D"], "objective": "1.2", "domain": 1, "explanation": "<p>Stop hook for the required step, PostToolUse hook for the audit log.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A reminder in the prompt can be skipped; it is not deterministic.", "C": "More turns give room to run tests but do not force them to run.", "E": "The main agent can still finish without calling the testing subagent, so the requirement is not enforced.", "B": "A Stop hook can refuse to let the agent finish until the required condition (tests passed) is met.", "D": "A PostToolUse hook runs after every successful edit, so the audit log is written every time."}, "id": "D1-Q5", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 6, "scenario": "", "situation": "<p>A factory operations agent built on the Agent SDK may read sensor logs freely, but must get a supervisor's approval before calling <code>adjust_line_speed<\/code>.<\/p>", "question": "Which SDK mechanism fits best?", "options": [{"letter": "A", "text": "Leave the tool out entirely and ask supervisors to make every line-speed change by hand themselves."}, {"letter": "B", "text": "A can_use_tool callback that allows read tools and routes adjust_line_speed to a supervisor approval."}, {"letter": "C", "text": "bypassPermissions mode with a log entry written after each change so supervisors can review it later."}, {"letter": "D", "text": "A system prompt telling the agent to ask in chat for approval before it calls the speed tool."}], "type": "MC", "correct": ["B"], "objective": "1.2", "domain": 1, "explanation": "<p>A permission callback gives per-tool approval without removing the capability.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Removing the tool throws away a capability the agent is meant to have; the need is approval, not removal.", "C": "bypassPermissions removes approval altogether, and an after-the-fact log does not stop an unsafe speed change.", "D": "Asking for approval in chat relies on the model remembering to ask, and nothing stops the call if it doesn't.", "B": "can_use_tool is called before each tool use, so reads pass straight through and the speed change waits for a supervisor."}, "id": "D1-Q6", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 7, "scenario": "", "situation": "<p>An agent working on a multi-day data migration re-reads the same 40 files at the start of every session, because it does not know what it finished the day before.<\/p>", "question": "Which pattern is missing?", "options": [{"letter": "A", "text": "Subagent isolation, so file reading happens in a separate context window."}, {"letter": "B", "text": "A turn cap, so the agent stops before re-reading files it has seen before."}, {"letter": "C", "text": "Parallel tool calls, so the 40 files are read together in one turn."}, {"letter": "D", "text": "Memory: persist progress notes that the next session reads at start."}], "type": "MC", "correct": ["D"], "objective": "1.3", "domain": 1, "explanation": "<p>Work that spans sessions needs persisted memory.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Subagent isolation keeps context clean within a session but does not carry progress from one session to the next.", "B": "A turn cap limits a session's length; it gives the agent no knowledge of yesterday's work.", "C": "Parallel reads make the re-reading faster, but the agent still repeats work it has already done.", "D": "Writing progress to a memory store or notes file lets each new session pick up where the last one stopped."}, "id": "D1-Q7", "topic": "Agent pattern diagnosis", "label": "1.3 · Agent pattern diagnosis"}, {"n": 8, "scenario": "", "situation": "<p>A team is choosing between the SDK Tool Runner and the Claude Agent SDK for an internal agent that only calls three of their own HTTP APIs, with no file system or shell access. They will host it themselves.<\/p>", "question": "Which fits, and why?", "options": [{"letter": "A", "text": "Agent SDK, because only it can loop over custom tools without the team writing the loop code."}, {"letter": "B", "text": "Agent SDK, because Tool Runner can't be hosted on the team's own servers or behind their VPN."}, {"letter": "C", "text": "Tool Runner: it loops over their own tools and brings no unused file or shell tools."}, {"letter": "D", "text": "Tool Runner, because it hosts the agent loop and a sandbox on Anthropic's infrastructure for them."}], "type": "MC", "correct": ["C"], "objective": "1.1", "domain": 1, "explanation": "<p>Own tools only, self-hosted: the Tool Runner is the lighter harness.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "The Tool Runner also loops over custom tools for you; this is not something only the Agent SDK does.", "B": "Both are harness libraries you host yourself, so the Tool Runner can run on the team's own servers.", "D": "The Tool Runner does not host anything; that describes Managed Agents.", "C": "The Tool Runner drives the loop over the team's own tools inside their own process, without shipping file and shell tools they don't need."}, "id": "D1-Q8", "topic": "Architecture and runtime selection", "label": "1.1 · Architecture and runtime selection"}, {"n": 9, "scenario": "", "situation": "<p>The model returns three <code>tool_use<\/code> blocks in one response. The harness runs them and sends three separate user messages, each holding one <code>tool_result<\/code>. Over time the agent stops making parallel calls.<\/p>", "question": "What is the fix?", "options": [{"letter": "A", "text": "Return all three tool_result blocks together in a single user message after running the calls."}, {"letter": "B", "text": "Set disable_parallel_tool_use so the model makes one call per turn and the history stays simple."}, {"letter": "C", "text": "Run the three calls one after another and send each result before starting the next call."}, {"letter": "D", "text": "Move tool results into the system prompt so the model sees them without extra user messages."}], "type": "MC", "correct": ["A"], "objective": "1.3", "domain": 1, "explanation": "<p>Parallel results belong together in one user message.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Disabling parallel calls makes the agent slower and hides the bug in how results are returned.", "C": "Running calls one at a time gives up the parallelism the model asked for, and still splits the results.", "D": "Tool results belong in the user turn as tool_result blocks, not in the system prompt.", "A": "Returning all results in one user message matches how the model made the calls and keeps it making parallel calls."}, "id": "D1-Q9", "topic": "Agent pattern diagnosis", "label": "1.3 · Agent pattern diagnosis"}, {"n": 10, "scenario": "", "situation": "<p>An internal IT helpdesk bot answers staff questions and sometimes needs to look something up in one of six systems. Which lookups a question needs can't be predicted, and wrong answers are low impact and easily corrected.<\/p>", "question": "Which architecture fits?", "options": [{"letter": "A", "text": "A fixed chain that queries all six systems on every question before the model writes an answer."}, {"letter": "B", "text": "A rules engine that maps keywords to systems, with the model only rephrasing the engine's output."}, {"letter": "C", "text": "One agent with the six lookups as tools, picking which to call per question, with a turn cap."}, {"letter": "D", "text": "Six subagents, one per system, that each answer every question in parallel for a coordinator."}], "type": "MC", "correct": ["C"], "objective": "1.1", "domain": 1, "explanation": "<p>Unpredictable lookups and low error cost suit a single agent with a turn cap.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Querying every system on every question wastes cost and latency when most questions need one lookup or none.", "B": "A keyword rules engine is brittle for open-ended questions and turns the model into a rephraser.", "D": "Six subagents per question multiplies cost and coordination with no benefit for simple lookups.", "C": "One agent choosing among six tools handles unpredictable lookups simply, and the turn cap stops runaway loops."}, "id": "D1-Q10", "topic": "Architecture and runtime selection", "label": "1.1 · Architecture and runtime selection"}, {"n": 11, "scenario": "", "situation": "<p>An Agent SDK agent that reviews pull requests should be able to read files and run the linter, but must not edit files or run any other shell commands.<\/p>", "question": "Which configuration fits?", "options": [{"letter": "A", "text": "permission_mode bypassPermissions, with a note in the system prompt listing commands to avoid."}, {"letter": "B", "text": "allowed_tools set to Read, Grep and the linter command, with Edit and Write disallowed."}, {"letter": "C", "text": "max_turns of 3, so the agent has too few turns left to make edits after reading the code."}, {"letter": "D", "text": "permission_mode acceptEdits, so edits are applied automatically but logged for a reviewer."}], "type": "MC", "correct": ["B"], "objective": "1.2", "domain": 1, "explanation": "<p>Least privilege through the tool allowlist and disallow list.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "bypassPermissions removes all checks, and a prompt note is not an enforcement mechanism.", "C": "A low turn limit may cut off the review itself and does not prevent an edit in the turns it has.", "D": "acceptEdits applies edits automatically, which is the opposite of what the requirement says.", "B": "An allowlist of read tools and the linter, with edits disallowed, gives the agent exactly the access the job needs."}, "id": "D1-Q11", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 12, "scenario": "", "situation": "<p>A coordinator agent delegates \"summarise the incident\" to a subagent, which returns a summary of the wrong incident. The subagent's task prompt was only that sentence.<\/p>", "question": "What is the fix?", "options": [{"letter": "A", "text": "Give the subagent read access to the coordinator's full conversation history automatically."}, {"letter": "B", "text": "Switch the subagent to the largest model so it can infer which incident the user means."}, {"letter": "C", "text": "Have the subagent ask the user directly which incident is meant before it starts working."}, {"letter": "D", "text": "Pass the incident ID, timeline and constraints explicitly in the subagent's task prompt."}], "type": "MC", "correct": ["D"], "objective": "1.3", "domain": 1, "explanation": "<p>Subagents only know what the coordinator passes them.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Subagents run in an isolated context; the fix is to pass what they need, not to share everything.", "B": "A bigger model can't infer information it was never given.", "C": "Pushing the question back to the user adds a round trip for information the coordinator already has.", "D": "An explicit task prompt with the ID, timeline and constraints gives the isolated subagent everything it needs to do the right job."}, "id": "D1-Q12", "topic": "Agent pattern diagnosis", "label": "1.3 · Agent pattern diagnosis"}]};
+</script>
+<script>
+"use strict";
+const C = CONFIG;
+const STORAGE_KEY = C.storageKey;
+const LIMIT = C.timeLimitMin * 60;
+const POOL = {};
+C.questions.forEach(q => { POOL[q.id] = q; });
+const $ = id => document.getElementById(id);
+const WORDS = {1:"one",2:"two",3:"three"};
+
+let S = null;               // persisted attempt state
+let pending = {};           // unconfirmed multiple-response selections (not persisted)
+let timerId = null;
+let running = false;
+let chosenMode = C.defaultMode || "mock";
+let reviewFilter = "all";
+
+/* ---------- helpers ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function drawOrder(){
+  if(!C.draw) return C.questions.map(q => q.id);
+  let ids = [];
+  Object.keys(C.draw).forEach(d => {
+    const pool = shuffle(C.questions.filter(q => String(q.domain) === d).map(q => q.id));
+    ids = ids.concat(pool.slice(0, C.draw[d]));
+  });
+  return shuffle(ids);
+}
+function freshState(mode){ return {v:1, mode, order:drawOrder(), answers:{}, flagged:[], idx:0, seconds:0, submitted:false, started:false, ts:Date.now()}; }
+function total(){ return S.order.length; }
+function cur(){ return POOL[S.order[S.idx]]; }
+function fmt(s){ s=Math.max(0,Math.floor(s)); const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
+function isCorrect(q){ const a=S.answers[q.id]; if(!a || a.length!==q.correct.length) return false; return q.type==="HS" ? a.every((x,i) => x===q.correct[i]) : a.every(x => q.correct.includes(x)); }
+function rowsRight(q){ const a=S.answers[q.id]||[]; return q.correct.filter((c,i) => a[i]===c).length; }
+function fmtAns(q, a){ if(!a) return "none"; return q.type==="HS" ? a.map((x,i) => (i+1)+" "+(x||"–")).join("; ") : a.join(", "); }
+function revealed(q){ return S.submitted || (S.mode==="practice" && !!S.answers[q.id]); }
+function isFlagged(id){ return S.flagged.includes(id); }
+function answeredCount(){ return S.order.filter(id => S.answers[id]).length; }
+function typeLabel(q){ return q.type==="HS" ? "Hotspot · "+q.rows.length+" rows" : q.type==="MR" ? "Choose "+WORDS[q.correct.length] : "Choose one"; }
+function md(s){ return String(s||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>"); }
+function groupKey(q){ return String(C.groupBy==="domain" ? q.domain : q.objective); }
+
+/* ---------- persistence ---------- */
+function saveState(){ if(!S) return; S.ts=Date.now(); try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){} }
+function loadSaved(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.order) || !s.order.length || !s.order.every(id => POOL[id])) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function clearSaved(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
+function maybeOfferRestore(){
+  const s = loadSaved();
+  if(!s || !s.started) return;
+  if(s.submitted){ S = s; chosenMode = s.mode; buildSidebar(); showSummary(); return; }
+  $("restoreText").innerHTML = "<strong>Unfinished attempt found</strong> ("+(s.mode==="practice"?"Practice":"Mock")+" mode, "+
+    s.order.filter(id => s.answers[id]).length+" of "+s.order.length+" answered, "+fmt(s.seconds)+" elapsed, saved "+new Date(s.ts).toLocaleString()+").";
+  $("restoreBanner").hidden = false;
+}
+function doRestore(){
+  const s = loadSaved(); if(!s){ dismissRestore(); return; }
+  S = s; chosenMode = s.mode; $("restoreBanner").hidden = true;
+  buildSidebar(); goto(S.idx || 0); startTimer();
+}
+function dismissRestore(){ clearSaved(); $("restoreBanner").hidden = true; }
+
+/* ---------- screens ---------- */
+function show(which){
+  ["startScreen","questionScreen","summaryScreen"].forEach(id => { $(id).hidden = (id !== which); });
+  const inExam = which !== "startScreen";
+  $("prevBtn").hidden = $("nextBtn").hidden = !inExam || which==="summaryScreen";
+  $("submitBtn").hidden = !inExam || S.submitted;
+  $("reviewBtn").hidden = !(S && S.submitted && which==="questionScreen");
+  updateTopbar();
+}
+function updateTopbar(){
+  const m = S ? S.mode : chosenMode;
+  const b = $("modeBadge");
+  b.textContent = m==="practice" ? "Practice" : "Mock";
+  b.className = "mode-badge " + m;
+  $("counter").textContent = (S && S.started && !$("questionScreen").hidden) ? (S.idx+1)+" / "+total() : "";
+  $("timerText").textContent = fmt(S ? S.seconds : 0);
+  $("timerBtn").textContent = running ? "Pause" : "Resume";
+  $("timerBtn").disabled = !S || !S.started || S.submitted;
+  const t = $("timer"); const left = LIMIT - (S ? S.seconds : 0);
+  t.classList.toggle("warn", !!S && S.started && !S.submitted && left <= 300 && left > 0);
+  t.classList.toggle("over", !!S && left <= 0);
+}
+function pickMode(m){
+  chosenMode = m;
+  $("optPractice").classList.toggle("sel", m==="practice");
+  $("optMock").classList.toggle("sel", m==="mock");
+  if(!S || !S.started) updateTopbar();
+}
+function switchMode(){
+  const next = (S ? S.mode : chosenMode) === "practice" ? "mock" : "practice";
+  if(S && S.started && !S.submitted){
+    if(!confirm("Switch to "+(next==="practice"?"Practice":"Mock exam")+" mode? Modes can't be mixed in one attempt, so this resets your current progress.")) return;
+  }
+  stopTimer(); clearSaved(); S = freshState(next); pending = {};
+  pickMode(next); buildSidebar(); show("startScreen");
+}
+function startExam(){
+  stopTimer(); clearSaved(); pending = {};
+  S = freshState(chosenMode); S.started = true; saveState();
+  buildSidebar(); goto(0); startTimer();
+}
+
+/* ---------- timer ---------- */
+function startTimer(){
+  if(S.submitted) return;
+  stopTimer(); running = true;
+  timerId = setInterval(() => {
+    S.seconds++;
+    if(S.seconds % 5 === 0) saveState();
+    if(S.seconds >= LIMIT){ S.seconds = LIMIT; timeUp(); }
+    updateTopbar();
+  }, 1000);
+  updateTopbar(); renderPause();
+}
+function stopTimer(){ if(timerId) clearInterval(timerId); timerId = null; running = false; }
+function toggleTimer(){
+  if(!S || !S.started || S.submitted) return;
+  if(running){ stopTimer(); saveState(); } else startTimer();
+  updateTopbar(); renderPause();
+}
+function renderPause(){
+  const old = document.querySelector(".paused-cover"); if(old) old.remove();
+  if(S && S.started && !S.submitted && !running && !$("questionScreen").hidden){
+    const d = document.createElement("div"); d.className = "paused-cover";
+    d.innerHTML = "<h3>Timer paused</h3><p>Questions are hidden while paused.</p><button class='btn primary' onclick='toggleTimer()'>Resume</button>";
+    $("questionScreen").appendChild(d);
+  }
+}
+function timeUp(){
+  stopTimer();
+  S.submitted = true; saveState();
+  $("modalTitle").textContent = "Time is up";
+  $("modalText").textContent = "The "+C.timeLimitMin+"-minute limit has been reached, so your exam was submitted automatically with "+answeredCount()+" of "+total()+" answered.";
+  $("modalRow").innerHTML = "<button class='btn primary' onclick='closeModal()'>See results</button>";
+  $("modal").hidden = false;
+  showSummary();
+}
+
+/* ---------- sidebar ---------- */
+function buildSidebar(){
+  $("totalCount").textContent = total();
+  $("qlist").innerHTML = S.order.map((id,i) => {
+    const q = POOL[id];
+    return "<button class='qbtn' id='qb"+i+"' onclick='goto("+i+")'><span class='dot'></span><span class='qn'>Q"+(i+1)+"</span>"+
+      "<span class='lbl' title='"+q.objective+" "+(C.objectiveNames[q.objective]||"").replace(/'/g,"&#39;")+"'>"+q.label+"</span>"+(q.type==="MR"?"<span class='typ' title='Multiple-response: choose "+WORDS[q.correct.length]+" answers'>MR</span>":q.type==="HS"?"<span class='typ' title='Hotspot: answer every row'>HS</span>":"")+"<span class='flag'>&#9873;</span></button>";
+  }).join("");
+  updateSidebar();
+}
+function updateSidebar(){
+  if(!S) return;
+  S.order.forEach((id,i) => {
+    const b = $("qb"+i); if(!b) return; const q = POOL[id];
+    const ans = !!S.answers[id];
+    const rev = revealed(q);
+    b.className = "qbtn" + (i===S.idx && !$("questionScreen").hidden ? " active" : "") +
+      (ans && !rev ? " answered" : "") + (rev && ans && isCorrect(q) ? " is-correct" : "") +
+      (rev && (ans || S.submitted) && !isCorrect(q) ? " is-wrong" : "") + (isFlagged(id) ? " flagged" : "");
+  });
+  const n = answeredCount();
+  $("answeredCount").textContent = n;
+  $("progressFill").style.width = (100*n/total())+"%";
+}
+function toggleSidebar(){ $("sidebar").classList.toggle("open"); }
+
+/* ---------- question ---------- */
+function goto(i){
+  if(!S || !S.started) return;
+  S.idx = Math.max(0, Math.min(total()-1, i));
+  show("questionScreen"); renderQuestion(); updateSidebar(); saveState();
+  $("sidebar").classList.remove("open");
+  const b = $("qb"+S.idx); if(b) b.scrollIntoView({block:"nearest"});
+}
+function navigate(d){ goto(S.idx + d); }
+
+function optionHTML(q, o, chosen, rev, interactive){
+  const isC = q.correct.includes(o.letter);
+  const picked = chosen.includes(o.letter);
+  let cls = "opt" + (q.type==="MR" ? " mr" : "");
+  let tag = "";
+  if(rev){
+    cls += " locked show-rat";
+    if(isC && picked){ cls += " correct"; tag = "Correct"; }
+    else if(isC){ cls += (S.answers[q.id] ? " missed" : " correct"); tag = S.answers[q.id] ? "Missed" : "Correct answer"; }
+    else if(picked){ cls += " wrong"; tag = "Your answer"; }
+    else cls += " dim";
+  } else {
+    if(picked) cls += " selected";
+    if(!interactive) cls += " locked";
+  }
+  const click = interactive ? " onclick=\"pickOption('"+o.letter+"')\"" : "";
+  const rt = q.optionRationales[o.letter]; const rat = (rev && rt) ? "<div class='rat'>"+rt+"</div>" : "";
+  return "<button class='"+cls+"'"+click+"><span class='ltr'>"+o.letter+"</span><span class='body'>"+o.text+
+    (tag ? "<span class='tag'>"+tag+"</span>" : "")+rat+"</span></button>";
+}
+function hsHTML(q, chosen, rev, interactive){
+  let h = "<div class='hs'>";
+  q.rows.forEach((row,i) => {
+    const pick = chosen[i];
+    const rowCls = rev ? (pick===q.correct[i] ? " ok" : " bad") : "";
+    h += "<div class='hs-row"+rowCls+"'><span class='hs-n'>"+(i+1)+"</span><div class='hs-text'>"+row;
+    if(rev && S.answers[q.id] && pick!==q.correct[i]) h += "<div class='yours'>Your answer: "+(pick||"none")+"</div>";
+    if(rev && q.rowRationales[i]) h += "<div class='rat'>"+q.rowRationales[i]+"</div>";
+    h += "</div><div class='hs-ch'>";
+    q.choices.forEach((c,ci) => {
+      let cls = "";
+      if(rev){ cls = c===q.correct[i] ? "right" : (c===pick ? "wrongpick" : "muted"); }
+      else if(c===pick) cls = "sel";
+      h += "<button class='"+cls+"' "+(interactive ? "onclick='pickHS("+i+","+ci+")'" : "disabled")+">"+c+"</button>";
+    });
+    h += "</div></div>";
+  });
+  return h + "</div>";
+}
+function explainHTML(q){
+  const ans = S.answers[q.id];
+  const ok = isCorrect(q);
+  const head = !ans ? "Not answered" : ok ? "Correct" : "Incorrect";
+  const gname = C.groupNames[groupKey(q)] || groupKey(q);
+  const partial = (q.type==="HS" && ans && !ok) ? " ("+rowsRight(q)+" of "+q.rows.length+" rows right)" : "";
+  return "<div class='explain "+(ok?"ok":"bad")+"'><h4>"+head+partial+" &middot; Answer: "+fmtAns(q, q.correct)+"</h4>"+
+    "<p><strong>Deciding detail:</strong></p>"+q.explanation+
+    "<div class='k'><strong>Objective "+q.objective+"</strong> &middot; "+(C.objectiveNames[q.objective]||"")+"</div>"+
+    (q.trap ? "<div class='k'><strong>Trap:</strong> "+q.trap+"</div>" : "")+
+    (q.source ? "<div class='k'><strong>Source:</strong> "+q.source+"</div>" : "")+
+    (C.groupBy==="domain" && !C.fixedPaper ? "<div class='k'>From "+gname+", question "+q.n+" in the domain file.</div>" : "")+
+    "</div>";
+}
+function renderQuestion(){
+  const q = cur();
+  const ans = S.answers[q.id];
+  const rev = revealed(q);
+  const interactive = !ans && !S.submitted;
+  const chosen = ans || pending[q.id] || [];
+  let h = "<div class='card'>";
+  h += "<div class='q-meta'>"+(q.scenario ? "<span class='pill'>"+q.scenario+"</span>" : "")+"<span class='pill type'>"+typeLabel(q)+"</span>";
+  if(C.groupBy==="domain") h += "<span class='pill src'>Domain "+q.domain+"</span>";
+  h += "<button class='flag-btn"+(isFlagged(q.id)?" on":"")+"' onclick='toggleFlag()'>&#9873; "+(isFlagged(q.id)?"Flagged":"Flag for review")+"</button></div>";
+  h += "<div class='qnum'>Question "+(S.idx+1)+" of "+total()+"</div>";
+  h += "<div class='situation'>"+q.situation+"</div><div class='qline'>"+q.question+"</div>";
+  if(q.type==="HS"){
+    h += hsHTML(q, chosen, rev, interactive);
+    if(interactive){
+      const n = chosen.filter(x => x).length, k = q.rows.length;
+      h += "<div class='mr-bar'><span>Answered "+n+" of "+k+" rows</span><button class='btn primary' "+(n===k?"":"disabled")+" onclick='confirmHS()'>Confirm answer</button></div>";
+    }
+  } else h += q.options.map(o => optionHTML(q, o, chosen, rev, interactive)).join("");
+  if(q.type==="MC" && interactive){
+    const sel = chosen[0];
+    h += "<div class='mr-bar'><span>"+(sel ? "Selected "+sel : "Choose one answer")+"</span><button class='btn primary' "+(sel?"":"disabled")+" onclick='confirmMC()'>Confirm answer</button></div>";
+  }
+  if(q.type==="MR" && interactive){
+    const k = q.correct.length, n = chosen.length;
+    h += "<div class='mr-bar'><span>Selected "+n+" of "+k+"</span><button class='btn primary' "+(n===k?"":"disabled")+" onclick='confirmMR()'>Confirm answer</button></div>";
+  }
+  if(ans && !rev) h += "<div class='mr-bar'>Answer locked. Feedback appears after you submit.</div>";
+  if(rev) h += explainHTML(q);
+  h += "<div class='qnav-bottom'><button class='btn' onclick='navigate(-1)' "+(S.idx===0?"disabled":"")+">&larr; Previous</button>"+
+       "<button class='btn' onclick='navigate(1)' "+(S.idx===total()-1?"disabled":"")+">Next &rarr;</button></div></div>";
+  $("qWrap").innerHTML = h;
+  $("questionScreen").scrollTop = 0;
+  updateTopbar(); renderPause();
+}
+function pickOption(letter){
+  const q = cur();
+  if(S.answers[q.id] || S.submitted) return;
+  if(q.type==="MC"){ pending[q.id] = [letter]; renderQuestion(); return; }
+  const p = pending[q.id] || [];
+  const i = p.indexOf(letter);
+  if(i >= 0) p.splice(i,1);
+  else if(p.length < q.correct.length) p.push(letter);
+  pending[q.id] = p;
+  renderQuestion();
+}
+function pickHS(r, ci){
+  const q = cur();
+  if(S.answers[q.id] || S.submitted) return;
+  const p = pending[q.id] || new Array(q.rows.length).fill(null);
+  p[r] = q.choices[ci];
+  pending[q.id] = p;
+  renderQuestion();
+}
+function confirmHS(){ const q = cur(); const p = pending[q.id] || []; if(p.length === q.rows.length && p.every(x => x)) answer(p.slice()); }
+function confirmMC(){ const q = cur(); const p = pending[q.id] || []; if(p.length === 1) answer(p.slice()); }
+function confirmMR(){ const q = cur(); const p = pending[q.id] || []; if(p.length === q.correct.length) answer(p.slice()); }
+function answer(letters){
+  const q = cur();
+  if(S.submitted || S.answers[q.id]) return;
+  S.answers[q.id] = q.type==="HS" ? letters.slice() : letters.slice().sort();
+  delete pending[q.id];
+  saveState(); renderQuestion(); updateSidebar();
+}
+function toggleFlag(){
+  const id = cur().id; const i = S.flagged.indexOf(id);
+  if(i >= 0) S.flagged.splice(i,1); else S.flagged.push(id);
+  saveState(); renderQuestion(); updateSidebar();
+}
+
+/* ---------- submit ---------- */
+function openModal(){
+  if(!S || !S.started || S.submitted) return;
+  const n = answeredCount(), t = total();
+  $("modalTitle").textContent = "Submit exam?";
+  $("modalText").textContent = "You have answered "+n+" of "+t+"."+(n<t ? " Unanswered questions score as incorrect." : "")+
+    (S.flagged.length ? " "+S.flagged.length+" question(s) are flagged for review." : "");
+  $("modalRow").innerHTML = "<button class='btn' onclick='closeModal()'>Keep going</button><button class='btn primary' onclick='confirmSubmit()'>Submit</button>";
+  $("modal").hidden = false;
+}
+function closeModal(){ $("modal").hidden = true; }
+function confirmSubmit(){ closeModal(); stopTimer(); S.submitted = true; saveState(); showSummary(); }
+
+/* ---------- results ---------- */
+function stats(){
+  const qs = S.order.map(id => POOL[id]);
+  const correct = qs.filter(isCorrect).length;
+  const groups = {};
+  const types = {MC:{c:0,t:0}, MR:{c:0,t:0}, HS:{c:0,t:0}};
+  qs.forEach(q => {
+    const k = groupKey(q);
+    groups[k] = groups[k] || {c:0,t:0};
+    groups[k].t++; types[q.type].t++;
+    if(isCorrect(q)){ groups[k].c++; types[q.type].c++; }
+  });
+  return {qs, correct, incorrect: qs.length-correct, pct: Math.round(1000*correct/qs.length)/10, groups, types};
+}
+function bandClass(p){ return p >= C.passPct ? "g-hi" : p >= 50 ? "g-mid" : "g-lo"; }
+function showSummary(){
+  stopTimer(); updateSidebar();
+  const st = stats();
+  const pass = st.pct >= C.passPct;
+  let h = "<div class='cards'>"+
+    "<button class='scard s' data-f='all' onclick=\"applyReviewFilter('all')\"><b>"+st.pct+"%</b><span>Score</span></button>"+
+    "<button class='scard c' data-f='correct' onclick=\"applyReviewFilter('correct')\"><b>"+st.correct+"</b><span>Correct</span></button>"+
+    "<button class='scard i' data-f='incorrect' onclick=\"applyReviewFilter('incorrect')\"><b>"+st.incorrect+"</b><span>Incorrect or unanswered</span></button>"+
+    "<button class='scard f' data-f='flagged' onclick=\"applyReviewFilter('flagged')\"><b>"+S.flagged.length+"</b><span>Flagged</span></button></div>";
+  h += "<div class='card'><div class='verdict "+(pass?"pass":"fail")+"'>"+(pass?"Above":"Below")+" the "+C.passPct+"% practice threshold</div>"+
+    "<div class='passbar'><div class='fill "+bandClass(st.pct)+"' style='width:"+st.pct+"%'></div><div class='mark' style='left:"+C.passPct+"%'><span>"+C.passPct+"% target</span></div></div>"+
+    "<div class='k' style='font-size:.85em;color:var(--muted)'>"+(S.mode==="practice"?"Practice":"Mock")+" mode &middot; time taken "+fmt(S.seconds)+" of "+C.timeLimitMin+":00 &middot; "+
+    answeredCount()+" of "+total()+" answered. The real exam reports a scaled score (pass mark 720); this percentage does not convert to it.</div></div>";
+  h += "<div class='card'><h3 style='margin-top:0'>Score by "+(C.groupBy==="domain"?"domain":"objective")+"</h3>";
+  Object.keys(st.groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(k => {
+    const g = st.groups[k]; const p = Math.round(100*g.c/g.t);
+    h += "<div class='grp'><span>"+(C.groupNames[k]||k)+"</span><div class='bar'><div class='"+bandClass(p)+"' style='width:"+p+"%'></div></div><span class='pct'>"+g.c+"/"+g.t+" ("+p+"%)</span></div>";
+  });
+  h += "<h3>Score by item type</h3>";
+  [["MC","Multiple-choice"],["MR","Multiple-response (all-or-nothing)"],["HS","Hotspot (every row right)"]].forEach(([k,lbl]) => {
+    const g = st.types[k]; if(!g.t) return; const p = Math.round(100*g.c/g.t);
+    h += "<div class='grp'><span>"+lbl+"</span><div class='bar'><div class='"+bandClass(p)+"' style='width:"+p+"%'></div></div><span class='pct'>"+g.c+"/"+g.t+" ("+p+"%)</span></div>";
+  });
+  h += "</div>";
+  if(S.flagged.length){
+    h += "<div class='card flaglist'><h3 style='margin-top:0'>Flagged questions</h3>"+
+      S.flagged.map(id => { const i = S.order.indexOf(id); return "<a onclick='goto("+i+")'>Q"+(i+1)+" &middot; "+POOL[id].label+"</a>"; }).join("")+"</div>";
+  }
+  h += "<div class='card'><h3 style='margin-top:0'>Question review</h3><div class='filters'>"+
+    ["all","correct","incorrect","flagged"].map(f => "<button data-f='"+f+"' onclick=\"applyReviewFilter('"+f+"')\">"+f[0].toUpperCase()+f.slice(1)+"</button>").join("")+"</div><div id='rvList'>";
+  st.qs.forEach((q,i) => {
+    const ok = isCorrect(q); const a = S.answers[q.id];
+    h += "<div class='rv' data-ok='"+(ok?1:0)+"' data-fl='"+(isFlagged(q.id)?1:0)+"'><div class='rv-head'><strong>Q"+(i+1)+"</strong>"+(q.scenario ? "<span class='pill'>"+q.scenario+"</span>" : "")+
+      "<span class='pill src'>"+q.label+"</span><span class='pill type'>"+typeLabel(q)+"</span><span class='res "+(ok?"ok":"bad")+"'>"+(ok?"Correct":a?"Incorrect":"Not answered")+"</span>"+
+      (isFlagged(q.id)?"<span style='color:#b07d00'>&#9873;</span>":"")+"<a class='goto' href='#' onclick='goto("+i+");return false'>Open</a></div>"+
+      "<div class='situation'>"+q.situation+"</div><div class='qline'>"+q.question+"</div>"+
+      "<div class='ans'>Your answer: <strong>"+fmtAns(q, a)+"</strong> &middot; Correct: <strong>"+fmtAns(q, q.correct)+"</strong></div>"+
+      (q.type==="HS" ? hsHTML(q, a||[], true, false) : q.options.map(o => optionHTML(q, o, a||[], true, false)).join(""))+explainHTML(q)+"</div>";
+  });
+  h += "</div></div><div class='summary-actions'><button class='btn primary' onclick='restart(true)'>Restart exam</button><button class='btn' onclick='downloadResults()'>Export JSON</button>"+
+    "<a class='btn' href='index.html' style='text-decoration:none'>All practice tests</a></div>";
+  $("sumWrap").innerHTML = h;
+  show("summaryScreen");
+  applyReviewFilter(reviewFilter);
+  $("summaryScreen").scrollTop = 0;
+}
+function applyReviewFilter(f){
+  reviewFilter = f;
+  document.querySelectorAll("#rvList .rv").forEach(el => {
+    const ok = el.dataset.ok==="1", fl = el.dataset.fl==="1";
+    el.hidden = !(f==="all" || (f==="correct" && ok) || (f==="incorrect" && !ok) || (f==="flagged" && fl));
+  });
+  document.querySelectorAll(".filters button, .scard").forEach(b => b.classList.toggle(b.classList.contains("scard")?"active":"on", b.dataset.f===f));
+}
+function restart(ask){
+  if(ask && S && S.started && !confirm("Reset this attempt and clear all saved progress?")) return;
+  stopTimer(); clearSaved(); pending = {}; reviewFilter = "all";
+  S = freshState(S ? S.mode : chosenMode);
+  pickMode(S.mode); buildSidebar(); show("startScreen");
+}
+
+/* ---------- export ---------- */
+function downloadResults(){
+  if(!S) return;
+  const st = stats();
+  const groups = {};
+  Object.keys(st.groups).forEach(k => { groups[C.groupNames[k]||k] = {correct:st.groups[k].c, total:st.groups[k].t}; });
+  const payload = {
+    test: C.title, mode: S.mode, timestamp: new Date().toISOString(), submitted: S.submitted,
+    timeTaken: fmt(S.seconds), timeTakenSeconds: S.seconds, timeLimitMinutes: C.timeLimitMin,
+    answered: answeredCount(), total: total(), correct: st.correct, incorrect: st.incorrect, scorePct: st.pct,
+    passThresholdPct: C.passPct, passed: st.pct >= C.passPct,
+    byItemType: {MC:{correct:st.types.MC.c,total:st.types.MC.t}, MR:{correct:st.types.MR.c,total:st.types.MR.t}, HS:{correct:st.types.HS.c,total:st.types.HS.t}},
+    byGroup: groups,
+    flagged: S.flagged.map(id => S.order.indexOf(id)+1),
+    questions: st.qs.map((q,i) => ({q:i+1, id:q.id, scenario:q.scenario, domain:q.domain, objective:q.objective, type:q.type,
+      yourAnswer: S.answers[q.id] ? fmtAns(q, S.answers[q.id]) : null, correct:fmtAns(q, q.correct), isCorrect:isCorrect(q), flagged:isFlagged(q.id)}))
+  };
+  const d = new Date(), pad = n => String(n).padStart(2,"0");
+  const name = C.fileSlug+"-results-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+".json";
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- init ---------- */
+function init(){
+  document.title = C.title;
+  $("sbTitle").textContent = C.title; $("sbSub").textContent = C.subtitle;
+  $("tbTitle").textContent = C.shortTitle;
+  $("startTitle").textContent = C.title; $("startLead").textContent = C.lead;
+  $("timerLimit").textContent = C.timeLimitMin+":00";
+  const cnt = t => C.questions.filter(q => q.type===t).length;
+  const facts = [
+    [C.draw ? Object.values(C.draw).reduce((a,b)=>a+b,0) : C.questions.length, "questions"],
+    [C.draw ? "Mixed" : cnt("MC")+" / "+cnt("MR")+" / "+cnt("HS"), C.draw ? "MC, MR and hotspot items" : "multiple-choice / multiple-response / hotspot"],
+    [C.timeLimitMin+" min", "time limit"],
+    [C.passPct+"%", "practice threshold"]
+  ];
+  $("facts").innerHTML = facts.map(f => "<div class='fact'><b>"+f[0]+"</b><span>"+f[1]+"</span></div>").join("");
+  $("notes").innerHTML = C.notes.map(n => "<li>"+n+"</li>").join("");
+  S = freshState(chosenMode);
+  pickMode(chosenMode); buildSidebar(); show("startScreen");
+  maybeOfferRestore();
+  window.addEventListener("beforeunload", saveState);
+  document.addEventListener("keydown", e => {
+    if($("questionScreen").hidden || !$("modal").hidden || e.target.tagName==="INPUT") return;
+    if(e.key==="ArrowRight") navigate(1);
+    else if(e.key==="ArrowLeft") navigate(-1);
+  });
+}
+init();
+</script>
+</body>
+</html>

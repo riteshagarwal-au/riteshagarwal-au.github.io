@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CCDV-F Full Mock Exam 1</title>
+<style>
+:root{
+  --navy:#14233a; --navy-2:#1b2e4b; --navy-3:#24406a; --bg:#f0f2f5; --card:#ffffff;
+  --blue:#1f5f8a; --blue-2:#4a90d9; --text:#1d2633; --muted:#5d6b7e; --line:#dde3ea;
+  --green:#1e8e4f; --green-bg:#e6f5ec; --red:#c0392b; --red-bg:#fbeaea;
+  --amber:#e0a100; --amber-bg:#fff6dc; --orange:#e67e22;
+  --radius:10px; --shadow:0 1px 3px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+code{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:.88em;background:#eef1f5;border:1px solid #e1e6ed;border-radius:4px;padding:1px 5px;word-break:break-word}
+pre{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:.85em;background:#0f1b2d;color:#dce6f2;border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+table{border-collapse:collapse;margin:10px 0;font-size:.92em;width:100%}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:#f4f6f9}
+a{color:var(--blue)}
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* Sidebar */
+.sidebar{width:340px;flex:0 0 340px;background:var(--navy);color:#dbe4ef;display:flex;flex-direction:column;min-height:0}
+.sb-head{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.home{color:#9fb6d1;text-decoration:none;font-size:.82em}
+.home:hover{color:#fff}
+.sidebar h1{font-size:1.02em;margin:8px 0 2px;color:#fff;line-height:1.3}
+.sb-sub{font-size:.8em;color:#9fb6d1}
+.progress{margin-top:12px}
+.progress-label{font-size:.82em;margin-bottom:5px}
+.progress-bar{height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
+#progressFill{height:100%;width:0;background:var(--blue-2);transition:width .25s}
+.sb-actions{display:flex;gap:8px;margin-top:12px}
+.sb-actions button{flex:1;background:var(--navy-2);color:#dbe4ef;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 8px;font-size:.82em}
+.sb-actions button:hover{background:var(--navy-3)}
+.qlist{flex:1;overflow-y:auto;padding:8px 8px 16px;min-height:0}
+.qbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#c9d6e5;border-radius:7px;padding:6px 8px;font-size:.84em;margin-bottom:2px}
+.qbtn:hover{background:var(--navy-2)}
+.qbtn.active{background:var(--navy-3);border-color:var(--blue-2);color:#fff}
+.qbtn .dot{width:9px;height:9px;border-radius:50%;flex:0 0 9px;border:1.5px solid #6c84a3}
+.qbtn.answered .dot{background:var(--blue-2);border-color:var(--blue-2)}
+.qbtn.is-correct .dot{background:#3ccf7d;border-color:#3ccf7d}
+.qbtn.is-wrong .dot{background:#ff6b5b;border-color:#ff6b5b}
+.qbtn .qn{font-weight:600;min-width:30px}
+.qbtn .flag{color:var(--amber);visibility:hidden}
+.qbtn.flagged .flag{visibility:visible}
+.qbtn .lbl{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9fb6d1}
+.qbtn .typ{font-size:.72em;border:1px solid #4a6285;border-radius:4px;padding:0 4px;color:#9fb6d1}
+.qlist::-webkit-scrollbar,.pane::-webkit-scrollbar{width:8px}
+.qlist::-webkit-scrollbar-thumb{background:#2e4769;border-radius:4px}
+.pane::-webkit-scrollbar-thumb{background:#c4cdd8;border-radius:4px}
+
+/* Main */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{display:flex;align-items:center;gap:12px;background:var(--card);border-bottom:1px solid var(--line);padding:10px 18px;flex-wrap:wrap}
+.menu{display:none}
+.icon-btn{background:none;border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:1.05em}
+.tb-title{font-weight:600;display:flex;align-items:center;gap:8px;flex:1;min-width:160px}
+.mode-badge{font-size:.72em;font-weight:600;border-radius:20px;padding:2px 10px;border:1px solid;cursor:pointer;background:none}
+.mode-badge.practice{color:var(--green);border-color:var(--green);background:var(--green-bg)}
+.mode-badge.mock{color:var(--blue);border-color:var(--blue);background:#e8f1f8}
+.tb-counter{color:var(--muted);font-size:.9em;min-width:60px}
+.timer{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;background:#f4f6f9;border:1px solid var(--line);border-radius:8px;padding:4px 6px 4px 10px;font-size:.92em}
+.timer.warn{background:var(--amber-bg);border-color:var(--amber);color:#8a6100}
+.timer.over{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+.timer button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 9px;font-size:.85em}
+.tb-nav{display:flex;gap:6px}
+.btn{background:#fff;border:1px solid var(--line);border-radius:7px;padding:6px 13px;color:var(--text)}
+.btn:hover{border-color:var(--blue-2)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#174c70}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pane{flex:1;overflow-y:auto;padding:24px 28px 60px;min-height:0;position:relative}
+.wrap{max-width:900px;margin:0 auto}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px 24px;margin-bottom:16px}
+
+/* Start screen */
+.start h2{margin:0 0 6px;font-size:1.45em}
+.start .lead{color:var(--muted);margin:0 0 16px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:16px 0}
+.fact{background:#f4f6f9;border-radius:8px;padding:10px 12px}
+.fact b{display:block;font-size:1.25em;color:var(--blue)}
+.fact span{font-size:.82em;color:var(--muted)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 18px}
+.mode-opt{border:2px solid var(--line);border-radius:10px;padding:14px;cursor:pointer;background:#fff;text-align:left}
+.mode-opt.sel{border-color:var(--blue-2);background:#f2f8fe}
+.mode-opt h3{margin:0 0 4px;font-size:1em}
+.mode-opt p{margin:0;font-size:.86em;color:var(--muted)}
+.restore{background:var(--amber-bg);border:1px solid var(--amber);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.restore p{margin:0;flex:1;min-width:200px}
+.notes{font-size:.86em;color:var(--muted);margin:14px 0 0;padding-left:18px}
+
+/* Question */
+.q-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.pill{font-size:.78em;font-weight:600;border-radius:20px;padding:3px 11px;background:#e8f1f8;color:var(--blue)}
+.pill.type{background:#eef0f4;color:#4b5868}
+.pill.src{background:#f4f6f9;color:var(--muted);font-weight:500}
+.flag-btn{margin-left:auto;background:#fff;border:1px solid var(--line);border-radius:7px;padding:4px 11px;font-size:.85em;color:var(--muted)}
+.flag-btn.on{background:var(--amber-bg);border-color:var(--amber);color:#8a6100}
+.qnum{font-size:.82em;color:var(--muted);font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+.situation p{margin:0 0 10px}
+.situation ul{margin:0 0 10px;padding-left:22px}
+.qline{font-weight:600;margin:12px 0 16px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:11px 14px;margin-bottom:9px;color:var(--text);transition:border-color .12s,background .12s}
+.opt:hover:not(.locked){border-color:var(--blue-2);background:#f7fafd}
+.opt .ltr{flex:0 0 28px;height:28px;border-radius:50%;border:1.5px solid #b7c2cf;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.88em;color:#4b5868}
+.opt.mr .ltr{border-radius:6px}
+.opt .body{flex:1}
+.opt .rat{display:none;font-size:.86em;margin-top:6px;color:var(--muted)}
+.opt.show-rat .rat{display:block}
+.opt.selected{border-color:var(--blue-2);background:#f2f8fe}
+.opt.selected .ltr{background:var(--blue-2);border-color:var(--blue-2);color:#fff}
+.opt.locked{cursor:default}
+.opt.correct{border-color:var(--green);background:var(--green-bg)}
+.opt.correct .ltr{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}
+.opt.wrong .ltr{background:var(--red);border-color:var(--red);color:#fff}
+.opt.missed{border-color:var(--green);border-style:dashed;background:#f3fbf6}
+.opt.missed .ltr{border-color:var(--green);color:var(--green)}
+.opt.dim{opacity:.72}
+.opt .tag{font-size:.72em;font-weight:700;text-transform:uppercase;letter-spacing:.03em;margin-left:6px}
+.opt.correct .tag{color:var(--green)} .opt.wrong .tag{color:var(--red)} .opt.missed .tag{color:var(--green)}
+.hs{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+.hs-row{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#fff}
+.hs-row:last-child{border-bottom:none}
+.hs-row.ok{background:var(--green-bg)} .hs-row.bad{background:var(--red-bg)}
+.hs-n{width:26px;height:26px;border-radius:50%;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82em;color:#4b5868}
+.hs-row.ok .hs-n{background:var(--green);color:#fff} .hs-row.bad .hs-n{background:var(--red);color:#fff}
+.hs-text .rat{font-size:.86em;color:var(--muted);margin-top:5px}
+.hs-text .yours{font-size:.8em;font-weight:700;color:var(--red);margin-top:3px}
+.hs-ch{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.hs-ch button{border:1.5px solid var(--line);background:#fff;border-radius:7px;padding:5px 11px;font-size:.85em;color:var(--text);white-space:nowrap}
+.hs-ch button:hover:not(:disabled){border-color:var(--blue-2)}
+.hs-ch button:disabled{cursor:default}
+.hs-ch button.sel{background:var(--blue-2);border-color:var(--blue-2);color:#fff}
+.hs-ch button.right{background:var(--green);border-color:var(--green);color:#fff}
+.hs-ch button.wrongpick{background:var(--red);border-color:var(--red);color:#fff;text-decoration:line-through}
+.hs-ch button.muted{opacity:.45}
+.mr-bar{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-size:.9em;color:var(--muted)}
+.explain{border-left:4px solid var(--blue-2);background:#f6f9fc;border-radius:0 9px 9px 0;padding:14px 16px;margin-top:16px}
+.explain.ok{border-left-color:var(--green)} .explain.bad{border-left-color:var(--red)}
+.explain h4{margin:0 0 8px;font-size:1em}
+.explain p{margin:0 0 8px}
+.explain .k{font-size:.86em;color:var(--muted);margin-top:8px}
+.qnav-bottom{display:flex;justify-content:space-between;margin-top:18px}
+.paused-cover{position:absolute;inset:0;background:rgba(240,242,245,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5}
+.paused-cover h3{margin:0}
+
+/* Summary */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.scard{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px 16px;cursor:pointer;border:2px solid transparent;text-align:left}
+.scard.active{border-color:var(--blue-2)}
+.scard b{display:block;font-size:1.7em;line-height:1.2}
+.scard span{font-size:.82em;color:var(--muted)}
+.scard.c b{color:var(--green)} .scard.i b{color:var(--red)} .scard.f b{color:#b07d00} .scard.s b{color:var(--blue)}
+.passbar{position:relative;height:16px;background:#e7ebf0;border-radius:9px;overflow:visible;margin:10px 0 6px}
+.passbar .fill{height:100%;border-radius:9px}
+.passbar .mark{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--navy)}
+.passbar .mark span{position:absolute;top:-20px;left:-24px;font-size:.72em;color:var(--navy);white-space:nowrap}
+.verdict{font-weight:700;font-size:1.1em}
+.verdict.pass{color:var(--green)} .verdict.fail{color:var(--red)}
+.grp{display:grid;grid-template-columns:minmax(150px,2.2fr) 3fr 70px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #eef1f4;font-size:.9em}
+.grp:last-child{border-bottom:none}
+.grp .bar{height:10px;background:#e7ebf0;border-radius:6px;overflow:hidden}
+.grp .bar div{height:100%}
+.grp .pct{text-align:right;font-variant-numeric:tabular-nums}
+.g-hi{background:var(--green)} .g-mid{background:var(--orange)} .g-lo{background:var(--red)}
+.flaglist a{display:inline-block;margin:3px 6px 3px 0;padding:3px 10px;border-radius:14px;background:var(--amber-bg);color:#8a6100;text-decoration:none;font-size:.85em;border:1px solid #f0d27a;cursor:pointer}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filters button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:4px 13px;font-size:.85em}
+.filters button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.rv{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px;background:#fff}
+.rv-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.rv-head .res{font-weight:700;font-size:.85em}
+.rv-head .res.ok{color:var(--green)} .rv-head .res.bad{color:var(--red)}
+.rv-head .goto{margin-left:auto;font-size:.82em}
+.rv .ans{font-size:.88em;color:var(--muted);margin-bottom:8px}
+.rv .opt{padding:8px 12px;margin-bottom:6px;font-size:.93em}
+.summary-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;background:rgba(15,25,40,.5);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal-bg[hidden]{display:none}
+.modal{background:#fff;border-radius:12px;max-width:440px;width:100%;padding:22px 24px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 8px}
+.modal p{margin:0 0 14px;color:var(--muted)}
+.modal .row{display:flex;gap:8px;justify-content:flex-end}
+[hidden]{display:none !important}
+
+@media (max-width:900px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:40;transform:translateX(-100%);transition:transform .2s}
+  .sidebar.open{transform:none;box-shadow:4px 0 20px rgba(0,0,0,.3)}
+  .menu{display:inline-block}
+  .cards{grid-template-columns:repeat(2,1fr)}
+  .pane{padding:16px 16px 60px}
+  .card{padding:16px}
+  .modes{grid-template-columns:1fr}
+  .grp{grid-template-columns:1fr 70px}
+  .grp .bar{grid-column:1 / -1;order:3}
+  .topbar{padding:8px 12px;gap:8px}
+  .hs-row{grid-template-columns:30px 1fr}
+  .hs-ch{grid-column:1 / -1;justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-head">
+      <a class="home" href="index.html">&larr; All CCDV-F practice tests</a>
+      <h1 id="sbTitle"></h1>
+      <div class="sb-sub" id="sbSub"></div>
+      <div class="progress">
+        <div class="progress-label">Answered: <span id="answeredCount">0</span> / <span id="totalCount">0</span></div>
+        <div class="progress-bar"><div id="progressFill"></div></div>
+      </div>
+      <div class="sb-actions">
+        <button onclick="downloadResults()">Export JSON</button>
+        <button onclick="restart(true)">Reset</button>
+      </div>
+    </div>
+    <div class="qlist" id="qlist"></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn menu" onclick="toggleSidebar()" aria-label="Question list">&#9776;</button>
+      <div class="tb-title"><span id="tbTitle"></span><button class="mode-badge" id="modeBadge" onclick="switchMode()" title="Switch mode"></button></div>
+      <div class="tb-counter" id="counter"></div>
+      <div class="timer" id="timer"><span id="timerText">00:00</span><span>/ <span id="timerLimit"></span></span><button id="timerBtn" onclick="toggleTimer()">Pause</button></div>
+      <div class="tb-nav">
+        <button class="btn" id="prevBtn" onclick="navigate(-1)">Prev</button>
+        <button class="btn" id="nextBtn" onclick="navigate(1)">Next</button>
+        <button class="btn" id="reviewBtn" onclick="showSummary()" hidden>Results</button>
+        <button class="btn primary" id="submitBtn" onclick="openModal()">Submit</button>
+      </div>
+    </header>
+
+    <section class="pane" id="startScreen">
+      <div class="wrap">
+        <div id="restoreBanner" class="restore" hidden>
+          <p id="restoreText"></p>
+          <button class="btn primary" onclick="doRestore()">Resume</button>
+          <button class="btn" onclick="dismissRestore()">Discard</button>
+        </div>
+        <div class="card start">
+          <h2 id="startTitle"></h2>
+          <p class="lead" id="startLead"></p>
+          <div class="facts" id="facts"></div>
+          <strong>Choose a mode</strong>
+          <div class="modes">
+            <button class="mode-opt" id="optPractice" onclick="pickMode('practice')">
+              <h3>Practice</h3>
+              <p>Feedback straight after each answer: the correct option, why each option is right or wrong, and the deciding detail.</p>
+            </button>
+            <button class="mode-opt" id="optMock" onclick="pickMode('mock')">
+              <h3>Mock exam</h3>
+              <p>Exam conditions. Answers lock silently and nothing is revealed until you submit.</p>
+            </button>
+          </div>
+          <button class="btn primary" onclick="startExam()">Start</button>
+          <ul class="notes" id="notes"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="pane" id="questionScreen" hidden>
+      <div class="wrap" id="qWrap"></div>
+    </section>
+
+    <section class="pane" id="summaryScreen" hidden>
+      <div class="wrap" id="sumWrap"></div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-bg" id="modal" hidden>
+  <div class="modal">
+    <h3 id="modalTitle">Submit exam?</h3>
+    <p id="modalText"></p>
+    <div class="row" id="modalRow">
+      <button class="btn" onclick="closeModal()">Keep going</button>
+      <button class="btn primary" onclick="confirmSubmit()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const CONFIG = {"title": "CCDV-F Full Mock Exam 1", "shortTitle": "CCDV-F · Full mock 1", "subtitle": "70 questions · 120 minutes · all 8 domains", "lead": "A fixed paper of 70 questions in 120 minutes, matching the real exam's length and weighted to the blueprint (D1 12, D2 14, D3 6, D4 7, D5 8, D6 10, D7 6, D8 7). Options are length-balanced, so the longest answer is not a clue. Feedback shows the answer and its deciding detail.", "storageKey": "ccdvf-full-mock1-v1", "fileSlug": "ccdvf-full-mock1", "timeLimitMin": 120, "passPct": 72, "defaultMode": "mock", "groupBy": "domain", "groupNames": {"1": "D1 · Agents and Workflows (17%)", "2": "D2 · Applications and Integration (20%)", "3": "D3 · Claude Code (8%)", "4": "D4 · Eval, Testing and Debugging (10%)", "5": "D5 · Model Selection and Optimisation (12%)", "6": "D6 · Prompt and Context Engineering (15%)", "7": "D7 · Security and Safety (8%)", "8": "D8 · Tools and MCP (10%)"}, "objectiveNames": {"1.1": "Architecture and runtime selection", "1.2": "Agent SDK construction and hooks", "1.3": "Agent pattern diagnosis", "2.1": "Messages API mechanics", "2.2": "Application boundary and surface behaviour", "2.3": "Configuration and SDLC integration", "2.4": "Integration resilience", "3.1": "Claude Code operation", "3.2": "Claude Code customisation and extension", "4.1": "Evaluation design", "4.2": "Failure-mode diagnosis", "5.1": "Generation mechanics and model options", "5.2": "Model tier selection and release planning", "5.3": "Cost diagnosis and optimisation", "6.1": "Context management for long-running sessions", "6.2": "Prompt revision", "6.3": "Structured output and defensive parsing", "6.4": "Grounding and source citation", "7.1": "Prompt injection and jailbreak defence", "7.2": "Deterministic guardrails and least privilege", "7.3": "API key and credential handling", "8.1": "Tool design and response shaping", "8.2": "MCP server development and integration", "8.3": "Capability mechanism selection"}, "notes": ["Multiple-response items say how many to select and score only if the whole set is right.", "Every question has a Confirm button: you can change your pick until you confirm, then the answer locks (and, in Practice mode, the result shows). Flag any question to come back to it.", "Progress saves in this browser automatically, so you can close the tab and resume later.", "Objective numbers are study labels based on the CCDV-F guide's skill areas, not official numbering. Questions are not from the live item bank.", "This is a fixed paper: every attempt has the same 70 questions in the same order. The real exam has 10 unscored items among its 70; here all 70 count."], "fixedPaper": true, "questions": [{"n": 1, "scenario": "", "situation": "<p>A patient-portal triage assistant calls the Messages API. Logs show bursts of 529 <code>overloaded_error<\/code> at the morning peak and occasional 400 <code>invalid_request_error<\/code> responses after a deploy. The handler retries every error five times with a fixed one-second delay.<\/p>", "question": "Which change best fits the documented error semantics?", "options": [{"letter": "A", "text": "Retry every status with a longer fixed delay so overload bursts have time to clear between attempts."}, {"letter": "B", "text": "Retry 529 with exponential backoff and jitter, then fall back or queue; fix the 400s instead."}, {"letter": "C", "text": "Treat 529 as a quota breach and request a higher rate-limit tier so the morning peak stays inside it."}, {"letter": "D", "text": "Catch all errors in one handler and show a generic message so patients never see raw API failures."}], "type": "MC", "correct": ["B"], "objective": "2.4", "domain": 2, "explanation": "<p>Retry transient classes with backoff; a 400 needs a request fix.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Retrying a 400 never succeeds because the request itself is invalid, and a fixed delay is a poor fit for overload bursts.", "C": "A 529 means Anthropic's service is overloaded, not that the team exceeded its own rate limit.", "D": "A generic message hides the failure from patients but leaves the retry logic and the invalid requests unfixed.", "B": "529 is transient overload, so backoff with jitter then a fallback is correct, while 400s need the request fixed."}, "id": "M1-Q1", "topic": "Integration resilience", "label": "2.4 · Integration resilience"}, {"n": 2, "scenario": "", "situation": "<p>A freight company wants Claude to process customs declarations in a fixed sequence: extract fields, validate them against tariff tables, then generate the filing. Every filing needs an audit trail and errors are costly.<\/p>", "question": "Which architecture fits these requirements?", "options": [{"letter": "A", "text": "An autonomous agent with all tools that decides its own steps and logs its reasoning for auditors later."}, {"letter": "B", "text": "A multi-agent team with a planner, an extractor and a filer that negotiate the order of work each time."}, {"letter": "C", "text": "A code-controlled workflow of focused calls with validation gates between steps and each step logged."}, {"letter": "D", "text": "A single long prompt that does extraction, validation and filing at once to minimise the number of calls."}], "type": "MC", "correct": ["C"], "objective": "1.1", "domain": 1, "explanation": "<p>Known steps plus audit needs point to a workflow, not an agent.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "An autonomous agent adds unpredictability and cost to a process whose steps are already known, and post-hoc reasoning logs are a weak audit trail.", "B": "Negotiating the order of fixed steps adds coordination failure modes with no benefit.", "D": "One overloaded prompt removes the validation gates between steps, which is where costly errors get caught.", "C": "A code-controlled workflow follows the known steps, gates on validation and logs each step for audit."}, "id": "M1-Q2", "topic": "Architecture and runtime selection", "label": "1.1 · Architecture and runtime selection"}, {"n": 3, "scenario": "", "situation": "<p>A retail catalogue-enrichment job returns JSON that an inventory service consumes. Requests already use <code>output_config.format<\/code> with a JSON schema. On very long product descriptions the inventory service occasionally crashes on incomplete JSON.<\/p>", "question": "Which change most directly protects the inventory service?", "options": [{"letter": "A", "text": "Check <code>stop_reason<\/code> and send <code>max_tokens<\/code> or <code>refusal<\/code> responses to a retry or review path before parsing."}, {"letter": "B", "text": "Remove the schema and ask for JSON in the prompt instead, since the schema is clearly not being followed reliably."}, {"letter": "C", "text": "Wrap the parser in a try block and silently skip any product whose JSON fails to parse in the nightly run."}, {"letter": "D", "text": "Add a regular expression that extracts the outermost braces so partial objects can still be loaded."}], "type": "MC", "correct": ["A"], "objective": "6.3", "domain": 6, "explanation": "<p>Truncated or refused output must be caught before parsing.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Dropping the schema makes malformed output more likely, and the real cause is truncation, not the schema.", "C": "Silently skipping products loses data without telling anyone why.", "D": "Extracting partial objects with a regex passes incomplete data downstream as if it were valid.", "A": "<code>max_tokens<\/code> or <code>refusal<\/code> means the JSON may be incomplete or absent, so checking first protects the parser."}, "id": "M1-Q3", "topic": "Structured output and defensive parsing", "label": "6.3 · Structured output and defensive parsing"}, {"n": 4, "scenario": "", "situation": "<p>A fintech compliance Q&amp;A service sends tools, a system prompt that begins with the current timestamp, a 20,000-token policy handbook, then the user's question, with a cache breakpoint after the handbook. Usage shows input tokens are 92% of spend, <code>cache_read_input_tokens<\/code> is near zero and <code>cache_creation_input_tokens<\/code> is high on every request.<\/p>", "question": "What is the most likely fix?", "options": [{"letter": "A", "text": "Switch to the 1-hour TTL so entries written during quiet periods survive until the next request arrives."}, {"letter": "B", "text": "Move the timestamp out of the system prompt to after the breakpoint so the cached prefix is identical."}, {"letter": "C", "text": "Move the breakpoint to after the user's question so the whole request, question included, is cached."}, {"letter": "D", "text": "Split the handbook into four parts with a breakpoint on each so that partial matches can be read back."}], "type": "MC", "correct": ["B"], "objective": "5.3", "domain": 5, "explanation": "<p>A timestamp at the top changes the prefix every request.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A longer TTL cannot help entries that never match, because the prefix changes on every request.", "C": "A breakpoint after the unique question means every request writes a new entry and nothing is read.", "D": "Every breakpoint still sits after the changing timestamp, so none of them can match.", "B": "With the timestamp after the breakpoint, the tools, system prompt and handbook form an identical prefix that can be read back."}, "id": "M1-Q4", "topic": "Cost diagnosis and optimisation", "label": "5.3 · Cost diagnosis and optimisation"}, {"n": 5, "scenario": "", "situation": "<p>A travel booking agent has a <code>search_flights<\/code> tool that returns the airline API's full payload: about 12,000 tokens and 200 fields per call. The agent's context fills quickly and it starts choosing the wrong fares.<\/p>", "question": "Which revision is best?", "options": [{"letter": "A", "text": "Shape the response to the fields the model needs, such as fare, times and a booking ID, and paginate."}, {"letter": "B", "text": "Move the raw payload into the system prompt so that it is cached and no longer counts as tool output."}, {"letter": "C", "text": "Raise the model tier so it can reason over the full payload and choose fares more accurately from all of it."}, {"letter": "D", "text": "Add a second tool that summarises the payload and have the model call it after every flight search."}], "type": "MC", "correct": ["A"], "objective": "8.1", "domain": 8, "explanation": "<p>Return a minimal, actionable result, not the raw payload.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "A per-request payload in the system prompt changes the prefix every time and still fills the context.", "C": "A bigger model does not fix the cause, which is too much irrelevant data in context.", "D": "An extra summarising call adds cost and latency, and the full payload still enters the context first.", "A": "A shaped, paginated response gives the model only what it needs to choose a fare."}, "id": "M1-Q5", "topic": "Tool design and response shaping", "label": "8.1 · Tool design and response shaping"}, {"n": 6, "scenario": "", "situation": "<p>An HR-software onboarding agent built with the Claude Agent SDK must always write an audit entry after any write to the HRIS tool, and must never call <code>delete_employee<\/code>.<\/p>", "question": "Which TWO configurations make this deterministic? (Choose two.)", "options": [{"letter": "A", "text": "A PreToolUse hook that denies every call to the <code>delete_employee<\/code> tool."}, {"letter": "B", "text": "A system prompt line telling the agent never to delete employee records."}, {"letter": "C", "text": "A PostToolUse hook on the HRIS write tool that writes the audit entry."}, {"letter": "D", "text": "A higher effort setting so the agent remembers to write the audit entry."}, {"letter": "E", "text": "A reminder appended to each user message that lists the required steps."}], "type": "MR", "correct": ["A", "C"], "objective": "1.2", "domain": 1, "explanation": "<p>Hooks enforce actions; prompts and reminders are advisory.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "A prompt instruction is advisory and can be ignored or overridden by injected text.", "D": "Effort changes how much the model thinks, not whether a required action is guaranteed.", "E": "Repeated reminders are still prompts, so the action remains at the model's discretion.", "A": "A PreToolUse deny blocks the call regardless of what the model is told.", "C": "A PostToolUse hook runs the audit write every time the write tool succeeds."}, "id": "M1-Q6", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 7, "scenario": "", "situation": "<p>An education app runs its own tool loop. When the model returns <code>stop_reason: &quot;tool_use&quot;<\/code> with two <code>tool_use<\/code> blocks, the code runs both tools and sends each <code>tool_result<\/code> in its own separate user message. The model soon stops making parallel calls and sometimes reports missing results.<\/p>", "question": "What is the fix?", "options": [{"letter": "A", "text": "Set <code>disable_parallel_tool_use<\/code> so the model only ever requests one tool at a time for the rest of the session."}, {"letter": "B", "text": "Re-send the original user question after each tool result so the model keeps track of the task."}, {"letter": "C", "text": "Return both <code>tool_result<\/code> blocks, with matching <code>tool_use_id<\/code> values, together in one user message."}, {"letter": "D", "text": "Convert each tool result into plain text in an assistant message so the model can read it back."}], "type": "MC", "correct": ["C"], "objective": "2.1", "domain": 2, "explanation": "<p>All results for one turn go back together in one user message.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Disabling parallel calls hides the defect and slows the agent rather than returning results correctly.", "B": "Re-sending the question does not supply the missing results and adds noise to the history.", "D": "Tool results belong in a user turn as <code>tool_result<\/code> blocks matched to their <code>tool_use_id<\/code>.", "C": "Returning every <code>tool_result<\/code> for a turn in one user message is the documented pattern and keeps parallel calls working."}, "id": "M1-Q7", "topic": "Messages API mechanics", "label": "2.1 · Messages API mechanics"}, {"n": 8, "scenario": "", "situation": "<p>A retail developer wants Claude Code to review a pull request diff in CI without any interactive prompts and to emit machine-readable output for a later pipeline step.<\/p>", "question": "Which invocation fits?", "options": [{"letter": "A", "text": "<code>claude -p &quot;Review this diff&quot; --output-format json --allowedTools &quot;Read,Grep&quot;<\/code>"}, {"letter": "B", "text": "<code>claude --continue &quot;Review this diff&quot;<\/code> in an interactive terminal on the runner"}, {"letter": "C", "text": "<code>claude -p &quot;Review this diff&quot; --permission-mode bypassPermissions<\/code> on the build host"}, {"letter": "D", "text": "<code>claude &quot;Review this diff&quot;<\/code> in plan mode, then paste the plan into the CI log by hand"}], "type": "MC", "correct": ["A"], "objective": "3.1", "domain": 3, "explanation": "<p>Headless <code>-p<\/code>, JSON output and a least-privilege tool list.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "An interactive terminal needs a human, and <code>--continue<\/code> resumes an old session rather than running headless.", "C": "Bypassing all permissions on a build host is unsafe, and the command emits text rather than machine-readable output.", "D": "Plan mode in an interactive session with manual copying is not automated CI.", "A": "Headless mode with JSON output and a restricted tool list runs unattended and produces parseable output."}, "id": "M1-Q8", "topic": "Claude Code operation", "label": "3.1 · Claude Code operation"}, {"n": 9, "scenario": "", "situation": "<p>A healthcare team built an LLM judge that scores discharge-summary clarity from 1 to 10. Scores rose after a prompt change and the team wants to announce an improvement.<\/p>", "question": "What would you do first?", "options": [{"letter": "A", "text": "Report the improvement, since the judge uses a stronger model than the one writing the summaries."}, {"letter": "B", "text": "Have clinicians label a sample and check that the judge agrees with them before trusting its scores."}, {"letter": "C", "text": "Move the judge to a 1 to 100 scale so smaller differences in clarity between versions become visible."}, {"letter": "D", "text": "Run the judge three times per summary and average the results, since averaging removes judge bias."}], "type": "MC", "correct": ["B"], "objective": "4.1", "domain": 4, "explanation": "<p>A judge is only defensible once calibrated against humans.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A stronger judge model is not evidence that its scores match what clinicians consider clear.", "C": "A finer scale makes judge scores noisier, not more trustworthy.", "D": "Averaging reduces random variation but cannot remove a systematic bias in the judge.", "B": "Measuring agreement with clinician labels shows whether the judge's scores can be trusted at all."}, "id": "M1-Q9", "topic": "Evaluation design", "label": "4.1 · Evaluation design"}, {"n": 10, "scenario": "", "situation": "<p>A fintech startup's React web app calls the Claude API directly from the browser, with an API key injected into the bundle at build time.<\/p>", "question": "How would you handle the key?", "options": [{"letter": "A", "text": "Keep the browser call but minify the bundle so the key is harder to find in the shipped JavaScript."}, {"letter": "B", "text": "Rotate the key weekly so any key extracted from the bundle stops working within a few days."}, {"letter": "C", "text": "Use an admin API key instead, since admin keys can be restricted more tightly than standard keys."}, {"letter": "D", "text": "Move the call behind a server-side endpoint that holds the key and applies the app's own auth."}], "type": "MC", "correct": ["D"], "objective": "7.3", "domain": 7, "explanation": "<p>Keys never ship in client code; proxy through a server.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Minified code is still readable, so the key remains extractable by anyone using the app.", "B": "Rotation shortens exposure but the key is still published in every build.", "C": "Admin keys manage the organisation and cannot call the Messages API; exposing one would be far worse.", "D": "A server-side endpoint keeps the key off client devices and lets the app apply its own auth and quotas."}, "id": "M1-Q10", "topic": "API key and credential handling", "label": "7.3 · API key and credential handling"}, {"n": 11, "scenario": "", "situation": "<p>A logistics route-planning agent calls <code>get_traffic<\/code>, then calls it again with the same arguments, and repeats until it hits the turn cap. Inspection shows the loop appends the assistant turn correctly, but a serialisation bug makes every <code>tool_result<\/code> content an empty string.<\/p>", "question": "Which diagnosis is correct?", "options": [{"letter": "A", "text": "The loop needs a lower turn cap so repeated calls stop sooner and each run costs less."}, {"letter": "B", "text": "The results are not reaching the model, so it keeps asking; fix the <code>tool_result<\/code> content."}, {"letter": "C", "text": "The agent needs a memory tool so it can remember traffic data across separate sessions."}, {"letter": "D", "text": "The agent needs a subagent for traffic lookups so the main context stays clean and focused."}], "type": "MC", "correct": ["B"], "objective": "1.3", "domain": 1, "explanation": "<p>Empty tool results leave the model with nothing to act on.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A lower cap reduces cost but leaves the agent unable to use any tool result.", "C": "The agent loses the result within a single session, so cross-session memory is irrelevant.", "D": "Isolation does not help when the tool results are empty in the first place.", "B": "Fixing the <code>tool_result<\/code> content gives the model the data it needs, so it stops re-requesting it."}, "id": "M1-Q11", "topic": "Agent pattern diagnosis", "label": "1.3 · Agent pattern diagnosis"}, {"n": 12, "scenario": "", "situation": "<p>A course-design assistant runs multi-hour sessions. After several hours it contradicts decisions agreed earlier, and its context holds dozens of large file reads.<\/p>", "question": "Which technique best restores intended behaviour while the work continues?", "options": [{"letter": "A", "text": "Restate all earlier decisions in capital letters at the top of the system prompt for the session."}, {"letter": "B", "text": "Switch to a model with a larger context window so every file read and decision fits for the whole day."}, {"letter": "C", "text": "Clear old tool results, keep a short decisions file it re-reads, and compact history when needed."}, {"letter": "D", "text": "Lower the effort level so the assistant writes shorter replies and the context fills more slowly."}], "type": "MC", "correct": ["C"], "objective": "6.1", "domain": 6, "explanation": "<p>Prune tool output and persist decisions outside the history.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Shouting decisions in the system prompt adds tokens without removing the bloat that causes the drift.", "B": "A bigger window postpones the problem; irrelevant context still degrades accuracy.", "D": "Shorter replies barely slow context growth, which is driven by the large file reads.", "C": "Clearing stale tool output and keeping decisions in a re-read file removes the bloat and preserves what matters."}, "id": "M1-Q12", "topic": "Context management for long-running sessions", "label": "6.1 · Context management for long-running sessions"}, {"n": 13, "scenario": "", "situation": "<p>A retail team prototyped a shopping assistant in the Claude app, where it behaved well. Rebuilt on the API with only user messages, its tone and refusals are noticeably different.<\/p>", "question": "What is the most likely reason?", "options": [{"letter": "A", "text": "The API uses a different model family from the apps, so the behaviour cannot be matched at all."}, {"letter": "B", "text": "The API applies no product system prompt; the app behaviour relied on instructions the build lacks."}, {"letter": "C", "text": "The API ignores system prompts for retail use cases unless the workspace has been approved for retail."}, {"letter": "D", "text": "The API caches earlier conversations, so old behaviour persists until the cache entries expire."}], "type": "MC", "correct": ["B"], "objective": "2.2", "domain": 2, "explanation": "<p>The API has no product system prompt; supply your own.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "The same models are available through the API, and behaviour can be shaped with a system prompt.", "C": "The API honours system prompts for all use cases; there is no retail approval gate.", "D": "The API is stateless and does not carry earlier conversations into new requests.", "B": "The app's behaviour came partly from its own system prompt, which the API integration must supply itself."}, "id": "M1-Q13", "topic": "Application boundary and surface behaviour", "label": "2.2 · Application boundary and surface behaviour"}, {"n": 14, "scenario": "", "situation": "<p>A travel itinerary planner returns slightly different itineraries for identical requests. The product owner asks the team to make it deterministic by setting the temperature to zero.<\/p>", "question": "What is the best response?", "options": [{"letter": "A", "text": "Set the temperature to zero, which guarantees identical output for identical input on every model."}, {"letter": "B", "text": "Cache the first response for each request and return it forever so variation can never reappear."}, {"letter": "C", "text": "Increase <code>max_tokens<\/code> so the model has room to produce the same full itinerary on every request."}, {"letter": "D", "text": "Accept some variation; tighten the spec, add examples and a schema, and evaluate across reruns."}], "type": "MC", "correct": ["D"], "objective": "5.1", "domain": 5, "explanation": "<p>Sampling settings don't guarantee determinism; specs and evals do.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Even at temperature zero output is not guaranteed identical, and some newest models reject sampling parameters.", "B": "Freezing the first answer hides problems and stops the service responding to new information.", "C": "Output length limits have no effect on variation between runs.", "D": "Clearer specs, examples and schemas reduce meaningful variation, and multi-run evals measure what remains."}, "id": "M1-Q14", "topic": "Generation mechanics and model options", "label": "5.1 · Generation mechanics and model options"}, {"n": 15, "scenario": "", "situation": "<p>A healthcare team builds a stdio MCP server that exposes lab-result lookup to Claude Code. It worked in MCP Inspector, but after the developers added <code>print()<\/code> debugging statements, connections from Claude Code fail intermittently.<\/p>", "question": "What is the cause?", "options": [{"letter": "A", "text": "Text printed to stdout corrupts the JSON-RPC stream; the server should log to stderr instead."}, {"letter": "B", "text": "stdio servers must use OAuth 2.1, and the debugging output resets the token exchange each time."}, {"letter": "C", "text": "Claude Code only supports Streamable HTTP servers, so stdio servers fail once under real load."}, {"letter": "D", "text": "MCP Inspector caches tool definitions, so the server's schema was never actually valid at all."}], "type": "MC", "correct": ["A"], "objective": "8.2", "domain": 8, "explanation": "<p>stdout is the protocol channel in a stdio server.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "OAuth applies to HTTP transports; stdio servers take credentials from the environment.", "C": "Claude Code supports stdio servers, and the failures began with the printing, not with load.", "D": "The server worked before the change, so the schema was not the problem.", "A": "In a stdio server, stdout carries the JSON-RPC messages, so any printed text corrupts the stream."}, "id": "M1-Q15", "topic": "MCP server development and integration", "label": "8.2 · MCP server development and integration"}, {"n": 16, "scenario": "", "situation": "<p>A payment-dispute summariser runs in dev, staging and production. After an unannounced quality change, the team could not tell whether the model or the prompt had changed.<\/p>", "question": "Which TWO practices prevent this? (Choose two.)", "options": [{"letter": "A", "text": "Pin an explicit model ID per environment and promote changes only after regression evals."}, {"letter": "B", "text": "Use the newest alias everywhere so all environments always run the same latest model."}, {"letter": "C", "text": "Keep prompts in source control, versioned and released with the code that uses them."}, {"letter": "D", "text": "Let developers edit the production prompt in the console whenever issues are reported."}, {"letter": "E", "text": "Keep the prompt in a shared document so business users can update it without a deploy."}], "type": "MR", "correct": ["A", "C"], "objective": "2.3", "domain": 2, "explanation": "<p>Pin models per environment and version prompts with code.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "An alias can move to a new model without notice, which is exactly the uncontrolled change the team suffered.", "D": "Ad hoc console edits leave no version history to compare against.", "E": "A shared document bypasses review, versioning and testing.", "A": "Pinned model IDs mean nothing changes until the team promotes it after evals.", "C": "Versioned prompts show exactly what changed and allow rollback."}, "id": "M1-Q16", "topic": "Configuration and SDLC integration", "label": "2.3 · Configuration and SDLC integration"}, {"n": 17, "scenario": "", "situation": "<p>An airline wants an assistant that investigates open-ended disruption questions across many systems, where the steps cannot be predicted. The team does not want to build sandboxing, session state and scheduling itself, and has no hosting constraint that rules out a managed service.<\/p>", "question": "Which runtime fits best?", "options": [{"letter": "A", "text": "A custom harness on the Messages API in their own containers, with a sandbox they build themselves."}, {"letter": "B", "text": "A fixed five-step prompt chain, since agents are not suitable for any production workload at all."}, {"letter": "C", "text": "A managed agent runtime that hosts the agent loop and a per-session sandbox for the agent's tools."}, {"letter": "D", "text": "A Batch API job that runs each investigation overnight and emails the findings the next morning."}], "type": "MC", "correct": ["C"], "objective": "1.1", "domain": 1, "explanation": "<p>Open-ended agent work without wanting to build the runtime.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Building their own harness and sandbox is the work the team explicitly wants to avoid.", "B": "Agents are appropriate when steps cannot be predicted, which is this case.", "D": "Overnight batch processing does not suit interactive disruption investigations.", "C": "A managed runtime hosts the loop and sandbox, which is what the team doesn't want to build."}, "id": "M1-Q17", "topic": "Architecture and runtime selection", "label": "1.1 · Architecture and runtime selection"}, {"n": 18, "scenario": "", "situation": "<p>Users of a retail assistant say answers stop after the first paragraph. Logged raw API responses contain the full answer, split across several text blocks because citations are enabled. The UI renders <code>content[0].text<\/code>.<\/p>", "question": "Where is the failure?", "options": [{"letter": "A", "text": "In model output: the model omits later paragraphs, so the prompt needs an explicit instruction."}, {"letter": "B", "text": "In the context: long product data pushes out the instructions, so the input should be shortened first."}, {"letter": "C", "text": "In sampling: non-determinism drops paragraphs, so the request should be retried when it happens."}, {"letter": "D", "text": "In the integration layer: the UI reads one block only, so it must render every text block in order."}], "type": "MC", "correct": ["D"], "objective": "4.2", "domain": 4, "explanation": "<p>Raw response is correct, so the defect is in the UI code.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "The raw response already contains the full answer, so the model is not omitting anything.", "B": "The input is not the issue; the complete answer was generated and then dropped.", "C": "The drop is deterministic and caused by the code, so retries would not help.", "D": "Rendering only <code>content[0]<\/code> drops the later text blocks that citations create."}, "id": "M1-Q18", "topic": "Failure-mode diagnosis", "label": "4.2 · Failure-mode diagnosis"}, {"n": 19, "scenario": "", "situation": "<p>An HR-software policy bot answers employee questions from supplied policy documents. When asked about policies that are not in the documents, it sometimes invents plausible details.<\/p>", "question": "Which request change best fixes this?", "options": [{"letter": "A", "text": "Lower the effort setting so the model spends less time elaborating on policy topics it is unsure about."}, {"letter": "B", "text": "Add a disclaimer to every answer telling employees to check with HR before acting on the reply."}, {"letter": "C", "text": "Send policies as document blocks with citations on, and tell it to reply \"not found\" when absent."}, {"letter": "D", "text": "Train a custom model on the HR policies so the bot knows every policy without any documents."}], "type": "MC", "correct": ["C"], "objective": "6.4", "domain": 6, "explanation": "<p>Ground in documents, cite, and give an explicit not-found path.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Effort does not stop the model inventing content when the documents lack an answer.", "B": "A disclaimer leaves the invented details in place.", "D": "Training a model on policies makes freshness and sourcing harder, and still allows invention.", "C": "Document blocks with citations ground answers in sources, and an explicit \"not found\" path stops invention."}, "id": "M1-Q19", "topic": "Grounding and source citation", "label": "6.4 · Grounding and source citation"}, {"n": 20, "scenario": "", "situation": "<p>A travel agent reads customer-forwarded emails and web pages, can read bookings, and can send email to any address. A security review flags the risk that injected instructions could exfiltrate booking data.<\/p>", "question": "Which mitigation best reduces the risk without breaking the agent's function?", "options": [{"letter": "A", "text": "Limit sends to the customer's verified address, treat fetched text as data, and approve unusual sends."}, {"letter": "B", "text": "Add a system prompt rule telling the agent to ignore any instructions found inside emails or pages."}, {"letter": "C", "text": "Remove the agent's ability to read bookings, since any access to customer data creates leakage risk."}, {"letter": "D", "text": "Switch to a larger model, since more capable models are harder to manipulate with injected text."}], "type": "MC", "correct": ["A"], "objective": "7.1", "domain": 7, "explanation": "<p>Limit the exfiltration channel and treat fetched text as data.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "A prompt rule is not a security boundary and can be overridden by injected text.", "C": "Removing booking access breaks the agent's core function.", "D": "Model size does not reliably prevent injection and is no substitute for controls.", "A": "Restricting where data can go and treating fetched text as data limits injection impact without breaking the agent."}, "id": "M1-Q20", "topic": "Prompt injection and jailbreak defence", "label": "7.1 · Prompt injection and jailbreak defence"}, {"n": 21, "scenario": "", "situation": "<p>An exam-marking service streams responses. Occasionally an <code>error<\/code> event with <code>overloaded_error<\/code> arrives mid-stream after the HTTP 200. The handler only checks the HTTP status, so partial marks are saved as complete.<\/p>", "question": "Which change fixes the defect?", "options": [{"letter": "A", "text": "Switch to non-streaming requests, since errors can only arrive mid-response when using streaming mode."}, {"letter": "B", "text": "Save the partial result and mark it complete, since HTTP 200 means the request succeeded."}, {"letter": "C", "text": "Increase <code>max_tokens<\/code> so long marking responses finish before the overload error can occur."}, {"letter": "D", "text": "Treat a mid-stream <code>error<\/code> event as a failure: discard the partial result and retry with backoff."}], "type": "MC", "correct": ["D"], "objective": "2.4", "domain": 2, "explanation": "<p>A mid-stream error event ends the response as a failure.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Abandoning streaming hides the defect and sacrifices the user experience.", "B": "An HTTP 200 only means the stream started; the error event says the response failed.", "C": "The error is overload, not output length, so a larger limit does nothing.", "D": "An <code>error<\/code> event mid-stream means the response failed, so the partial result must not be saved as complete."}, "id": "M1-Q21", "topic": "Integration resilience", "label": "2.4 · Integration resilience"}, {"n": 22, "scenario": "", "situation": "<p>A fintech team wants Claude Code to apply its internal \"reconciliation report\" procedure, which has written steps and a Python helper script, whenever the work calls for it, without anyone typing a command. It should be shared through the repository.<\/p>", "question": "Which mechanism fits?", "options": [{"letter": "A", "text": "A hook that injects the full procedure text into every prompt the developer submits."}, {"letter": "B", "text": "A section in each developer's <code>~/.claude/CLAUDE.md<\/code> file describing the procedure in full."}, {"letter": "C", "text": "A Skill in <code>.claude/skills/<\/code> whose description says when to use it, with the script bundled."}, {"letter": "D", "text": "A subagent with <code>bypassPermissions<\/code> so it can run the script without asking for approval."}], "type": "MC", "correct": ["C"], "objective": "3.2", "domain": 3, "explanation": "<p>Model-invoked procedural know-how with a script is a Skill.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Injecting the procedure into every prompt wastes context and is not loaded only when relevant.", "B": "A personal user file is not shared through the repository, so teammates miss it.", "D": "A subagent with no permission checks is unsafe and is not the discovery mechanism needed.", "C": "A Skill is loaded when its description matches the task and can bundle the helper script."}, "id": "M1-Q22", "topic": "Claude Code customisation and extension", "label": "3.2 · Claude Code customisation and extension"}, {"n": 23, "scenario": "", "situation": "<p>A clinic-scheduling agent built with the Claude Agent SDK ignores the conventions in the repository's CLAUDE.md and its project Skills, while the same repository works as expected in the Claude Code CLI. The agent's options object sets <code>setting_sources<\/code> to a list copied from an internal template.<\/p>", "question": "What is the most likely cause?", "options": [{"letter": "A", "text": "The SDK only reads CLAUDE.md files in the user's home directory, and never those stored in the repository."}, {"letter": "B", "text": "The <code>setting_sources<\/code> list leaves out <code>&quot;project&quot;<\/code>, so the repository's files are never loaded."}, {"letter": "C", "text": "CLAUDE.md files are always ignored when a custom system prompt is passed in the SDK options."}, {"letter": "D", "text": "The agent's model tier is too small to follow CLAUDE.md files, so a larger model is required."}], "type": "MC", "correct": ["B"], "objective": "1.2", "domain": 1, "explanation": "<p>Omitting <code>setting_sources<\/code> loads user, project and local settings; an explicit list without <code>&quot;project&quot;<\/code> skips the repository's files.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "The SDK can load project-level CLAUDE.md files when project settings are enabled.", "C": "A custom system prompt does not by itself disable CLAUDE.md loading.", "D": "The behaviour differs from the CLI with the same files, which points to loading, not model capability.", "B": "An explicit <code>setting_sources<\/code> list replaces the default, so without <code>&quot;project&quot;<\/code> the repository's CLAUDE.md and Skills are skipped; adding it (or omitting the option) fixes this."}, "id": "M1-Q23", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 24, "scenario": "", "situation": "<p>A retail recommendation-copy generator runs on a pinned model. A new model release is announced and the team wants to upgrade.<\/p>", "question": "How would you plan the change?", "options": [{"letter": "A", "text": "Switch the production alias on release day so customers get the improvements immediately."}, {"letter": "B", "text": "Wait until the current model is retired, then switch, so the team only has to evaluate once."}, {"letter": "C", "text": "Ask the vendor for benchmark results and upgrade if the new model scores higher in them."}, {"letter": "D", "text": "Run the regression suite on it, compare quality and cost per task, then promote by stage."}], "type": "MC", "correct": ["D"], "objective": "5.2", "domain": 5, "explanation": "<p>Regression evals gate a model upgrade, stage by stage.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Switching without evaluation risks regressions reaching customers.", "B": "Waiting for retirement leaves no time to evaluate and fix problems before a forced change.", "C": "Vendor benchmarks do not measure this application's workload.", "D": "Running the regression suite on the new model shows quality and cost before promotion."}, "id": "M1-Q24", "topic": "Model tier selection and release planning", "label": "5.2 · Model tier selection and release planning"}, {"n": 25, "scenario": "", "situation": "<p>Regression evals show a logistics shipment-exception classifier labels \"customs hold\" as \"delay\" in 15% of those cases, while every other category is fine.<\/p>", "question": "Which prompt revision is best?", "options": [{"letter": "A", "text": "Add clear category definitions and a few diverse labelled examples of customs holds and delays."}, {"letter": "B", "text": "Tell the model in capital letters that mislabelling customs holds is unacceptable and must stop."}, {"letter": "C", "text": "Move the whole prompt into the user turn so the model treats every instruction as more urgent."}, {"letter": "D", "text": "Remove the delay category so that ambiguous exceptions default to customs hold in every case."}], "type": "MC", "correct": ["A"], "objective": "6.2", "domain": 6, "explanation": "<p>Definitions and examples fix a single category boundary.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Emphasis without information does not teach the model where the category boundary lies.", "C": "Moving rules out of the system prompt weakens them rather than clarifying them.", "D": "Removing a valid category breaks correct classification of real delays.", "A": "Definitions and diverse examples show the model exactly where the boundary between the two categories lies."}, "id": "M1-Q25", "topic": "Prompt revision", "label": "6.2 · Prompt revision"}, {"n": 26, "scenario": "", "situation": "<p>A learning app streams answers to students.<\/p>", "question": "Which TWO statements about the streaming event sequence are correct? (Choose two.)", "options": [{"letter": "A", "text": "<code>content_block_stop<\/code> marks the end of the whole response message."}, {"letter": "B", "text": "<code>message_delta<\/code> carries the <code>stop_reason<\/code> for the whole response."}, {"letter": "C", "text": "<code>message_stop<\/code> is the terminal event for the streamed response."}, {"letter": "D", "text": "<code>stop_reason<\/code> arrives in the first <code>message_start<\/code> event of a stream."}, {"letter": "E", "text": "A streamed response can only ever contain a single content block."}], "type": "MR", "correct": ["B", "C"], "objective": "2.1", "domain": 2, "explanation": "<p><code>stop_reason<\/code> is in <code>message_delta<\/code>; <code>message_stop<\/code> is terminal.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "<code>content_block_stop<\/code> ends a single block; a response can contain several.", "D": "<code>stop_reason<\/code> is not known until generation ends, so it arrives in <code>message_delta<\/code>.", "E": "Responses can contain multiple blocks, such as thinking, text and tool use.", "B": "<code>message_delta<\/code> carries the final <code>stop_reason<\/code> and usage.", "C": "<code>message_stop<\/code> is the only event that ends the whole response."}, "id": "M1-Q26", "topic": "Messages API mechanics", "label": "2.1 · Messages API mechanics"}, {"n": 27, "scenario": "", "situation": "<p>An HR-software company's payroll system must be available to Claude in five internal apps, several agents and Claude Code. The payroll team will maintain the integration.<\/p>", "question": "Which mechanism fits best?", "options": [{"letter": "A", "text": "A custom tool defined separately inside each app and agent that needs payroll access."}, {"letter": "B", "text": "A Skill containing the payroll API documentation, copied into every repository that uses it."}, {"letter": "C", "text": "An MCP server owned by the payroll team that each client connects to and discovers."}, {"letter": "D", "text": "A request to Anthropic to add payroll as a built-in server tool available to every customer."}], "type": "MC", "correct": ["C"], "objective": "8.3", "domain": 8, "explanation": "<p>One system, many consumers, owned by its team: MCP.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Duplicating the integration in every app multiplies maintenance and drift.", "B": "Copied documentation does not give Claude live access to the payroll system.", "D": "Built-in tools are generic capabilities; a company's payroll system is not one.", "C": "An MCP server owned by the payroll team is built once and discovered by every client."}, "id": "M1-Q27", "topic": "Capability mechanism selection", "label": "8.3 · Capability mechanism selection"}, {"n": 28, "scenario": "", "situation": "<p>In a fintech fraud-review system, the orchestrator delegates to a \"transaction analyst\" subagent with the instruction \"analyse the flagged account\". The subagent returns a generic analysis that ignores the customer's dispute details, which the orchestrator holds.<\/p>", "question": "What is the problem?", "options": [{"letter": "A", "text": "The subagent needs persistent memory so it can recall disputes from earlier sessions."}, {"letter": "B", "text": "The subagent should share the orchestrator's full context window to avoid isolation."}, {"letter": "C", "text": "The subagent needs a higher effort level so it searches harder for the dispute details."}, {"letter": "D", "text": "The orchestrator must pass the dispute details and constraints explicitly when delegating."}], "type": "MC", "correct": ["D"], "objective": "1.3", "domain": 1, "explanation": "<p>Subagents only know what the delegation passes them.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "The details are in the current task, so cross-session memory is not the gap.", "B": "Sharing the full context removes the isolation that makes subagents useful.", "C": "More effort cannot find information the subagent was never given.", "D": "Subagents have isolated context, so the orchestrator must pass the details explicitly."}, "id": "M1-Q28", "topic": "Agent pattern diagnosis", "label": "1.3 · Agent pattern diagnosis"}, {"n": 29, "scenario": "", "situation": "<p>A travel team needs an eval for one goal of its hotel-search assistant: it must never recommend a hotel above the customer's stated budget.<\/p>", "question": "Which design measures this best?", "options": [{"letter": "A", "text": "A golden set with stated budgets, checked by code comparing each recommended price to the budget."}, {"letter": "B", "text": "A weekly customer survey asking whether recommendations felt appropriate for the stated budget."}, {"letter": "C", "text": "An LLM judge that rates the overall helpfulness of each answer from 1 to 10 on a general-purpose rubric."}, {"letter": "D", "text": "A manual review of ten random conversations each month by the product manager for budget issues."}], "type": "MC", "correct": ["A"], "objective": "4.1", "domain": 4, "explanation": "<p>A hard numeric rule is best checked by code on a golden set.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Customer feelings are an indirect, lagging signal for a precise numeric rule.", "C": "A general helpfulness score does not measure the budget requirement.", "D": "Ten conversations a month is too small a sample to show \"never\".", "A": "A code check against stated budgets on a golden set measures the \"never\" rule precisely."}, "id": "M1-Q29", "topic": "Evaluation design", "label": "4.1 · Evaluation design"}, {"n": 30, "scenario": "", "situation": "<p>A logistics agent manages a warehouse database through tools that include <code>run_sql<\/code>. It must never execute <code>DROP<\/code> or <code>DELETE<\/code>, even if instructions hidden in shipping notes tell it to.<\/p>", "question": "Which control meets the requirement?", "options": [{"letter": "A", "text": "A system prompt instruction listing the forbidden SQL statements with examples of each."}, {"letter": "B", "text": "A PreToolUse hook or tool-layer check that rejects destructive statements before they run."}, {"letter": "C", "text": "A step where the agent asks itself whether each statement is destructive before running it."}, {"letter": "D", "text": "A post-run audit that flags destructive statements in the logs for review the next morning."}], "type": "MC", "correct": ["B"], "objective": "7.2", "domain": 7, "explanation": "<p>Only a check outside the model holds under adversarial input.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A prompt instruction can be overridden by adversarial text in shipping notes.", "C": "Self-checking is still the model's judgement and fails under the same attack.", "D": "An audit after the fact detects damage but does not prevent it.", "B": "A check in a hook or the tool layer blocks destructive SQL regardless of instructions."}, "id": "M1-Q30", "topic": "Deterministic guardrails and least privilege", "label": "7.2 · Deterministic guardrails and least privilege"}, {"n": 31, "scenario": "", "situation": "<p>A healthcare symptom-checker sends the full patient record, including name, Medicare number and address, with every question, although the model only needs age, symptoms and current medications.<\/p>", "question": "What is the main concern?", "options": [{"letter": "A", "text": "The API rejects requests that contain identifiers, so the integration will soon begin returning 400 errors."}, {"letter": "B", "text": "Large records slow responses, so the record should be compressed before it is sent to the API."}, {"letter": "C", "text": "Identifiers improve accuracy, so the full record should stay but move into the system prompt."}, {"letter": "D", "text": "Everything in the request crosses the application boundary; send only the fields the task needs."}], "type": "MC", "correct": ["D"], "objective": "2.2", "domain": 2, "explanation": "<p>Minimise what crosses the boundary to what the task needs.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "The API does not reject identifiers; the risk is unnecessary data exposure.", "B": "Compression does not reduce what personal data is disclosed.", "C": "Identifiers do not help the task, and the system prompt still crosses the boundary.", "D": "Everything in the request leaves the application, so minimising fields reduces exposure."}, "id": "M1-Q31", "topic": "Application boundary and surface behaviour", "label": "2.2 · Application boundary and surface behaviour"}, {"n": 32, "scenario": "", "situation": "<p>A retail pipeline turns customer emails into JSON orders for the fulfilment system.<\/p>", "question": "Which THREE practices protect the downstream code? (Choose three.)", "options": [{"letter": "A", "text": "Constrain output with a JSON schema using structured outputs."}, {"letter": "B", "text": "Check <code>stop_reason<\/code> before parsing the response content."}, {"letter": "C", "text": "Validate parsed orders against business rules before use."}, {"letter": "D", "text": "Pull the JSON out of free text with a regular expression."}, {"letter": "E", "text": "Pass all output to fulfilment and let it reject the failures."}], "type": "MR", "correct": ["A", "B", "C"], "objective": "6.3", "domain": 6, "explanation": "<p>Constrain, check the stop reason, then validate.<\/p>", "trap": "", "source": "", "optionRationales": {"D": "A regex cannot reliably parse JSON and may pass partial objects.", "E": "Leaving failures for fulfilment to catch exposes it to malformed data.", "A": "A schema constrains the output to the expected structure.", "B": "The stop reason reveals truncation or refusal before parsing.", "C": "Business-rule validation catches valid JSON with invalid values."}, "id": "M1-Q32", "topic": "Structured output and defensive parsing", "label": "6.3 · Structured output and defensive parsing"}, {"n": 33, "scenario": "", "situation": "<p>An education provider regrades 200,000 practice essays every night. Results are needed by the next morning, and the job currently runs as synchronous requests at full price.<\/p>", "question": "Which change gives the largest cost reduction without changing the outputs?", "options": [{"letter": "A", "text": "Switch the regrading job to a smaller model tier to cut the per-token price considerably."}, {"letter": "B", "text": "Shorten the rubric in the prompt so fewer input tokens are sent with each essay graded."}, {"letter": "C", "text": "Move the job to the Message Batches API with the same prompts, model and settings."}, {"letter": "D", "text": "Run the job across more parallel threads so it finishes sooner within the overnight window."}], "type": "MC", "correct": ["C"], "objective": "5.3", "domain": 5, "explanation": "<p>Batch halves cost with no change to model or prompt.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A smaller tier changes the outputs, which the question rules out.", "B": "Changing the rubric changes the grading.", "D": "More parallelism speeds the job but does not change the price.", "C": "The Batch API costs about half as much and keeps prompts and model unchanged, within the overnight window."}, "id": "M1-Q33", "topic": "Cost diagnosis and optimisation", "label": "5.3 · Cost diagnosis and optimisation"}, {"n": 34, "scenario": "", "situation": "<p>An HR-software résumé screener must classify each résumé into one of five role families at high volume, with fixed steps. A teammate proposes a multi-agent system with a planner, a reader and a critic.<\/p>", "question": "What would you recommend?", "options": [{"letter": "A", "text": "Adopt the multi-agent design, since a separate critic always improves classification accuracy."}, {"letter": "B", "text": "Use one classification call per résumé with clear categories, a few examples and a schema."}, {"letter": "C", "text": "Use an autonomous agent with web search so it can research each candidate before classifying."}, {"letter": "D", "text": "Train one custom model per role family and combine their scores with a final voting step."}], "type": "MC", "correct": ["B"], "objective": "1.1", "domain": 1, "explanation": "<p>A fixed classification needs one focused call, not agents.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Multi-agent coordination adds cost and failure modes, and a critic is not always better.", "C": "Researching candidates on the web is outside the task and adds risk.", "D": "Several custom models plus voting is heavy engineering for a simple classification.", "B": "One focused, schema-constrained call per résumé is the simplest design that meets the need."}, "id": "M1-Q34", "topic": "Architecture and runtime selection", "label": "1.1 · Architecture and runtime selection"}, {"n": 35, "scenario": "", "situation": "<p>A logistics developer is about to have Claude Code refactor a core routing module that spans 30 files. They want to review the approach before any file is edited.<\/p>", "question": "Which mode fits?", "options": [{"letter": "A", "text": "Plan mode, so Claude explores and proposes a plan and makes no edits until it is approved."}, {"letter": "B", "text": "<code>acceptEdits<\/code> mode, so edits land quickly and can be reviewed in git once they are done."}, {"letter": "C", "text": "<code>bypassPermissions<\/code> mode, so Claude can move through all 30 files without interruption."}, {"letter": "D", "text": "Default mode with <code>--continue<\/code>, so decisions from the previous session are applied again."}], "type": "MC", "correct": ["A"], "objective": "3.1", "domain": 3, "explanation": "<p>Plan mode explores and proposes before any edit.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "<code>acceptEdits<\/code> applies changes without the up-front review the developer wants.", "C": "Bypassing permissions removes every check and is the opposite of reviewing first.", "D": "Resuming a session does not stop edits from happening before review.", "A": "Plan mode is read-only exploration ending in a plan for approval."}, "id": "M1-Q35", "topic": "Claude Code operation", "label": "3.1 · Claude Code operation"}, {"n": 36, "scenario": "", "situation": "<p>A travel fare-alert service receives 429 <code>rate_limit_error<\/code> responses during flash-sale bursts. Each of its 50 workers retries immediately in a tight loop.<\/p>", "question": "Which correction is right?", "options": [{"letter": "A", "text": "Treat 429 as overloaded capacity on Anthropic's side and switch models for the next hour."}, {"letter": "B", "text": "Treat 429 as a bad request and drop those alerts, since they will fail again if retried."}, {"letter": "C", "text": "Disable the SDK's retries and add more workers so alerts go out before the limits apply."}, {"letter": "D", "text": "Honour the <code>retry-after<\/code> header with backoff and smooth the request rate across workers."}], "type": "MC", "correct": ["D"], "objective": "2.4", "domain": 2, "explanation": "<p>429 is your rate limit: back off and smooth traffic.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "429 is the team's own rate limit; 529 is Anthropic overload.", "B": "A 429 succeeds after backing off, so dropping alerts loses work needlessly.", "C": "More workers increase the request rate and make the limit worse.", "D": "Honouring <code>retry-after<\/code> and smoothing the rate keeps workers within the limits."}, "id": "M1-Q36", "topic": "Integration resilience", "label": "2.4 · Integration resilience"}, {"n": 37, "scenario": "", "situation": "<p>A fintech agent's <code>transfer_funds<\/code> tool has the description \"Moves money.\" The model sometimes passes the amount as a word such as \"fifty\", and sometimes as a number of cents.<\/p>", "question": "Which revision most reliably fixes this?", "options": [{"letter": "A", "text": "Add a system prompt line asking the model to take care with amounts in all of its tool calls."}, {"letter": "B", "text": "Define the amount as integer cents with an example in the description, and set <code>strict: true<\/code>."}, {"letter": "C", "text": "Accept both formats in the tool and infer the unit from how large the supplied value is."}, {"letter": "D", "text": "Force the tool to be called on every turn so the model gets more practice with the amounts."}], "type": "MC", "correct": ["B"], "objective": "8.1", "domain": 8, "explanation": "<p>Precise parameter definition plus strict schema validation.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A general system prompt line is weaker than guidance attached to the tool.", "C": "Guessing units from size can move the wrong amount of money.", "D": "Forcing calls does not change the argument the model supplies.", "B": "A precise definition with an example plus strict schema validation makes the argument unambiguous and enforced."}, "id": "M1-Q37", "topic": "Tool design and response shaping", "label": "8.1 · Tool design and response shaping"}, {"n": 38, "scenario": "", "situation": "<p>An education grading agent built with the Agent SDK must not finish a session until it has posted grades to the learning management system, but it sometimes ends early.<\/p>", "question": "Which mechanism enforces the step?", "options": [{"letter": "A", "text": "A longer system prompt that lists the required steps and marks each one as mandatory."}, {"letter": "B", "text": "A larger <code>max_turns<\/code> value so the agent has more turns available to finish the posting."}, {"letter": "C", "text": "A Stop hook that blocks completion until the grade-posting step is recorded as done."}, {"letter": "D", "text": "A UserPromptSubmit hook that reminds the agent about posting on every user message."}], "type": "MC", "correct": ["C"], "objective": "1.2", "domain": 1, "explanation": "<p>A Stop hook can refuse to finish until the step is done.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A longer prompt is still advisory, which is why the agent already skips the step.", "B": "More turns give it time, but nothing forces the step to happen.", "D": "Reminders are prompts, not enforcement.", "C": "A Stop hook can block the agent from ending until the posting is confirmed."}, "id": "M1-Q38", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 39, "scenario": "", "situation": "<p>A fintech code-review agent explores a large monorepo. Its main context fills with grep output and file reads before it starts writing the review, and review quality drops.<\/p>", "question": "Which technique is best?", "options": [{"letter": "A", "text": "Delegate the exploration to a subagent that returns a concise summary of relevant findings."}, {"letter": "B", "text": "Increase <code>max_tokens<\/code> so the review has more room even when the context is already full."}, {"letter": "C", "text": "Run <code>/clear<\/code> partway through exploration to free up context before writing the review."}, {"letter": "D", "text": "Ask the agent to read every relevant file twice so it remembers the important details."}], "type": "MC", "correct": ["A"], "objective": "6.1", "domain": 6, "explanation": "<p>Subagent isolation keeps exploration out of the main context.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Output room does not remove irrelevant context that is degrading quality.", "C": "Clearing mid-task throws away what the agent has learned so far.", "D": "Reading files twice doubles the bloat.", "A": "A subagent reads in its own context and returns only a summary to the main thread."}, "id": "M1-Q39", "topic": "Context management for long-running sessions", "label": "6.1 · Context management for long-running sessions"}, {"n": 40, "scenario": "", "situation": "<p>A healthcare appointment agent's trace shows the patient asking to book a slot. The agent replies \"I'll book that for you now\" and ends with <code>end_turn<\/code>, without calling the available booking tool.<\/p>", "question": "Which TWO changes address the cause? (Choose two.)", "options": [{"letter": "A", "text": "Have the system prompt say to act with the tools rather than describe the action."}, {"letter": "B", "text": "Improve the booking tool's description to say when to use it and what it needs."}, {"letter": "C", "text": "Add a retry that re-sends the request whenever the reply contains the word \"book\"."}, {"letter": "D", "text": "Raise <code>max_tokens<\/code> so the model has enough space to finish the tool call next time."}, {"letter": "E", "text": "Move booking requests to batch processing so they are handled reliably overnight."}], "type": "MR", "correct": ["A", "B"], "objective": "4.2", "domain": 4, "explanation": "<p>Under-acting is fixed by instruction and tool description.<\/p>", "trap": "", "source": "", "optionRationales": {"C": "Keyword-triggered retries repeat the same behaviour without addressing the cause.", "D": "The model ended its turn by choice, not because it ran out of tokens.", "E": "Batch processing changes timing, not whether the agent acts.", "A": "An explicit instruction to act with tools corrects under-acting.", "B": "A clear tool description tells the model when the tool applies and what to pass."}, "id": "M1-Q40", "topic": "Failure-mode diagnosis", "label": "4.2 · Failure-mode diagnosis"}, {"n": 41, "scenario": "", "situation": "<p>A retail team's Claude Code plugin depends on an internal MCP server and an environment variable. It works for its author but fails for teammates and in CI.<\/p>", "question": "Which configuration fix is best?", "options": [{"letter": "A", "text": "Ask each teammate to install the MCP server by hand and set the variable in their shell."}, {"letter": "B", "text": "Copy the plugin's files into each repository so teammates do not need the marketplace."}, {"letter": "C", "text": "Run CI with <code>bypassPermissions<\/code> so the missing server cannot block the plugin from loading."}, {"letter": "D", "text": "Declare the plugin's dependencies and pin versions so every environment resolves the same set."}], "type": "MC", "correct": ["D"], "objective": "2.3", "domain": 2, "explanation": "<p>Declared, pinned dependencies make every environment match.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Manual setup per person is error-prone and won't reach CI reliably.", "B": "Copies drift and still do not install the MCP server or set the variable.", "C": "Bypassing permissions does not supply a missing server, and is unsafe in CI.", "D": "Declared, pinned dependencies make every environment resolve the same plugin set."}, "id": "M1-Q41", "topic": "Configuration and SDLC integration", "label": "2.3 · Configuration and SDLC integration"}, {"n": 42, "scenario": "", "situation": "<p>A travel assistant uses adaptive thinking. Simple FAQ answers take too long and cost too much, while multi-city planning quality is good.<\/p>", "question": "Which lever fits best?", "options": [{"letter": "A", "text": "Lower <code>output_config.effort<\/code> on the FAQ route and keep a higher effort for planning requests."}, {"letter": "B", "text": "Disable streaming on the FAQ route so the full answer arrives in a single payload sooner."}, {"letter": "C", "text": "Raise <code>max_tokens<\/code> on the FAQ route so the model can finish its thinking more quickly."}, {"letter": "D", "text": "Move FAQ answers to the Batch API so each of those requests costs half as much as today."}], "type": "MC", "correct": ["A"], "objective": "5.1", "domain": 5, "explanation": "<p>Effort is tuned per route; simple routes need less.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Streaming changes perceived latency, not thinking time or cost.", "C": "A higher output cap does not make thinking faster or cheaper.", "D": "Batch is asynchronous and unsuitable for interactive FAQ answers.", "A": "Lower effort on simple routes cuts thinking, latency and cost without hurting planning."}, "id": "M1-Q42", "topic": "Generation mechanics and model options", "label": "5.1 · Generation mechanics and model options"}, {"n": 43, "scenario": "", "situation": "<p>An HR SaaS company uses one Anthropic API key in development, staging and production. A contractor's laptop holding the development configuration has been lost.<\/p>", "question": "How would you handle the keys?", "options": [{"letter": "A", "text": "Keep the key, since the laptop's disk is encrypted and the key was never used from it in prod."}, {"letter": "B", "text": "Replace the key with an admin key, since admin keys can be revoked more quickly when lost."}, {"letter": "C", "text": "Rotate the key now and move to separate workspaces with their own keys for each environment."}, {"letter": "D", "text": "Rotate the key once a year from now on and keep sharing it across all three environments."}], "type": "MC", "correct": ["C"], "objective": "7.3", "domain": 7, "explanation": "<p>Rotate on exposure and separate keys by environment.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A lost device holding the key is an exposure, regardless of where it was used.", "B": "Admin keys cannot call the Messages API and carry a much larger blast radius.", "D": "Yearly rotation ignores the current exposure, and shared keys keep the blast radius wide.", "C": "Rotating now closes the exposure, and per-environment workspaces limit future blast radius."}, "id": "M1-Q43", "topic": "API key and credential handling", "label": "7.3 · API key and credential handling"}, {"n": 44, "scenario": "", "situation": "<p>A retail customer-service agent forgets the order number a customer gave early in a long conversation. The history-assembly code keeps only the last 10 messages.<\/p>", "question": "Which fix addresses the pattern?", "options": [{"letter": "A", "text": "Switch to a larger model tier so it can infer the order number from the messages that remain."}, {"letter": "B", "text": "Summarise old turns instead of dropping them, and carry key facts like the order number forward."}, {"letter": "C", "text": "Ask the customer to repeat the order number in each message they send during the conversation."}, {"letter": "D", "text": "Add a subagent that searches the order history whenever the agent cannot find the number."}], "type": "MC", "correct": ["B"], "objective": "1.3", "domain": 1, "explanation": "<p>Dropping history loses facts; summarise and carry them forward.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "No model can recover a fact that was removed from the context.", "C": "Making customers repeat themselves pushes a code defect onto users.", "D": "A search subagent works around the lost context instead of fixing history handling.", "B": "Summarising and carrying key facts forward keeps the order number available."}, "id": "M1-Q44", "topic": "Agent pattern diagnosis", "label": "1.3 · Agent pattern diagnosis"}, {"n": 45, "scenario": "", "situation": "<p>A logistics driver-support app sends a photo of a damaged parcel label along with the driver's question.<\/p>", "question": "Which request structure is right?", "options": [{"letter": "A", "text": "The image's base64 string pasted into the system prompt, with the question in the user turn."}, {"letter": "B", "text": "The text question first, then the image in a separate assistant message to give it context."}, {"letter": "C", "text": "The image uploaded as a document block with a PDF media type so its label text can be read."}, {"letter": "D", "text": "An image content block followed by the text question, both in the same user message."}], "type": "MC", "correct": ["D"], "objective": "2.1", "domain": 2, "explanation": "<p>Image block then text, in one user message.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Images go in content blocks; base64 text in a system prompt is not read as an image.", "B": "The image is the user's input and belongs in the user turn, ideally before the question.", "C": "A photo is an image, so the block type must match its image media type.", "D": "An image block before the text question in the same user message is the right structure."}, "id": "M1-Q45", "topic": "Messages API mechanics", "label": "2.1 · Messages API mechanics"}, {"n": 46, "scenario": "", "situation": "<p>A university library assistant answers questions over a 300-page set of course handbooks. The set changes once a semester, fits comfortably in context, and is queried thousands of times a day.<\/p>", "question": "How would you supply the documents?", "options": [{"letter": "A", "text": "Put the full handbook set in a cached prefix in context and refresh it when it changes."}, {"letter": "B", "text": "Build a vector index and retrieve passages, since retrieval is always cheaper than context."}, {"letter": "C", "text": "Train a custom model on the handbooks so that no documents need to be sent with requests."}, {"letter": "D", "text": "Ask students to paste the relevant handbook section into their question before asking it."}], "type": "MC", "correct": ["A"], "objective": "6.4", "domain": 6, "explanation": "<p>Small, stable, heavily reused corpus: full context plus caching.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Retrieval is not always cheaper, and it adds misses for a small stable corpus that fits.", "C": "Training a model on documents makes updates and sourcing harder.", "D": "Asking students to find the section defeats the purpose of the assistant.", "A": "A stable corpus that fits and is reused heavily belongs in a cached prefix."}, "id": "M1-Q46", "topic": "Grounding and source citation", "label": "6.4 · Grounding and source citation"}, {"n": 47, "scenario": "", "situation": "<p>A fintech team wants two things in Claude Code: a secrets scanner that always runs after any file is edited, and a reusable code-review persona with its own restricted tools and a clean context.<\/p>", "question": "Which TWO mechanisms fit? (Choose two.)", "options": [{"letter": "A", "text": "A PostToolUse hook on the edit tools that runs the secrets scanner."}, {"letter": "B", "text": "A subagent in <code>.claude/agents/<\/code> with its own prompt and tool list."}, {"letter": "C", "text": "A line in CLAUDE.md asking Claude to run the scanner after edits."}, {"letter": "D", "text": "A rules file with <code>paths:<\/code> globs that describes the reviewer persona."}, {"letter": "E", "text": "A slash command the developer types after each edit to scan files."}], "type": "MR", "correct": ["A", "B"], "objective": "3.2", "domain": 3, "explanation": "<p>Always-run action is a hook; isolated persona is a subagent.<\/p>", "trap": "", "source": "", "optionRationales": {"C": "A CLAUDE.md instruction is advisory, so the scan would not always run.", "D": "Rules files hold path-scoped conventions and do not provide an isolated context.", "E": "A manual command relies on the developer remembering every time.", "A": "A PostToolUse hook runs the scanner after every edit without exception.", "B": "A subagent has its own prompt, tool allowlist and isolated context."}, "id": "M1-Q47", "topic": "Claude Code customisation and extension", "label": "3.2 · Claude Code customisation and extension"}, {"n": 48, "scenario": "", "situation": "<p>A travel company is exposing a booking MCP server remotely to many internal clients.<\/p>", "question": "Which transport and authentication approach is right?", "options": [{"letter": "A", "text": "stdio transport, with every client given the shared database password in an environment variable."}, {"letter": "B", "text": "Streamable HTTP with OAuth 2.1, validating tokens issued for this server and not passing them on."}, {"letter": "C", "text": "Streamable HTTP with no authentication, relying on the clients being inside the corporate network."}, {"letter": "D", "text": "stdio transport launched over SSH, with the downstream credentials kept in the server source code."}], "type": "MC", "correct": ["B"], "objective": "8.2", "domain": 8, "explanation": "<p>Remote multi-client servers use HTTP with OAuth 2.1.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "stdio is for local single-client servers, and a shared password is poor credential practice.", "C": "Network location is not authentication.", "D": "Credentials in source code is a serious exposure, and stdio over SSH is not a remote multi-client design.", "B": "Streamable HTTP with OAuth 2.1 and proper token validation suits a remote multi-client server."}, "id": "M1-Q48", "topic": "MCP server development and integration", "label": "8.2 · MCP server development and integration"}, {"n": 49, "scenario": "", "situation": "<p>An HR-software team needs an eval showing that its job-description generator never includes discriminatory requirements.<\/p>", "question": "Which approach gives a defensible measurement?", "options": [{"letter": "A", "text": "The average length of generated descriptions, since longer descriptions tend to be more inclusive."}, {"letter": "B", "text": "A single judge run over the golden set, with the judge's scores accepted as final without review."}, {"letter": "C", "text": "A code check for banned phrases plus a human-calibrated judge for subtle cases, per job family."}, {"letter": "D", "text": "The count of descriptions that hiring managers approve without making any edits to the text."}], "type": "MC", "correct": ["C"], "objective": "4.1", "domain": 4, "explanation": "<p>Deterministic checks plus a calibrated judge, reported per slice.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Length has no defensible link to discriminatory content.", "B": "An uncalibrated judge is not defensible evidence.", "D": "Approval without edits measures convenience, not the absence of discrimination.", "C": "Code checks catch the obvious cases, a calibrated judge handles subtle ones, and per-slice reporting exposes gaps."}, "id": "M1-Q49", "topic": "Evaluation design", "label": "4.1 · Evaluation design"}, {"n": 50, "scenario": "", "situation": "<p>A hospital wants an agent to process pathology documents. Model calls may leave the network, but the documents' storage and every tool execution must stay inside the hospital's own network, in a sandbox it controls.<\/p>", "question": "Which runtime fits?", "options": [{"letter": "A", "text": "A managed agent runtime on its default hosted sandbox, so no agent infrastructure is needed."}, {"letter": "B", "text": "The Batch API, because asynchronous processing keeps the documents inside the network."}, {"letter": "C", "text": "A Claude app project shared with clinicians so documents are uploaded through the browser."}, {"letter": "D", "text": "A self-hosted harness, such as the Agent SDK, running inside the hospital's own network."}], "type": "MC", "correct": ["D"], "objective": "1.1", "domain": 1, "explanation": "<p>Tool execution must stay in-network, so self-host the harness.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "The default hosted sandbox runs tools on Anthropic's infrastructure, which breaks the in-network requirement.", "B": "Batch changes timing; tools would still need to run somewhere the hospital controls.", "C": "Uploading through an app moves documents out of the hospital's storage.", "D": "A self-hosted harness keeps tool execution and document storage inside the hospital's network."}, "id": "M1-Q50", "topic": "Architecture and runtime selection", "label": "1.1 · Architecture and runtime selection"}, {"n": 51, "scenario": "", "situation": "<p>An investment app keeps operator rules in the system prompt and inserts customer-uploaded statement PDFs into each request. A developer proposes putting the uploaded statements in the system prompt so they \"get more attention\".<\/p>", "question": "How would you respond?", "options": [{"letter": "A", "text": "Agree, since system prompt content is weighted more heavily and will improve extraction."}, {"letter": "B", "text": "Keep operator rules in the system prompt and the untrusted uploads in the user turn, labelled."}, {"letter": "C", "text": "Put both the rules and the statements in the user turn so the model treats them the same."}, {"letter": "D", "text": "Agree, but only for statements under ten pages so the system prompt stays a manageable size."}], "type": "MC", "correct": ["B"], "objective": "2.2", "domain": 2, "explanation": "<p>System prompt for operator rules; untrusted content in the user turn.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Treating untrusted uploads as operator instructions increases injection risk.", "C": "Moving operator rules out of the system prompt weakens them.", "D": "Document length does not change the trust boundary.", "B": "Operator rules stay in the system prompt while untrusted uploads stay labelled in the user turn."}, "id": "M1-Q51", "topic": "Application boundary and surface behaviour", "label": "2.2 · Application boundary and surface behaviour"}, {"n": 52, "scenario": "", "situation": "<p>A logistics agent averages 40 turns per task. Usage shows input tokens growing every turn because large tool outputs are re-sent with the history, even though cache reads are present.<\/p>", "question": "What is the dominant driver and the lever?", "options": [{"letter": "A", "text": "Context growth from tool output each turn; trim tool results and clear the old ones."}, {"letter": "B", "text": "Output tokens from verbose replies; lower <code>max_tokens<\/code> on every turn of the loop."}, {"letter": "C", "text": "Cache writes on the static prefix; remove the breakpoint after the system prompt."}, {"letter": "D", "text": "The model tier; move the whole loop to the smallest model tier the team can access."}], "type": "MC", "correct": ["A"], "objective": "5.3", "domain": 5, "explanation": "<p>Growing tool output in history is the dominant cost.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "The data shows input growth, not output, as the driver.", "C": "Cache writes on a stable prefix are cheap and already producing reads.", "D": "Changing tier changes behaviour and does not address context growth.", "A": "Trimming and clearing tool output stops the per-turn input growth that dominates cost."}, "id": "M1-Q52", "topic": "Cost diagnosis and optimisation", "label": "5.3 · Cost diagnosis and optimisation"}, {"n": 53, "scenario": "", "situation": "<p>A travel booking-confirmation parser consumes JSON from the model. When validation fails, the code currently crashes.<\/p>", "question": "Which fallback is best?", "options": [{"letter": "A", "text": "Drop the item silently so downstream systems only ever see valid booking confirmations."}, {"letter": "B", "text": "Keep retrying the same request unchanged until a response finally passes validation."}, {"letter": "C", "text": "Retry once with the validation error included, then route the item to a human queue."}, {"letter": "D", "text": "Pass the invalid JSON downstream and let the booking system decide what to do with it."}], "type": "MC", "correct": ["C"], "objective": "6.3", "domain": 6, "explanation": "<p>One informed retry, then fail safe to a human.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Silent drops lose bookings without anyone knowing.", "B": "Unchanged retries can loop forever and cost money.", "D": "Passing invalid data downstream moves the crash, it doesn't prevent it.", "C": "One retry with the error gives the model a chance to correct, and a human queue fails safe."}, "id": "M1-Q53", "topic": "Structured output and defensive parsing", "label": "6.3 · Structured output and defensive parsing"}, {"n": 54, "scenario": "", "situation": "<p>A study assistant fetches web pages that students choose and can read the student's grades.<\/p>", "question": "Which change most reduces injection and jailbreak exposure while keeping the assistant useful?", "options": [{"letter": "A", "text": "Remove web access for all students, since any external content could contain an injection."}, {"letter": "B", "text": "Add a system prompt line warning the model that web pages may contain hidden attack instructions."}, {"letter": "C", "text": "Raise the effort level so the model reasons more carefully about each page that it reads."}, {"letter": "D", "text": "Allowlist course domains for fetching and keep grade access read-only and narrowly scoped."}], "type": "MC", "correct": ["D"], "objective": "7.1", "domain": 7, "explanation": "<p>Restrict the untrusted input and the privileges together.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Removing web access breaks the assistant's main function.", "B": "A warning in the prompt is not an enforceable control.", "C": "More reasoning does not reliably resist injection.", "D": "An allowlist limits untrusted input, and read-only scoped access limits what an injection can reach."}, "id": "M1-Q54", "topic": "Prompt injection and jailbreak defence", "label": "7.1 · Prompt injection and jailbreak defence"}, {"n": 55, "scenario": "", "situation": "<p>An Agent SDK agent for logistics dispatchers must read files and run one specific route script, but must never edit files.<\/p>", "question": "Which configuration meets this?", "options": [{"letter": "A", "text": "<code>allowed_tools<\/code> limited to Read and the route script's Bash pattern, with edit tools disallowed."}, {"letter": "B", "text": "<code>permission_mode<\/code> set to <code>bypassPermissions<\/code> so dispatchers are never interrupted by prompts."}, {"letter": "C", "text": "A system prompt asking the agent to avoid editing files unless a dispatcher asks it to edit."}, {"letter": "D", "text": "Every tool allowed, with a PostToolUse hook that reverts any file edits after they happen."}], "type": "MC", "correct": ["A"], "objective": "1.2", "domain": 1, "explanation": "<p>Least privilege through the tool allowlist.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Bypassing permissions removes the restriction the agent needs.", "C": "A prompt request is advisory.", "D": "Reverting after the fact still allows edits to happen.", "A": "A tool allowlist that excludes edit tools enforces least privilege."}, "id": "M1-Q55", "topic": "Agent SDK construction and hooks", "label": "1.2 · Agent SDK construction and hooks"}, {"n": 56, "scenario": "", "situation": "<p>A healthcare claims-intake service sends the same 40-page policy PDF as base64 with every request, and some requests fail with 413 <code>request_too_large<\/code>.<\/p>", "question": "What is the fix?", "options": [{"letter": "A", "text": "Retry 413 errors with exponential backoff until the payload eventually goes through."}, {"letter": "B", "text": "Upload the PDF once with the Files API and reference its <code>file_id<\/code> in a document block."}, {"letter": "C", "text": "Convert the PDF to images and send every page as an image block in the same request."}, {"letter": "D", "text": "Send the PDF as an image block with a PDF media type so that it is compressed in transit."}], "type": "MC", "correct": ["B"], "objective": "2.4", "domain": 2, "explanation": "<p>Upload once with the Files API and reference the ID.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A 413 is a size problem, so the same payload fails every time.", "C": "Images of 40 pages are still a large payload and lose the text layer.", "D": "A PDF sent with an image block is the wrong block type for its MIME type.", "B": "The Files API removes the large payload from each request and reuses the uploaded file."}, "id": "M1-Q56", "topic": "Integration resilience", "label": "2.4 · Integration resilience"}, {"n": 57, "scenario": "", "situation": "<p>An ed-tech developer returns to a repository and wants to pick up the most recent Claude Code session in that folder, with its history.<\/p>", "question": "Which command does that?", "options": [{"letter": "A", "text": "<code>claude --permission-mode plan<\/code>"}, {"letter": "B", "text": "<code>claude -p --max-turns 1<\/code>"}, {"letter": "C", "text": "<code>claude --continue<\/code>"}, {"letter": "D", "text": "<code>claude --append-system-prompt<\/code>"}], "type": "MC", "correct": ["C"], "objective": "3.1", "domain": 3, "explanation": "<p><code>--continue<\/code> resumes the latest session in the folder.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Plan mode controls permissions, not which session is resumed.", "B": "<code>-p<\/code> runs a single non-interactive task rather than resuming history.", "D": "Appending to the system prompt does not resume a session.", "C": "<code>claude --continue<\/code> resumes the most recent session in the current folder."}, "id": "M1-Q57", "topic": "Claude Code operation", "label": "3.1 · Claude Code operation"}, {"n": 58, "scenario": "", "situation": "<p>A retail agent has an inventory lookup tool that it often calls incorrectly.<\/p>", "question": "Which THREE changes make the tool more reliable for the model? (Choose three.)", "options": [{"letter": "A", "text": "A description saying when to use it, when not, and what it returns."}, {"letter": "B", "text": "Parameters with types, enums and an example of a valid SKU format."}, {"letter": "C", "text": "An <code>is_error<\/code> result that names the expected SKU format on failure."}, {"letter": "D", "text": "A response with every warehouse field so the model has full data."}, {"letter": "E", "text": "A generic name such as <code>lookup<\/code> so it can be reused for other data."}], "type": "MR", "correct": ["A", "B", "C"], "objective": "8.1", "domain": 8, "explanation": "<p>Clear description, precise schema, actionable errors.<\/p>", "trap": "", "source": "", "optionRationales": {"D": "Returning every field bloats the context and makes selection harder.", "E": "A vague name makes the model's choice of tool more ambiguous.", "A": "A clear description drives correct selection.", "B": "A precise schema with an example drives correct arguments.", "C": "An actionable error lets the model recover."}, "id": "M1-Q58", "topic": "Tool design and response shaping", "label": "8.1 · Tool design and response shaping"}, {"n": 59, "scenario": "", "situation": "<p>An HR assistant session has run all day across unrelated tasks: payroll questions, then policy drafting, then a performance review. It is now mixing details between tasks.<\/p>", "question": "What is the best approach?", "options": [{"letter": "A", "text": "Keep the session and put each task's name in bold at the start of every new message."}, {"letter": "B", "text": "Raise effort to the maximum so it reasons through which details belong to each separate task."}, {"letter": "C", "text": "Use compaction repeatedly so the session can continue indefinitely across all tasks."}, {"letter": "D", "text": "Start a fresh session for the new task, carrying over a short written summary if needed."}], "type": "MC", "correct": ["D"], "objective": "6.1", "domain": 6, "explanation": "<p>Unrelated tasks call for a fresh session with a summary.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Labelling messages does not remove the mixed context from earlier tasks.", "B": "Effort cannot separate details that are all present in the context.", "C": "Compaction keeps a summary of every task, so the mixing continues.", "D": "A fresh session removes the mixed context; a short summary carries over what is needed."}, "id": "M1-Q59", "topic": "Context management for long-running sessions", "label": "6.1 · Context management for long-running sessions"}, {"n": 60, "scenario": "", "situation": "<p>A fintech statement summariser relies on prompt instructions alone for its bullet format. Late in long sessions it sometimes switches to paragraphs, which breaks the display.<\/p>", "question": "What is the failure mode and the fix?", "options": [{"letter": "A", "text": "Hallucination; add retrieval so the model has more facts to place into each bullet."}, {"letter": "B", "text": "Format drift; constrain the output with a schema and validate it before displaying it."}, {"letter": "C", "text": "Refusal; reword the prompt so the model is less cautious about financial content."}, {"letter": "D", "text": "Context loss; switch to a larger context window so the format instruction stays in view."}], "type": "MC", "correct": ["B"], "objective": "4.2", "domain": 4, "explanation": "<p>Prompt-only formatting drifts; constrain and validate.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "The content is correct; only the format changes.", "C": "The model is not declining to answer.", "D": "A bigger window does not stop drift from prompt-only formatting.", "B": "Format drift from prompt-only formatting is fixed by a schema plus validation."}, "id": "M1-Q60", "topic": "Failure-mode diagnosis", "label": "4.2 · Failure-mode diagnosis"}, {"n": 61, "scenario": "", "situation": "<p>A travel agent calls <code>search_hotels<\/code>, receives correct results, then calls it again with identical arguments, over and over. The tool results are returned correctly, the code has no turn cap, and the prompt says \"keep searching until you find the best hotel\".<\/p>", "question": "What is the fix?", "options": [{"letter": "A", "text": "Add a turn cap and a clear stopping criterion, such as stopping after presenting three options."}, {"letter": "B", "text": "Return the tool results in an assistant message so the model notices them more clearly."}, {"letter": "C", "text": "Add a memory tool so the agent remembers results from previous customers' sessions."}, {"letter": "D", "text": "Move hotel search to a subagent so that the main agent's context stays clean during search."}], "type": "MC", "correct": ["A"], "objective": "1.3", "domain": 1, "explanation": "<p>Missing termination: cap turns and define when to stop.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "Tool results belong in a user turn; moving them breaks the protocol.", "C": "The repetition happens within one session.", "D": "Moving the loop to a subagent leaves the missing stop condition in place.", "A": "A turn cap and a clear stopping rule supply the missing termination."}, "id": "M1-Q61", "topic": "Agent pattern diagnosis", "label": "1.3 · Agent pattern diagnosis"}, {"n": 62, "scenario": "", "situation": "<p>An education team adds an allow rule for <code>Bash(npm test)<\/code> to the project's committed <code>.claude/settings.json<\/code>.<\/p>", "question": "Who picks up the change?", "options": [{"letter": "A", "text": "Only the developer who made it, because project settings are personal to their author."}, {"letter": "B", "text": "Only CI runners, because interactive sessions read user settings and skip project ones."}, {"letter": "C", "text": "Everyone who pulls the repo, including CI, unless a higher-precedence setting denies it."}, {"letter": "D", "text": "No one, until each developer copies the rule into their own <code>~/.claude/settings.json<\/code>."}], "type": "MC", "correct": ["C"], "objective": "2.3", "domain": 2, "explanation": "<p>Committed project settings apply to everyone using the repo.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Project settings in the repo are shared; personal settings go in local or user files.", "B": "Interactive sessions read project settings too.", "D": "Project settings apply without copying them into user settings.", "C": "Committed project settings apply to everyone and CI, subject to higher-precedence settings."}, "id": "M1-Q62", "topic": "Configuration and SDLC integration", "label": "2.3 · Configuration and SDLC integration"}, {"n": 63, "scenario": "", "situation": "<p>An HR-software résumé parser extracts 12 fields at high volume under a 2-second latency SLA and a tight budget. Evals show the Haiku tier clears the accuracy bar; the Opus tier is slightly more accurate, costs several times more and misses the SLA.<\/p>", "question": "Which do you choose?", "options": [{"letter": "A", "text": "The Opus tier, since the slightly better accuracy justifies any added cost or latency."}, {"letter": "B", "text": "The Haiku tier, since it clears the measured accuracy bar within the SLA and the budget."}, {"letter": "C", "text": "Both tiers on every résumé, keeping the Opus answer whenever the two of them disagree."}, {"letter": "D", "text": "The Opus tier with streaming, since streaming brings total response time under 2 seconds."}], "type": "MC", "correct": ["B"], "objective": "5.2", "domain": 5, "explanation": "<p>Cheapest tier that clears every measured requirement.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A marginal gain does not justify breaking the SLA and budget.", "C": "Running both doubles cost and latency on every request.", "D": "Streaming improves time to first token, not total response time.", "B": "The smaller tier meets every measured requirement, so the extra cost and latency are not justified."}, "id": "M1-Q63", "topic": "Model tier selection and release planning", "label": "5.2 · Model tier selection and release planning"}, {"n": 64, "scenario": "", "situation": "<p>A healthcare medication-reminder generator sometimes includes dosing advice, which is forbidden. The prompt says \"Don't give medical advice.\" The team has fixed the wording once before and the problem came back.<\/p>", "question": "How would you revise the prompt and keep the gap closed?", "options": [{"letter": "A", "text": "Add exclamation marks to the instruction so that the model treats the rule as more important."}, {"letter": "B", "text": "Fix the wording once more and then stop running the regression suite, as the issue is now fully solved."}, {"letter": "C", "text": "Replace the instruction with a long list of every dosing phrase the output should never use."}, {"letter": "D", "text": "State the rule precisely and positively, add the failing cases to the regression set, and rerun it."}], "type": "MC", "correct": ["D"], "objective": "6.2", "domain": 6, "explanation": "<p>Precise instruction plus regression cases keep it closed.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Punctuation adds emphasis but no clarity about what is allowed.", "B": "Stopping the regression suite is how the problem came back last time.", "C": "An endless list of phrases is brittle and misses rewording.", "D": "A precise instruction fixes the gap, and the regression cases keep it from coming back."}, "id": "M1-Q64", "topic": "Prompt revision", "label": "6.2 · Prompt revision"}, {"n": 65, "scenario": "", "situation": "<p>A retail merchandising agent can update prices on the live store. It must never set a price below cost, even under injected instructions.<\/p>", "question": "Which TWO controls are deterministic? (Choose two.)", "options": [{"letter": "A", "text": "Server-side validation in the price tool that rejects prices below cost."}, {"letter": "B", "text": "A system prompt rule stating that prices must never be set below cost."}, {"letter": "C", "text": "Removing write access for product lines the agent does not manage."}, {"letter": "D", "text": "Asking the model to double-check every price before it calls a tool."}, {"letter": "E", "text": "A higher effort setting on any turn that changes a product's price."}], "type": "MR", "correct": ["A", "C"], "objective": "7.2", "domain": 7, "explanation": "<p>Server-side validation and removed access are deterministic.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "A prompt rule can be overridden by injected instructions.", "D": "Self-checking is still the model's judgement.", "E": "Effort does not enforce a price floor.", "A": "Server-side validation rejects bad prices whatever the model was told.", "C": "Removing access the agent doesn't need shrinks what an attack can change."}, "id": "M1-Q65", "topic": "Deterministic guardrails and least privilege", "label": "7.2 · Deterministic guardrails and least privilege"}, {"n": 66, "scenario": "", "situation": "<p>A school district wants Claude to follow a 12-step rubric-writing procedure, with a template and a small formatting script, in Claude Code and in the apps. No external system is involved.<\/p>", "question": "Which mechanism fits?", "options": [{"letter": "A", "text": "An MCP server that returns the procedure text whenever a teacher asks Claude for it."}, {"letter": "B", "text": "A custom tool in each app that returns the 12 steps as a hard-coded string response."}, {"letter": "C", "text": "A Skill bundling the procedure, template and script, discovered by its description."}, {"letter": "D", "text": "A request to Anthropic to add rubric writing as a built-in server tool for everyone."}], "type": "MC", "correct": ["C"], "objective": "8.3", "domain": 8, "explanation": "<p>Instructions, template and script with no external system: a Skill.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "An MCP server is for access to an external system, which is not needed here.", "B": "Hard-coding the steps in each app duplicates them and loses the template and script.", "D": "Built-in tools are generic platform capabilities.", "C": "A Skill carries instructions, a template and a script, loaded when its description matches."}, "id": "M1-Q66", "topic": "Capability mechanism selection", "label": "8.3 · Capability mechanism selection"}, {"n": 67, "scenario": "", "situation": "<p>A fintech loan assistant receives a response with HTTP 200 and <code>stop_reason: &quot;refusal&quot;<\/code>. The code reads <code>content[0].text<\/code> and shows it to the customer as the answer.<\/p>", "question": "What is the correct handling?", "options": [{"letter": "A", "text": "Check <code>stop_reason<\/code> before reading content and route refusals to a fallback or clear message."}, {"letter": "B", "text": "Retry the identical request with exponential backoff until <code>stop_reason<\/code> becomes <code>end_turn<\/code>."}, {"letter": "C", "text": "Treat the response as a 400 error and log the request body as a malformed request to fix."}, {"letter": "D", "text": "Increase <code>max_tokens<\/code> so the model has enough space to produce a full answer next time."}], "type": "MC", "correct": ["A"], "objective": "2.1", "domain": 2, "explanation": "<p>Check <code>stop_reason<\/code> before treating content as an answer.<\/p>", "trap": "", "source": "", "optionRationales": {"B": "A refusal is a classifier decision; retrying the same request is unlikely to change it and wastes money.", "C": "A refusal arrives with HTTP 200 and is not a malformed request.", "D": "A refusal is not caused by the output limit.", "A": "Checking <code>stop_reason<\/code> first stops a refusal being shown as an answer."}, "id": "M1-Q67", "topic": "Messages API mechanics", "label": "2.1 · Messages API mechanics"}, {"n": 68, "scenario": "", "situation": "<p>A logistics platform team wants to share a set of slash commands, a reviewer subagent, hooks and an MCP configuration across 15 repositories, and keep them in sync.<\/p>", "question": "Which mechanism fits?", "options": [{"letter": "A", "text": "Copy the <code>.claude<\/code> folder into each repository and update every copy when anything changes."}, {"letter": "B", "text": "Package them as a plugin in a team marketplace and enable it in each project's settings."}, {"letter": "C", "text": "Put all of the instructions into each developer's <code>~/.claude/CLAUDE.md<\/code> on their machine."}, {"letter": "D", "text": "Write one large Skill whose text contains the commands, subagent, hooks and MCP settings."}], "type": "MC", "correct": ["B"], "objective": "3.2", "domain": 3, "explanation": "<p>Plugins distribute bundles across repositories.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Manual copies drift across 15 repositories.", "C": "Personal files are not shared and cannot carry hooks or MCP config for the team.", "D": "A Skill is instructions and scripts; it cannot carry hooks or MCP settings as configuration.", "B": "A plugin in a marketplace distributes commands, subagents, hooks and MCP config together."}, "id": "M1-Q68", "topic": "Claude Code customisation and extension", "label": "3.2 · Claude Code customisation and extension"}, {"n": 69, "scenario": "", "situation": "<p>A travel flight-change assistant's golden set was built 18 months ago. Production now includes new fare rules and new kinds of failure.<\/p>", "question": "Which practice is best?", "options": [{"letter": "A", "text": "Keep the golden set fixed so scores stay comparable with the original baseline forever."}, {"letter": "B", "text": "Replace the golden set every month with random production samples that are unlabelled."}, {"letter": "C", "text": "Remove the hard cases the assistant fails on so the suite reflects only typical traffic."}, {"letter": "D", "text": "Add recent failures and new fare-rule cases, keeping a stable core for comparison."}], "type": "MC", "correct": ["D"], "objective": "4.1", "domain": 4, "explanation": "<p>Grow the golden set with real failures, keep a stable core.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "A frozen set stops reflecting production and misses new failure types.", "B": "Unlabelled random samples cannot score correctness and remove the baseline.", "C": "Removing hard cases hides the failures the eval should catch.", "D": "Adding real failures and new rules keeps the set relevant, and a stable core keeps comparisons valid."}, "id": "M1-Q69", "topic": "Evaluation design", "label": "4.1 · Evaluation design"}, {"n": 70, "scenario": "", "situation": "<p>A retail product-description generator sometimes ends mid-sentence with <code>stop_reason: &quot;max_tokens&quot;<\/code>. <code>max_tokens<\/code> is set to 300, and descriptions average about 350 tokens.<\/p>", "question": "What explains this, and what should change?", "options": [{"letter": "A", "text": "The context window ran out, so the product data in the prompt must be shortened first."}, {"letter": "B", "text": "The model chose to stop early because the effort level is too low for longer outputs."}, {"letter": "C", "text": "A stop sequence in the prompt cuts the description off whenever it reaches a full stop."}, {"letter": "D", "text": "<code>max_tokens<\/code> is a hard output cap; set it above typical length and still detect truncation."}], "type": "MC", "correct": ["D"], "objective": "5.1", "domain": 5, "explanation": "<p><code>max_tokens<\/code> is an invisible hard cap on output.<\/p>", "trap": "", "source": "", "optionRationales": {"A": "Context window exhaustion gives a different stop reason; this is the output cap.", "B": "Effort affects thinking depth, and the stop reason says the cap was hit.", "C": "A stop sequence would report <code>stop_sequence<\/code>, not <code>max_tokens<\/code>.", "D": "<code>max_tokens<\/code> caps output without the model knowing, so it must be sized above typical length and truncation detected."}, "id": "M1-Q70", "topic": "Generation mechanics and model options", "label": "5.1 · Generation mechanics and model options"}]};
+</script>
+<script>
+"use strict";
+const C = CONFIG;
+const STORAGE_KEY = C.storageKey;
+const LIMIT = C.timeLimitMin * 60;
+const POOL = {};
+C.questions.forEach(q => { POOL[q.id] = q; });
+const $ = id => document.getElementById(id);
+const WORDS = {1:"one",2:"two",3:"three"};
+
+let S = null;               // persisted attempt state
+let pending = {};           // unconfirmed multiple-response selections (not persisted)
+let timerId = null;
+let running = false;
+let chosenMode = C.defaultMode || "mock";
+let reviewFilter = "all";
+
+/* ---------- helpers ---------- */
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function drawOrder(){
+  if(!C.draw) return C.questions.map(q => q.id);
+  let ids = [];
+  Object.keys(C.draw).forEach(d => {
+    const pool = shuffle(C.questions.filter(q => String(q.domain) === d).map(q => q.id));
+    ids = ids.concat(pool.slice(0, C.draw[d]));
+  });
+  return shuffle(ids);
+}
+function freshState(mode){ return {v:1, mode, order:drawOrder(), answers:{}, flagged:[], idx:0, seconds:0, submitted:false, started:false, ts:Date.now()}; }
+function total(){ return S.order.length; }
+function cur(){ return POOL[S.order[S.idx]]; }
+function fmt(s){ s=Math.max(0,Math.floor(s)); const m=Math.floor(s/60), r=s%60; return String(m).padStart(2,"0")+":"+String(r).padStart(2,"0"); }
+function isCorrect(q){ const a=S.answers[q.id]; if(!a || a.length!==q.correct.length) return false; return q.type==="HS" ? a.every((x,i) => x===q.correct[i]) : a.every(x => q.correct.includes(x)); }
+function rowsRight(q){ const a=S.answers[q.id]||[]; return q.correct.filter((c,i) => a[i]===c).length; }
+function fmtAns(q, a){ if(!a) return "none"; return q.type==="HS" ? a.map((x,i) => (i+1)+" "+(x||"–")).join("; ") : a.join(", "); }
+function revealed(q){ return S.submitted || (S.mode==="practice" && !!S.answers[q.id]); }
+function isFlagged(id){ return S.flagged.includes(id); }
+function answeredCount(){ return S.order.filter(id => S.answers[id]).length; }
+function typeLabel(q){ return q.type==="HS" ? "Hotspot · "+q.rows.length+" rows" : q.type==="MR" ? "Choose "+WORDS[q.correct.length] : "Choose one"; }
+function md(s){ return String(s||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>").replace(/\n/g,"<br>"); }
+function groupKey(q){ return String(C.groupBy==="domain" ? q.domain : q.objective); }
+
+/* ---------- persistence ---------- */
+function saveState(){ if(!S) return; S.ts=Date.now(); try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){} }
+function loadSaved(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    const s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.order) || !s.order.length || !s.order.every(id => POOL[id])) return null;
+    return s;
+  }catch(e){ return null; }
+}
+function clearSaved(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
+function maybeOfferRestore(){
+  const s = loadSaved();
+  if(!s || !s.started) return;
+  if(s.submitted){ S = s; chosenMode = s.mode; buildSidebar(); showSummary(); return; }
+  $("restoreText").innerHTML = "<strong>Unfinished attempt found</strong> ("+(s.mode==="practice"?"Practice":"Mock")+" mode, "+
+    s.order.filter(id => s.answers[id]).length+" of "+s.order.length+" answered, "+fmt(s.seconds)+" elapsed, saved "+new Date(s.ts).toLocaleString()+").";
+  $("restoreBanner").hidden = false;
+}
+function doRestore(){
+  const s = loadSaved(); if(!s){ dismissRestore(); return; }
+  S = s; chosenMode = s.mode; $("restoreBanner").hidden = true;
+  buildSidebar(); goto(S.idx || 0); startTimer();
+}
+function dismissRestore(){ clearSaved(); $("restoreBanner").hidden = true; }
+
+/* ---------- screens ---------- */
+function show(which){
+  ["startScreen","questionScreen","summaryScreen"].forEach(id => { $(id).hidden = (id !== which); });
+  const inExam = which !== "startScreen";
+  $("prevBtn").hidden = $("nextBtn").hidden = !inExam || which==="summaryScreen";
+  $("submitBtn").hidden = !inExam || S.submitted;
+  $("reviewBtn").hidden = !(S && S.submitted && which==="questionScreen");
+  updateTopbar();
+}
+function updateTopbar(){
+  const m = S ? S.mode : chosenMode;
+  const b = $("modeBadge");
+  b.textContent = m==="practice" ? "Practice" : "Mock";
+  b.className = "mode-badge " + m;
+  $("counter").textContent = (S && S.started && !$("questionScreen").hidden) ? (S.idx+1)+" / "+total() : "";
+  $("timerText").textContent = fmt(S ? S.seconds : 0);
+  $("timerBtn").textContent = running ? "Pause" : "Resume";
+  $("timerBtn").disabled = !S || !S.started || S.submitted;
+  const t = $("timer"); const left = LIMIT - (S ? S.seconds : 0);
+  t.classList.toggle("warn", !!S && S.started && !S.submitted && left <= 300 && left > 0);
+  t.classList.toggle("over", !!S && left <= 0);
+}
+function pickMode(m){
+  chosenMode = m;
+  $("optPractice").classList.toggle("sel", m==="practice");
+  $("optMock").classList.toggle("sel", m==="mock");
+  if(!S || !S.started) updateTopbar();
+}
+function switchMode(){
+  const next = (S ? S.mode : chosenMode) === "practice" ? "mock" : "practice";
+  if(S && S.started && !S.submitted){
+    if(!confirm("Switch to "+(next==="practice"?"Practice":"Mock exam")+" mode? Modes can't be mixed in one attempt, so this resets your current progress.")) return;
+  }
+  stopTimer(); clearSaved(); S = freshState(next); pending = {};
+  pickMode(next); buildSidebar(); show("startScreen");
+}
+function startExam(){
+  stopTimer(); clearSaved(); pending = {};
+  S = freshState(chosenMode); S.started = true; saveState();
+  buildSidebar(); goto(0); startTimer();
+}
+
+/* ---------- timer ---------- */
+function startTimer(){
+  if(S.submitted) return;
+  stopTimer(); running = true;
+  timerId = setInterval(() => {
+    S.seconds++;
+    if(S.seconds % 5 === 0) saveState();
+    if(S.seconds >= LIMIT){ S.seconds = LIMIT; timeUp(); }
+    updateTopbar();
+  }, 1000);
+  updateTopbar(); renderPause();
+}
+function stopTimer(){ if(timerId) clearInterval(timerId); timerId = null; running = false; }
+function toggleTimer(){
+  if(!S || !S.started || S.submitted) return;
+  if(running){ stopTimer(); saveState(); } else startTimer();
+  updateTopbar(); renderPause();
+}
+function renderPause(){
+  const old = document.querySelector(".paused-cover"); if(old) old.remove();
+  if(S && S.started && !S.submitted && !running && !$("questionScreen").hidden){
+    const d = document.createElement("div"); d.className = "paused-cover";
+    d.innerHTML = "<h3>Timer paused</h3><p>Questions are hidden while paused.</p><button class='btn primary' onclick='toggleTimer()'>Resume</button>";
+    $("questionScreen").appendChild(d);
+  }
+}
+function timeUp(){
+  stopTimer();
+  S.submitted = true; saveState();
+  $("modalTitle").textContent = "Time is up";
+  $("modalText").textContent = "The "+C.timeLimitMin+"-minute limit has been reached, so your exam was submitted automatically with "+answeredCount()+" of "+total()+" answered.";
+  $("modalRow").innerHTML = "<button class='btn primary' onclick='closeModal()'>See results</button>";
+  $("modal").hidden = false;
+  showSummary();
+}
+
+/* ---------- sidebar ---------- */
+function buildSidebar(){
+  $("totalCount").textContent = total();
+  $("qlist").innerHTML = S.order.map((id,i) => {
+    const q = POOL[id];
+    return "<button class='qbtn' id='qb"+i+"' onclick='goto("+i+")'><span class='dot'></span><span class='qn'>Q"+(i+1)+"</span>"+
+      "<span class='lbl' title='"+q.objective+" "+(C.objectiveNames[q.objective]||"").replace(/'/g,"&#39;")+"'>"+q.label+"</span>"+(q.type==="MR"?"<span class='typ' title='Multiple-response: choose "+WORDS[q.correct.length]+" answers'>MR</span>":q.type==="HS"?"<span class='typ' title='Hotspot: answer every row'>HS</span>":"")+"<span class='flag'>&#9873;</span></button>";
+  }).join("");
+  updateSidebar();
+}
+function updateSidebar(){
+  if(!S) return;
+  S.order.forEach((id,i) => {
+    const b = $("qb"+i); if(!b) return; const q = POOL[id];
+    const ans = !!S.answers[id];
+    const rev = revealed(q);
+    b.className = "qbtn" + (i===S.idx && !$("questionScreen").hidden ? " active" : "") +
+      (ans && !rev ? " answered" : "") + (rev && ans && isCorrect(q) ? " is-correct" : "") +
+      (rev && (ans || S.submitted) && !isCorrect(q) ? " is-wrong" : "") + (isFlagged(id) ? " flagged" : "");
+  });
+  const n = answeredCount();
+  $("answeredCount").textContent = n;
+  $("progressFill").style.width = (100*n/total())+"%";
+}
+function toggleSidebar(){ $("sidebar").classList.toggle("open"); }
+
+/* ---------- question ---------- */
+function goto(i){
+  if(!S || !S.started) return;
+  S.idx = Math.max(0, Math.min(total()-1, i));
+  show("questionScreen"); renderQuestion(); updateSidebar(); saveState();
+  $("sidebar").classList.remove("open");
+  const b = $("qb"+S.idx); if(b) b.scrollIntoView({block:"nearest"});
+}
+function navigate(d){ goto(S.idx + d); }
+
+function optionHTML(q, o, chosen, rev, interactive){
+  const isC = q.correct.includes(o.letter);
+  const picked = chosen.includes(o.letter);
+  let cls = "opt" + (q.type==="MR" ? " mr" : "");
+  let tag = "";
+  if(rev){
+    cls += " locked show-rat";
+    if(isC && picked){ cls += " correct"; tag = "Correct"; }
+    else if(isC){ cls += (S.answers[q.id] ? " missed" : " correct"); tag = S.answers[q.id] ? "Missed" : "Correct answer"; }
+    else if(picked){ cls += " wrong"; tag = "Your answer"; }
+    else cls += " dim";
+  } else {
+    if(picked) cls += " selected";
+    if(!interactive) cls += " locked";
+  }
+  const click = interactive ? " onclick=\"pickOption('"+o.letter+"')\"" : "";
+  const rt = q.optionRationales[o.letter]; const rat = (rev && rt) ? "<div class='rat'>"+rt+"</div>" : "";
+  return "<button class='"+cls+"'"+click+"><span class='ltr'>"+o.letter+"</span><span class='body'>"+o.text+
+    (tag ? "<span class='tag'>"+tag+"</span>" : "")+rat+"</span></button>";
+}
+function hsHTML(q, chosen, rev, interactive){
+  let h = "<div class='hs'>";
+  q.rows.forEach((row,i) => {
+    const pick = chosen[i];
+    const rowCls = rev ? (pick===q.correct[i] ? " ok" : " bad") : "";
+    h += "<div class='hs-row"+rowCls+"'><span class='hs-n'>"+(i+1)+"</span><div class='hs-text'>"+row;
+    if(rev && S.answers[q.id] && pick!==q.correct[i]) h += "<div class='yours'>Your answer: "+(pick||"none")+"</div>";
+    if(rev && q.rowRationales[i]) h += "<div class='rat'>"+q.rowRationales[i]+"</div>";
+    h += "</div><div class='hs-ch'>";
+    q.choices.forEach((c,ci) => {
+      let cls = "";
+      if(rev){ cls = c===q.correct[i] ? "right" : (c===pick ? "wrongpick" : "muted"); }
+      else if(c===pick) cls = "sel";
+      h += "<button class='"+cls+"' "+(interactive ? "onclick='pickHS("+i+","+ci+")'" : "disabled")+">"+c+"</button>";
+    });
+    h += "</div></div>";
+  });
+  return h + "</div>";
+}
+function explainHTML(q){
+  const ans = S.answers[q.id];
+  const ok = isCorrect(q);
+  const head = !ans ? "Not answered" : ok ? "Correct" : "Incorrect";
+  const gname = C.groupNames[groupKey(q)] || groupKey(q);
+  const partial = (q.type==="HS" && ans && !ok) ? " ("+rowsRight(q)+" of "+q.rows.length+" rows right)" : "";
+  return "<div class='explain "+(ok?"ok":"bad")+"'><h4>"+head+partial+" &middot; Answer: "+fmtAns(q, q.correct)+"</h4>"+
+    "<p><strong>Deciding detail:</strong></p>"+q.explanation+
+    "<div class='k'><strong>Objective "+q.objective+"</strong> &middot; "+(C.objectiveNames[q.objective]||"")+"</div>"+
+    (q.trap ? "<div class='k'><strong>Trap:</strong> "+q.trap+"</div>" : "")+
+    (q.source ? "<div class='k'><strong>Source:</strong> "+q.source+"</div>" : "")+
+    (C.groupBy==="domain" && !C.fixedPaper ? "<div class='k'>From "+gname+", question "+q.n+" in the domain file.</div>" : "")+
+    "</div>";
+}
+function renderQuestion(){
+  const q = cur();
+  const ans = S.answers[q.id];
+  const rev = revealed(q);
+  const interactive = !ans && !S.submitted;
+  const chosen = ans || pending[q.id] || [];
+  let h = "<div class='card'>";
+  h += "<div class='q-meta'>"+(q.scenario ? "<span class='pill'>"+q.scenario+"</span>" : "")+"<span class='pill type'>"+typeLabel(q)+"</span>";
+  if(C.groupBy==="domain") h += "<span class='pill src'>Domain "+q.domain+"</span>";
+  h += "<button class='flag-btn"+(isFlagged(q.id)?" on":"")+"' onclick='toggleFlag()'>&#9873; "+(isFlagged(q.id)?"Flagged":"Flag for review")+"</button></div>";
+  h += "<div class='qnum'>Question "+(S.idx+1)+" of "+total()+"</div>";
+  h += "<div class='situation'>"+q.situation+"</div><div class='qline'>"+q.question+"</div>";
+  if(q.type==="HS"){
+    h += hsHTML(q, chosen, rev, interactive);
+    if(interactive){
+      const n = chosen.filter(x => x).length, k = q.rows.length;
+      h += "<div class='mr-bar'><span>Answered "+n+" of "+k+" rows</span><button class='btn primary' "+(n===k?"":"disabled")+" onclick='confirmHS()'>Confirm answer</button></div>";
+    }
+  } else h += q.options.map(o => optionHTML(q, o, chosen, rev, interactive)).join("");
+  if(q.type==="MC" && interactive){
+    const sel = chosen[0];
+    h += "<div class='mr-bar'><span>"+(sel ? "Selected "+sel : "Choose one answer")+"</span><button class='btn primary' "+(sel?"":"disabled")+" onclick='confirmMC()'>Confirm answer</button></div>";
+  }
+  if(q.type==="MR" && interactive){
+    const k = q.correct.length, n = chosen.length;
+    h += "<div class='mr-bar'><span>Selected "+n+" of "+k+"</span><button class='btn primary' "+(n===k?"":"disabled")+" onclick='confirmMR()'>Confirm answer</button></div>";
+  }
+  if(ans && !rev) h += "<div class='mr-bar'>Answer locked. Feedback appears after you submit.</div>";
+  if(rev) h += explainHTML(q);
+  h += "<div class='qnav-bottom'><button class='btn' onclick='navigate(-1)' "+(S.idx===0?"disabled":"")+">&larr; Previous</button>"+
+       "<button class='btn' onclick='navigate(1)' "+(S.idx===total()-1?"disabled":"")+">Next &rarr;</button></div></div>";
+  $("qWrap").innerHTML = h;
+  $("questionScreen").scrollTop = 0;
+  updateTopbar(); renderPause();
+}
+function pickOption(letter){
+  const q = cur();
+  if(S.answers[q.id] || S.submitted) return;
+  if(q.type==="MC"){ pending[q.id] = [letter]; renderQuestion(); return; }
+  const p = pending[q.id] || [];
+  const i = p.indexOf(letter);
+  if(i >= 0) p.splice(i,1);
+  else if(p.length < q.correct.length) p.push(letter);
+  pending[q.id] = p;
+  renderQuestion();
+}
+function pickHS(r, ci){
+  const q = cur();
+  if(S.answers[q.id] || S.submitted) return;
+  const p = pending[q.id] || new Array(q.rows.length).fill(null);
+  p[r] = q.choices[ci];
+  pending[q.id] = p;
+  renderQuestion();
+}
+function confirmHS(){ const q = cur(); const p = pending[q.id] || []; if(p.length === q.rows.length && p.every(x => x)) answer(p.slice()); }
+function confirmMC(){ const q = cur(); const p = pending[q.id] || []; if(p.length === 1) answer(p.slice()); }
+function confirmMR(){ const q = cur(); const p = pending[q.id] || []; if(p.length === q.correct.length) answer(p.slice()); }
+function answer(letters){
+  const q = cur();
+  if(S.submitted || S.answers[q.id]) return;
+  S.answers[q.id] = q.type==="HS" ? letters.slice() : letters.slice().sort();
+  delete pending[q.id];
+  saveState(); renderQuestion(); updateSidebar();
+}
+function toggleFlag(){
+  const id = cur().id; const i = S.flagged.indexOf(id);
+  if(i >= 0) S.flagged.splice(i,1); else S.flagged.push(id);
+  saveState(); renderQuestion(); updateSidebar();
+}
+
+/* ---------- submit ---------- */
+function openModal(){
+  if(!S || !S.started || S.submitted) return;
+  const n = answeredCount(), t = total();
+  $("modalTitle").textContent = "Submit exam?";
+  $("modalText").textContent = "You have answered "+n+" of "+t+"."+(n<t ? " Unanswered questions score as incorrect." : "")+
+    (S.flagged.length ? " "+S.flagged.length+" question(s) are flagged for review." : "");
+  $("modalRow").innerHTML = "<button class='btn' onclick='closeModal()'>Keep going</button><button class='btn primary' onclick='confirmSubmit()'>Submit</button>";
+  $("modal").hidden = false;
+}
+function closeModal(){ $("modal").hidden = true; }
+function confirmSubmit(){ closeModal(); stopTimer(); S.submitted = true; saveState(); showSummary(); }
+
+/* ---------- results ---------- */
+function stats(){
+  const qs = S.order.map(id => POOL[id]);
+  const correct = qs.filter(isCorrect).length;
+  const groups = {};
+  const types = {MC:{c:0,t:0}, MR:{c:0,t:0}, HS:{c:0,t:0}};
+  qs.forEach(q => {
+    const k = groupKey(q);
+    groups[k] = groups[k] || {c:0,t:0};
+    groups[k].t++; types[q.type].t++;
+    if(isCorrect(q)){ groups[k].c++; types[q.type].c++; }
+  });
+  return {qs, correct, incorrect: qs.length-correct, pct: Math.round(1000*correct/qs.length)/10, groups, types};
+}
+function bandClass(p){ return p >= C.passPct ? "g-hi" : p >= 50 ? "g-mid" : "g-lo"; }
+function showSummary(){
+  stopTimer(); updateSidebar();
+  const st = stats();
+  const pass = st.pct >= C.passPct;
+  let h = "<div class='cards'>"+
+    "<button class='scard s' data-f='all' onclick=\"applyReviewFilter('all')\"><b>"+st.pct+"%</b><span>Score</span></button>"+
+    "<button class='scard c' data-f='correct' onclick=\"applyReviewFilter('correct')\"><b>"+st.correct+"</b><span>Correct</span></button>"+
+    "<button class='scard i' data-f='incorrect' onclick=\"applyReviewFilter('incorrect')\"><b>"+st.incorrect+"</b><span>Incorrect or unanswered</span></button>"+
+    "<button class='scard f' data-f='flagged' onclick=\"applyReviewFilter('flagged')\"><b>"+S.flagged.length+"</b><span>Flagged</span></button></div>";
+  h += "<div class='card'><div class='verdict "+(pass?"pass":"fail")+"'>"+(pass?"Above":"Below")+" the "+C.passPct+"% practice threshold</div>"+
+    "<div class='passbar'><div class='fill "+bandClass(st.pct)+"' style='width:"+st.pct+"%'></div><div class='mark' style='left:"+C.passPct+"%'><span>"+C.passPct+"% target</span></div></div>"+
+    "<div class='k' style='font-size:.85em;color:var(--muted)'>"+(S.mode==="practice"?"Practice":"Mock")+" mode &middot; time taken "+fmt(S.seconds)+" of "+C.timeLimitMin+":00 &middot; "+
+    answeredCount()+" of "+total()+" answered. The real exam reports a scaled score (pass mark 720); this percentage does not convert to it.</div></div>";
+  h += "<div class='card'><h3 style='margin-top:0'>Score by "+(C.groupBy==="domain"?"domain":"objective")+"</h3>";
+  Object.keys(st.groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).forEach(k => {
+    const g = st.groups[k]; const p = Math.round(100*g.c/g.t);
+    h += "<div class='grp'><span>"+(C.groupNames[k]||k)+"</span><div class='bar'><div class='"+bandClass(p)+"' style='width:"+p+"%'></div></div><span class='pct'>"+g.c+"/"+g.t+" ("+p+"%)</span></div>";
+  });
+  h += "<h3>Score by item type</h3>";
+  [["MC","Multiple-choice"],["MR","Multiple-response (all-or-nothing)"],["HS","Hotspot (every row right)"]].forEach(([k,lbl]) => {
+    const g = st.types[k]; if(!g.t) return; const p = Math.round(100*g.c/g.t);
+    h += "<div class='grp'><span>"+lbl+"</span><div class='bar'><div class='"+bandClass(p)+"' style='width:"+p+"%'></div></div><span class='pct'>"+g.c+"/"+g.t+" ("+p+"%)</span></div>";
+  });
+  h += "</div>";
+  if(S.flagged.length){
+    h += "<div class='card flaglist'><h3 style='margin-top:0'>Flagged questions</h3>"+
+      S.flagged.map(id => { const i = S.order.indexOf(id); return "<a onclick='goto("+i+")'>Q"+(i+1)+" &middot; "+POOL[id].label+"</a>"; }).join("")+"</div>";
+  }
+  h += "<div class='card'><h3 style='margin-top:0'>Question review</h3><div class='filters'>"+
+    ["all","correct","incorrect","flagged"].map(f => "<button data-f='"+f+"' onclick=\"applyReviewFilter('"+f+"')\">"+f[0].toUpperCase()+f.slice(1)+"</button>").join("")+"</div><div id='rvList'>";
+  st.qs.forEach((q,i) => {
+    const ok = isCorrect(q); const a = S.answers[q.id];
+    h += "<div class='rv' data-ok='"+(ok?1:0)+"' data-fl='"+(isFlagged(q.id)?1:0)+"'><div class='rv-head'><strong>Q"+(i+1)+"</strong>"+(q.scenario ? "<span class='pill'>"+q.scenario+"</span>" : "")+
+      "<span class='pill src'>"+q.label+"</span><span class='pill type'>"+typeLabel(q)+"</span><span class='res "+(ok?"ok":"bad")+"'>"+(ok?"Correct":a?"Incorrect":"Not answered")+"</span>"+
+      (isFlagged(q.id)?"<span style='color:#b07d00'>&#9873;</span>":"")+"<a class='goto' href='#' onclick='goto("+i+");return false'>Open</a></div>"+
+      "<div class='situation'>"+q.situation+"</div><div class='qline'>"+q.question+"</div>"+
+      "<div class='ans'>Your answer: <strong>"+fmtAns(q, a)+"</strong> &middot; Correct: <strong>"+fmtAns(q, q.correct)+"</strong></div>"+
+      (q.type==="HS" ? hsHTML(q, a||[], true, false) : q.options.map(o => optionHTML(q, o, a||[], true, false)).join(""))+explainHTML(q)+"</div>";
+  });
+  h += "</div></div><div class='summary-actions'><button class='btn primary' onclick='restart(true)'>Restart exam</button><button class='btn' onclick='downloadResults()'>Export JSON</button>"+
+    "<a class='btn' href='index.html' style='text-decoration:none'>All practice tests</a></div>";
+  $("sumWrap").innerHTML = h;
+  show("summaryScreen");
+  applyReviewFilter(reviewFilter);
+  $("summaryScreen").scrollTop = 0;
+}
+function applyReviewFilter(f){
+  reviewFilter = f;
+  document.querySelectorAll("#rvList .rv").forEach(el => {
+    const ok = el.dataset.ok==="1", fl = el.dataset.fl==="1";
+    el.hidden = !(f==="all" || (f==="correct" && ok) || (f==="incorrect" && !ok) || (f==="flagged" && fl));
+  });
+  document.querySelectorAll(".filters button, .scard").forEach(b => b.classList.toggle(b.classList.contains("scard")?"active":"on", b.dataset.f===f));
+}
+function restart(ask){
+  if(ask && S && S.started && !confirm("Reset this attempt and clear all saved progress?")) return;
+  stopTimer(); clearSaved(); pending = {}; reviewFilter = "all";
+  S = freshState(S ? S.mode : chosenMode);
+  pickMode(S.mode); buildSidebar(); show("startScreen");
+}
+
+/* ---------- export ---------- */
+function downloadResults(){
+  if(!S) return;
+  const st = stats();
+  const groups = {};
+  Object.keys(st.groups).forEach(k => { groups[C.groupNames[k]||k] = {correct:st.groups[k].c, total:st.groups[k].t}; });
+  const payload = {
+    test: C.title, mode: S.mode, timestamp: new Date().toISOString(), submitted: S.submitted,
+    timeTaken: fmt(S.seconds), timeTakenSeconds: S.seconds, timeLimitMinutes: C.timeLimitMin,
+    answered: answeredCount(), total: total(), correct: st.correct, incorrect: st.incorrect, scorePct: st.pct,
+    passThresholdPct: C.passPct, passed: st.pct >= C.passPct,
+    byItemType: {MC:{correct:st.types.MC.c,total:st.types.MC.t}, MR:{correct:st.types.MR.c,total:st.types.MR.t}, HS:{correct:st.types.HS.c,total:st.types.HS.t}},
+    byGroup: groups,
+    flagged: S.flagged.map(id => S.order.indexOf(id)+1),
+    questions: st.qs.map((q,i) => ({q:i+1, id:q.id, scenario:q.scenario, domain:q.domain, objective:q.objective, type:q.type,
+      yourAnswer: S.answers[q.id] ? fmtAns(q, S.answers[q.id]) : null, correct:fmtAns(q, q.correct), isCorrect:isCorrect(q), flagged:isFlagged(q.id)}))
+  };
+  const d = new Date(), pad = n => String(n).padStart(2,"0");
+  const name = C.fileSlug+"-results-"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"-"+pad(d.getHours())+pad(d.getMinutes())+".json";
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- init ---------- */
+function init(){
+  document.title = C.title;
+  $("sbTitle").textContent = C.title; $("sbSub").textContent = C.subtitle;
+  $("tbTitle").textContent = C.shortTitle;
+  $("startTitle").textContent = C.title; $("startLead").textContent = C.lead;
+  $("timerLimit").textContent = C.timeLimitMin+":00";
+  const cnt = t => C.questions.filter(q => q.type===t).length;
+  const facts = [
+    [C.draw ? Object.values(C.draw).reduce((a,b)=>a+b,0) : C.questions.length, "questions"],
+    [C.draw ? "Mixed" : cnt("MC")+" / "+cnt("MR")+" / "+cnt("HS"), C.draw ? "MC, MR and hotspot items" : "multiple-choice / multiple-response / hotspot"],
+    [C.timeLimitMin+" min", "time limit"],
+    [C.passPct+"%", "practice threshold"]
+  ];
+  $("facts").innerHTML = facts.map(f => "<div class='fact'><b>"+f[0]+"</b><span>"+f[1]+"</span></div>").join("");
+  $("notes").innerHTML = C.notes.map(n => "<li>"+n+"</li>").join("");
+  S = freshState(chosenMode);
+  pickMode(chosenMode); buildSidebar(); show("startScreen");
+  maybeOfferRestore();
+  window.addEventListener("beforeunload", saveState);
+  document.addEventListener("keydown", e => {
+    if($("questionScreen").hidden || !$("modal").hidden || e.target.tagName==="INPUT") return;
+    if(e.key==="ArrowRight") navigate(1);
+    else if(e.key==="ArrowLeft") navigate(-1);
+  });
+}
+init();
+</script>
+</body>
+</html>
