@@ -16,6 +16,7 @@ main{padding:24px 16px 48px}
 .hero{display:flex;gap:18px;align-items:center;background:#fff;border-radius:12px;box-shadow:0 1px 3px rgba(20,35,58,.08),0 4px 14px rgba(20,35,58,.06);padding:20px 22px;margin-bottom:22px;text-decoration:none;color:inherit;border:2px solid transparent;flex-wrap:wrap}
 .hero:hover,.tile:hover{border-color:var(--blue-2)}
 .hero h2{margin:0 0 4px}
+.lvl{display:inline-block;vertical-align:middle;margin-left:6px;background:#fdf3d7;color:#7a5800;border:1px solid #ecd28a;border-radius:999px;padding:1px 9px;font-size:.55em;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
 .hero p{margin:0;color:var(--muted)}
 .hero .go{margin-left:auto;background:var(--blue);color:#fff;border-radius:8px;padding:9px 18px;font-weight:600}
 h2.sec{font-size:1.1em;margin:0 0 12px}
@@ -36,7 +37,7 @@ h2.sec{font-size:1.1em;margin:0 0 12px}
 <header><div class="in">
   <p style="margin:0 0 12px"><a href="../exam/" style="color:#b9c9dd;font-size:.9em">&larr; All practice exams</a></p>
   <h1>AIB-C01 Practice Tests</h1>
-  <p>AWS Certified AI Business Strategist. 270 original scenario questions (multiple-choice and multiple-response) built from the AIB-C01 exam guide's tasks and skills: two full mock papers and a test for each of the four domains. Each test has Practice mode (instant feedback) and Mock mode (feedback after submit).</p>
+  <p>AWS Certified AI Business Strategist. 440 original scenario questions (multiple-choice and multiple-response) built from the AIB-C01 exam guide's tasks and skills: four full mock papers (two at advanced difficulty) and a test for each of the four domains. Each test has Practice mode (instant feedback) and Mock mode (feedback after submit).</p>
 </div></header>
 <main><div class="in">
   <a class="hero" href="aib_full_mock_exam1.html">
@@ -45,6 +46,14 @@ h2.sec{font-size:1.1em;margin:0 0 12px}
   </a>
   <a class="hero" href="aib_full_mock_exam2.html">
     <div><h2>Full mock exam 2</h2><p>85 questions · 170 minutes · fixed paper, weighted to the exam guide · progress: <span class="st" data-key="aib-full-mock2-v2">not started</span></p></div>
+    <span class="go">Start</span>
+  </a>
+  <a class="hero" href="aib_full_mock_exam3.html">
+    <div><h2>Full mock exam 3 <span class="lvl">Advanced</span></h2><p>85 questions · 170 minutes · fixed paper, weighted to the exam guide · harder than mocks 1 and 2 · progress: <span class="st" data-key="aib-full-mock3-v2">not started</span></p></div>
+    <span class="go">Start</span>
+  </a>
+  <a class="hero" href="aib_full_mock_exam4.html">
+    <div><h2>Full mock exam 4 <span class="lvl">Advanced</span></h2><p>85 questions · 170 minutes · fixed paper, weighted to the exam guide · harder than mocks 1 and 2 · progress: <span class="st" data-key="aib-full-mock4-v2">not started</span></p></div>
     <span class="go">Start</span>
   </a>
   <h2 class="sec">Domain tests</h2>
@@ -77,6 +86,7 @@ h2.sec{font-size:1.1em;margin:0 0 12px}
     <ul>
       <li>The practice threshold is 70%. The real exam reports a scaled score (100 to 1,000, pass at 700) with compensatory scoring across domains, and these percentages do not convert to it.</li>
       <li>Each full mock follows the current beta exam format: 85 questions in 170 minutes. During beta, AWS adds unscored trial questions to calibrate the question bank, so the pace is still about two minutes a question. The domain tests use the same pace.</li>
+      <li>Mocks marked Advanced are deliberately harder than the real exam is expected to be: longer scenarios with competing constraints, two defensible options in most questions and more multiple-response items. Take mocks 1 and 2 first.</li>
       <li>Progress is saved in this browser only. Use Export JSON in any test to keep a copy of your results.</li>
       <li>The question source files (with answer keys and full explanations) are in the AIB-C01/questions folder.</li>
     </ul>
