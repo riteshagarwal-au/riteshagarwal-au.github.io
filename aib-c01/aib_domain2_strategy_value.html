@@ -243,10 +243,8 @@ a{color:var(--blue)}
 
     <section class="pane" id="startScreen">
       <div class="wrap">
-        <div id="restoreBanner" class="restore" hidden>
-          <p id="restoreText"></p>
-          <button class="btn primary" onclick="doRestore()">Resume</button>
-          <button class="btn" onclick="dismissRestore()">Discard</button>
+        <div id="storageWarn" class="restore" hidden>
+          <p><strong>Progress can't be saved in this browser.</strong> Private browsing or an in-app browser is blocking storage, so closing or reloading this page will lose your answers. Open the page in Safari or Chrome (not private mode) to keep your progress.</p>
         </div>
         <div class="card start">
           <h2 id="startTitle"></h2>
@@ -304,7 +302,7 @@ const $ = id => document.getElementById(id);
 const WORDS = {1:"one",2:"two",3:"three"};
 
 let S = null;               // persisted attempt state
-let pending = {};           // unconfirmed multiple-response selections (not persisted)
+let pending = {};           // unconfirmed selections, saved with the attempt
 let timerId = null;
 let running = false;
 let chosenMode = C.defaultMode || "mock";
@@ -336,7 +334,8 @@ function md(s){ return String(s||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</stron
 function groupKey(q){ return String(C.groupBy==="domain" ? q.domain : q.objective); }
 
 /* ---------- persistence ---------- */
-function saveState(){ if(!S) return; S.ts=Date.now(); try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){} }
+function saveState(){ if(!S || !S.started) return; S.ts=Date.now(); try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, S, {pending}))); }catch(e){} }
+function storageWorks(){ try{ const k=STORAGE_KEY+"-probe"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return true; }catch(e){ return false; } }
 function loadSaved(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -347,20 +346,15 @@ function loadSaved(){
   }catch(e){ return null; }
 }
 function clearSaved(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
-function maybeOfferRestore(){
+function autoResume(){
   const s = loadSaved();
   if(!s || !s.started) return;
-  if(s.submitted){ S = s; chosenMode = s.mode; buildSidebar(); showSummary(); return; }
-  $("restoreText").innerHTML = "<strong>Unfinished attempt found</strong> ("+(s.mode==="practice"?"Practice":"Mock")+" mode, "+
-    s.order.filter(id => s.answers[id]).length+" of "+s.order.length+" answered, "+fmt(s.seconds)+" elapsed, saved "+new Date(s.ts).toLocaleString()+").";
-  $("restoreBanner").hidden = false;
+  S = s; chosenMode = s.mode; pending = s.pending || {}; delete S.pending;
+  buildSidebar();
+  if(S.submitted){ showSummary(); return; }
+  goto(Math.min(S.idx || 0, total()-1));
+  stopTimer(); renderPause(); updateTopbar();
 }
-function doRestore(){
-  const s = loadSaved(); if(!s){ dismissRestore(); return; }
-  S = s; chosenMode = s.mode; $("restoreBanner").hidden = true;
-  buildSidebar(); goto(S.idx || 0); startTimer();
-}
-function dismissRestore(){ clearSaved(); $("restoreBanner").hidden = true; }
 
 /* ---------- screens ---------- */
 function show(which){
@@ -567,13 +561,13 @@ function renderQuestion(){
 function pickOption(letter){
   const q = cur();
   if(S.answers[q.id] || S.submitted) return;
-  if(q.type==="MC"){ pending[q.id] = [letter]; renderQuestion(); return; }
+  if(q.type==="MC"){ pending[q.id] = [letter]; saveState(); renderQuestion(); return; }
   const p = pending[q.id] || [];
   const i = p.indexOf(letter);
   if(i >= 0) p.splice(i,1);
   else if(p.length < q.correct.length) p.push(letter);
   pending[q.id] = p;
-  renderQuestion();
+  saveState(); renderQuestion();
 }
 function pickHS(r, ci){
   const q = cur();
@@ -581,7 +575,7 @@ function pickHS(r, ci){
   const p = pending[q.id] || new Array(q.rows.length).fill(null);
   p[r] = q.choices[ci];
   pending[q.id] = p;
-  renderQuestion();
+  saveState(); renderQuestion();
 }
 function confirmHS(){ const q = cur(); const p = pending[q.id] || []; if(p.length === q.rows.length && p.every(x => x)) answer(p.slice()); }
 function confirmMC(){ const q = cur(); const p = pending[q.id] || []; if(p.length === 1) answer(p.slice()); }
@@ -730,8 +724,12 @@ function init(){
   $("notes").innerHTML = C.notes.map(n => "<li>"+n+"</li>").join("");
   S = freshState(chosenMode);
   pickMode(chosenMode); buildSidebar(); show("startScreen");
-  maybeOfferRestore();
+  if(!storageWorks()) $("storageWarn").hidden = false;
+  else if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  autoResume();
   window.addEventListener("beforeunload", saveState);
+  window.addEventListener("pagehide", saveState);
+  document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") saveState(); });
   document.addEventListener("keydown", e => {
     if($("questionScreen").hidden || !$("modal").hidden || e.target.tagName==="INPUT") return;
     if(e.key==="ArrowRight") navigate(1);
