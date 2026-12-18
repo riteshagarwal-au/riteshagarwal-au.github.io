@@ -249,7 +249,7 @@ a{color:var(--blue)}
     <section class="pane" id="startScreen">
       <div class="wrap">
         <div id="storageWarn" class="restore" hidden>
-          <p><strong>Progress can't be saved in this browser.</strong> Private browsing or an in-app browser is blocking storage, so closing or reloading this page will lose your answers. Open the page in Safari or Chrome (not private mode) to keep your progress.</p>
+          <p><strong>Progress can't be saved in this browser.</strong> Storage is blocked here (some in-app browsers do this), so closing or reloading this page will lose your answers. Open the page in Safari or Chrome, or use Save progress to keep a file.</p>
         </div>
         <div class="card start">
           <h2 id="startTitle"></h2>
@@ -281,7 +281,7 @@ a{color:var(--blue)}
     </section>
 
     <footer class="tools">
-      <span class="hint">Save progress to a file to carry on from another device.</span>
+      <span class="hint">Progress is saved on this device, but private windows forget it when closed. Save it to a file to carry on from another device.</span>
       <button class="btn" onclick="saveProgressFile()">Save progress</button>
       <button class="btn" onclick="$('progressFile').click()">Load progress</button>
       <button class="btn danger" onclick="restart(true)">Reset</button>
@@ -347,25 +347,52 @@ function md(s){ return String(s||"").replace(/\*\*(.+?)\*\*/g,"<strong>$1</stron
 function groupKey(q){ return String(C.groupBy==="domain" ? q.domain : q.objective); }
 
 /* ---------- persistence ---------- */
-function saveState(){ if(!S || !S.started) return; S.ts=Date.now(); try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, S, {pending}))); }catch(e){} }
+let quiet = false;   // true while adopting a state from storage, so adopting never writes back
+function saveState(){ if(quiet || !S || !S.started) return; S.ts=Date.now(); try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, S, {pending}))); }catch(e){} }
 function storageWorks(){ try{ const k=STORAGE_KEY+"-probe"; localStorage.setItem(k,"1"); localStorage.removeItem(k); return true; }catch(e){ return false; } }
+function validAnswer(q, a){
+  if(!Array.isArray(a)) return false;
+  if(q.type === "HS") return a.length === q.rows.length && a.every(x => q.choices.includes(x));
+  return a.length === q.correct.length && new Set(a).size === a.length && a.every(l => q.options.some(o => o.letter === l));
+}
+function validPending(q, p){
+  if(!Array.isArray(p)) return false;
+  if(q.type === "HS") return p.length === q.rows.length && p.every(x => x === null || q.choices.includes(x));
+  return p.length <= q.correct.length && new Set(p).size === p.length && p.every(l => q.options.some(o => o.letter === l));
+}
+/* Accepts a state only if every field is well-formed for this paper (used for storage and loaded files). */
+function cleanState(s){
+  if(!s || typeof s !== "object" || !Array.isArray(s.order)) return null;
+  const expected = C.draw ? Object.values(C.draw).reduce((a,b) => a+b, 0) : C.questions.length;
+  if(s.order.length !== expected || new Set(s.order).size !== s.order.length || !s.order.every(id => POOL[id])) return null;
+  const objs = [s.answers, s.pending == null ? {} : s.pending];
+  if(objs.some(o => !o || typeof o !== "object" || Array.isArray(o))) return null;
+  if(!Object.keys(s.answers).every(id => POOL[id] && validAnswer(POOL[id], s.answers[id]))) return null;
+  if(!Object.keys(objs[1]).every(id => POOL[id] && validPending(POOL[id], objs[1][id]))) return null;
+  s.pending = objs[1];
+  s.flagged = Array.isArray(s.flagged) ? s.flagged.filter(id => POOL[id]) : [];
+  s.idx = Number.isInteger(s.idx) ? s.idx : 0;
+  s.seconds = Number.isFinite(s.seconds) && s.seconds >= 0 ? s.seconds : 0;
+  s.mode = s.mode === "practice" ? "practice" : "mock";
+  s.submitted = !!s.submitted; s.started = !!s.started;
+  s.ts = Number.isFinite(s.ts) ? s.ts : 0;
+  return s;
+}
 function loadSaved(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if(!raw) return null;
-    const s = JSON.parse(raw);
-    if(!s || !Array.isArray(s.order) || !s.order.length || !s.order.every(id => POOL[id])) return null;
-    return s;
+    return raw ? cleanState(JSON.parse(raw)) : null;
   }catch(e){ return null; }
 }
 function clearSaved(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
 function applyState(s){
-  stopTimer();
-  S = s; chosenMode = s.mode; pending = s.pending || {}; delete S.pending;
-  buildSidebar();
-  if(S.submitted){ showSummary(); return; }
-  goto(Math.min(S.idx || 0, total()-1));
-  stopTimer(); renderPause(); updateTopbar();
+  stopTimer(); quiet = true;
+  try{
+    S = s; chosenMode = s.mode; pending = s.pending || {}; delete S.pending;
+    buildSidebar();
+    if(S.submitted) showSummary();
+    else{ goto(Math.min(S.idx, total()-1)); stopTimer(); renderPause(); updateTopbar(); }
+  }finally{ quiet = false; }
 }
 function autoResume(){
   const s = loadSaved();
@@ -395,11 +422,9 @@ function importProgressText(text){
   try{ d = JSON.parse(text); }catch(e){ return "That file isn't valid JSON."; }
   if(!d || d.app !== "aib-c01-progress" || !d.state) return "That isn't a saved-progress file from this site.";
   if(d.key !== STORAGE_KEY) return "That file is for a different test"+(d.title ? " ("+d.title+")" : "")+". Open that test and load it there.";
-  const s = d.state;
-  if(!s || !Array.isArray(s.order) || !s.order.length || !s.order.every(id => POOL[id]) || !s.answers || typeof s.answers !== "object") return "That file doesn't match this test's questions.";
-  s.flagged = Array.isArray(s.flagged) ? s.flagged.filter(id => POOL[id]) : [];
-  s.idx = Number.isFinite(s.idx) ? s.idx : 0; s.seconds = Number.isFinite(s.seconds) ? s.seconds : 0;
-  s.mode = s.mode === "practice" ? "practice" : "mock"; s.started = true; s.submitted = !!s.submitted;
+  const s = cleanState(d.state);
+  if(!s) return "That file doesn't match this test's questions.";
+  s.started = true;
   const mine = (S && S.started) ? S : null;
   if(mine && !confirm("Replace the attempt on this device ("+answeredCount()+" of "+total()+" answered) with the saved file ("+
       s.order.filter(id => s.answers[id]).length+" of "+s.order.length+" answered)?")) return "cancelled";
@@ -784,10 +809,19 @@ function init(){
   S = freshState(chosenMode);
   pickMode(chosenMode); buildSidebar(); show("startScreen");
   if(!storageWorks()) $("storageWarn").hidden = false;
-  else if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   autoResume();
   window.addEventListener("beforeunload", saveState);
   window.addEventListener("pagehide", saveState);
+  // Another tab of this paper saved or reset: adopt it so this tab can't overwrite newer answers later.
+  window.addEventListener("storage", e => {
+    if(e.key !== null && e.key !== STORAGE_KEY) return;
+    const s = loadSaved();
+    if(!s || !s.started){
+      if(S && S.started){ stopTimer(); pending = {}; S = freshState(S.mode); pickMode(S.mode); buildSidebar(); show("startScreen"); }
+      return;
+    }
+    if(!S || !S.started || s.ts > (S.ts || 0)) applyState(s);
+  });
   document.addEventListener("visibilitychange", () => { if(document.visibilityState === "hidden") saveState(); });
   document.addEventListener("keydown", e => {
     if($("questionScreen").hidden || !$("modal").hidden || e.target.tagName==="INPUT") return;
