@@ -22,7 +22,7 @@ table{border-collapse:collapse;margin:10px 0;font-size:.92em;width:100%}
 th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
 th{background:#f4f6f9}
 a{color:var(--blue)}
-.shell{display:flex;height:100vh;overflow:hidden}
+.shell{display:flex;height:100vh;height:100dvh;overflow:hidden}
 
 /* Sidebar */
 .sidebar{width:340px;flex:0 0 340px;background:var(--navy);color:#dbe4ef;display:flex;flex-direction:column;min-height:0}
@@ -35,6 +35,10 @@ a{color:var(--blue)}
 .progress-label{font-size:.82em;margin-bottom:5px}
 .progress-bar{height:6px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden}
 #progressFill{height:100%;width:0;background:var(--blue-2);transition:width .25s}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 16px;border-top:1px solid var(--line);background:#fff}
+.tools .hint{flex:1;min-width:140px;color:var(--muted,#5b6b7d);font-size:.8em}
+.tools .btn{padding:5px 11px;font-size:.85em}
+.tools .btn.danger{color:#a32020;border-color:#e0b4b4}
 .sb-actions{display:flex;gap:8px;margin-top:12px}
 .sb-actions button{flex:1;background:var(--navy-2);color:#dbe4ef;border:1px solid rgba(255,255,255,.12);border-radius:7px;padding:6px 8px;font-size:.82em}
 .sb-actions button:hover{background:var(--navy-3)}
@@ -203,6 +207,8 @@ a{color:var(--blue)}
   .grp{grid-template-columns:1fr 70px}
   .grp .bar{grid-column:1 / -1;order:3}
   .topbar{padding:8px 12px;gap:8px}
+  .tools .hint{display:none}
+  .tools{padding:8px 12px;justify-content:center}
   .hs-row{grid-template-columns:30px 1fr}
   .hs-ch{grid-column:1 / -1;justify-content:flex-start}
 }
@@ -220,8 +226,7 @@ a{color:var(--blue)}
         <div class="progress-bar"><div id="progressFill"></div></div>
       </div>
       <div class="sb-actions">
-        <button onclick="downloadResults()">Export JSON</button>
-        <button onclick="restart(true)">Reset</button>
+        <button onclick="downloadResults()">Export results</button>
       </div>
     </div>
     <div class="qlist" id="qlist"></div>
@@ -274,6 +279,14 @@ a{color:var(--blue)}
     <section class="pane" id="summaryScreen" hidden>
       <div class="wrap" id="sumWrap"></div>
     </section>
+
+    <footer class="tools">
+      <span class="hint">Save progress to a file to carry on from another device.</span>
+      <button class="btn" onclick="saveProgressFile()">Save progress</button>
+      <button class="btn" onclick="$('progressFile').click()">Load progress</button>
+      <button class="btn danger" onclick="restart(true)">Reset</button>
+      <input type="file" id="progressFile" accept=".json,application/json" hidden onchange="loadProgressFile(this)">
+    </footer>
   </main>
 </div>
 
@@ -346,14 +359,60 @@ function loadSaved(){
   }catch(e){ return null; }
 }
 function clearSaved(){ try{ localStorage.removeItem(STORAGE_KEY); }catch(e){} }
-function autoResume(){
-  const s = loadSaved();
-  if(!s || !s.started) return;
+function applyState(s){
+  stopTimer();
   S = s; chosenMode = s.mode; pending = s.pending || {}; delete S.pending;
   buildSidebar();
   if(S.submitted){ showSummary(); return; }
   goto(Math.min(S.idx || 0, total()-1));
   stopTimer(); renderPause(); updateTopbar();
+}
+function autoResume(){
+  const s = loadSaved();
+  if(s && s.started) applyState(s);
+}
+
+/* ---------- save to / load from a file ---------- */
+function progressStamp(){ const d=new Date(), p=n=>String(n).padStart(2,"0"); return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes()); }
+function progressPayload(){
+  return {app:"aib-c01-progress", v:1, key:STORAGE_KEY, title:C.title, savedAt:new Date().toISOString(),
+    state:Object.assign({}, S, {pending})};
+}
+async function saveProgressFile(){
+  if(!S || !S.started){ alert("Nothing to save yet. Start the exam first."); return; }
+  saveState();
+  const name = C.fileSlug+"-progress-"+progressStamp()+".json";
+  const blob = new Blob([JSON.stringify(progressPayload(), null, 2)], {type:"application/json"});
+  try{
+    const f = new File([blob], name, {type:"application/json"});
+    if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:C.title}); return; }
+  }catch(e){ if(e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function importProgressText(text){
+  let d;
+  try{ d = JSON.parse(text); }catch(e){ return "That file isn't valid JSON."; }
+  if(!d || d.app !== "aib-c01-progress" || !d.state) return "That isn't a saved-progress file from this site.";
+  if(d.key !== STORAGE_KEY) return "That file is for a different test"+(d.title ? " ("+d.title+")" : "")+". Open that test and load it there.";
+  const s = d.state;
+  if(!s || !Array.isArray(s.order) || !s.order.length || !s.order.every(id => POOL[id]) || !s.answers || typeof s.answers !== "object") return "That file doesn't match this test's questions.";
+  s.flagged = Array.isArray(s.flagged) ? s.flagged.filter(id => POOL[id]) : [];
+  s.idx = Number.isFinite(s.idx) ? s.idx : 0; s.seconds = Number.isFinite(s.seconds) ? s.seconds : 0;
+  s.mode = s.mode === "practice" ? "practice" : "mock"; s.started = true; s.submitted = !!s.submitted;
+  const mine = (S && S.started) ? S : null;
+  if(mine && !confirm("Replace the attempt on this device ("+answeredCount()+" of "+total()+" answered) with the saved file ("+
+      s.order.filter(id => s.answers[id]).length+" of "+s.order.length+" answered)?")) return "cancelled";
+  applyState(s); saveState();
+  return null;
+}
+function loadProgressFile(input){
+  const f = input.files && input.files[0]; input.value = "";
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => { const err = importProgressText(String(r.result)); if(err && err !== "cancelled") alert(err); };
+  r.onerror = () => alert("Couldn't read that file.");
+  r.readAsText(f);
 }
 
 /* ---------- screens ---------- */
@@ -660,7 +719,7 @@ function showSummary(){
       "<div class='ans'>Your answer: <strong>"+fmtAns(q, a)+"</strong> &middot; Correct: <strong>"+fmtAns(q, q.correct)+"</strong></div>"+
       (q.type==="HS" ? hsHTML(q, a||[], true, false) : q.options.map(o => optionHTML(q, o, a||[], true, false)).join(""))+explainHTML(q)+"</div>";
   });
-  h += "</div></div><div class='summary-actions'><button class='btn primary' onclick='restart(true)'>Restart exam</button><button class='btn' onclick='downloadResults()'>Export JSON</button>"+
+  h += "</div></div><div class='summary-actions'><button class='btn primary' onclick='restart(true)'>Restart exam</button><button class='btn' onclick='downloadResults()'>Export results</button>"+
     "<a class='btn' href='index.html' style='text-decoration:none'>All practice tests</a></div>";
   $("sumWrap").innerHTML = h;
   show("summaryScreen");
@@ -676,7 +735,7 @@ function applyReviewFilter(f){
   document.querySelectorAll(".filters button, .scard").forEach(b => b.classList.toggle(b.classList.contains("scard")?"active":"on", b.dataset.f===f));
 }
 function restart(ask){
-  if(ask && S && S.started && !confirm("Reset this attempt and clear all saved progress?")) return;
+  if(ask && S && S.started && !confirm("Reset this paper? This clears your saved answers, flags and timer on this device so you can start again.")) return;
   stopTimer(); clearSaved(); pending = {}; reviewFilter = "all";
   S = freshState(S ? S.mode : chosenMode);
   pickMode(S.mode); buildSidebar(); show("startScreen");
