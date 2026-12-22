@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>AIB-C01 Exam Prep Guide</title>
+<style>
+:root{--bg:#f5f0e8;--acc:#d9593d;--acc-d:#b5452c;--row:#f3e0d6;--card:#ebe3d6;--ink:#2b2722;--mut:#7a726a;--line:#eadfce}
+@page{size:A4;margin:16mm 14mm 16mm 14mm;background:#f5f0e8;
+  @top-left{content:"AIB-C01 EXAM PREP GUIDE  |  AWS CERTIFIED AI BUSINESS STRATEGIST";font:700 7pt "DejaVu Sans",Helvetica,Arial,sans-serif;letter-spacing:.06em;color:#7a726a;vertical-align:bottom;padding-bottom:3mm}
+  @bottom-center{content:"Ritesh Agarwal";font:700 8pt "DejaVu Sans",Helvetica,Arial,sans-serif;color:#d9593d}
+  @bottom-right{content:counter(page);font:700 9pt "DejaVu Sans",Helvetica,Arial,sans-serif;color:#2b2722}}
+@page:first{margin:0;@top-left{content:none}@bottom-center{content:none}@bottom-right{content:none}}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{background:var(--bg);margin:0}
+body{font-family:"DejaVu Sans",Helvetica,Arial,sans-serif;font-size:8.9pt;line-height:1.42;color:var(--ink)}
+h1,h2{font-family:"DejaVu Serif",Georgia,"Times New Roman",serif;color:var(--ink)}
+h2{display:flex;align-items:center;gap:12px;font-size:19pt;margin:0 0 14px;break-after:avoid}
+h2 .n{display:inline-flex;align-items:center;justify-content:center;background:var(--acc);color:#fff;font:700 11pt "DejaVu Sans",Helvetica,sans-serif;width:30px;height:30px;flex:none}
+h3{color:var(--acc-d);font-size:11pt;margin:16px 0 7px;break-after:avoid}
+p{margin:4px 0 8px}
+.sec{break-before:page}
+.sec.cont{break-before:auto;margin-top:26px}
+table{width:100%;border-collapse:collapse;margin:4px 0 10px;font-size:8.5pt}
+th{background:var(--acc);color:#fff;text-align:left;padding:5px 9px;font-weight:700}
+td{padding:4px 9px;vertical-align:top}
+tr{break-inside:avoid}
+tbody tr:nth-child(odd) td{background:var(--row)}
+td:first-child{white-space:normal}
+.call{margin:10px 0 14px;break-inside:avoid}
+.call .lab{font-size:7.5pt;font-weight:700;letter-spacing:.06em;color:var(--acc);margin-bottom:2px}
+.call p{margin:0;font-weight:700;color:var(--acc-d)}
+.call.it p{font-family:"DejaVu Serif",Georgia,serif;font-style:italic;font-weight:400;color:var(--acc)}
+ol.steps,ul.lines{list-style:none;padding:0;margin:4px 0 12px}
+ol.steps li,ul.lines li{display:flex;gap:14px;padding:4px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+ol.steps li b.k{color:var(--acc);min-width:20px}
+ul.lines li{display:block;position:relative;padding-left:22px}
+ul.lines li::before{content:"•";color:var(--acc);font-weight:700;position:absolute;left:2px}
+ul.lines.box li::before{content:"☐";color:var(--acc);font-weight:400;position:absolute;left:0}
+code{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0;font-family:"DejaVu Sans Mono",Menlo,monospace;font-size:8.2pt;background:#ece2d3;padding:0 3px}
+.pills{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px 26px;margin:8px 0 14px}
+.pill{position:relative;background:var(--acc);color:#fff;font-weight:700;text-align:center;padding:8px 6px;border-radius:20px;font-size:8.6pt}
+.pill:not(:nth-child(3n))::after{content:"→";position:absolute;right:-21px;top:50%;transform:translateY(-52%);color:var(--acc-d);font-size:12pt}
+.cover .author{margin-top:22px;font:700 11pt "DejaVu Sans",Helvetica,sans-serif;color:var(--ink)}
+.cover .author a{color:var(--acc);text-decoration:none}
+.cover{height:297mm;position:relative;padding:62mm 20mm 0;overflow:hidden}
+.cover .who{font:700 10.5pt "DejaVu Sans",sans-serif;letter-spacing:.28em;color:var(--mut);display:inline-block;border-bottom:2px solid var(--acc);padding-bottom:4px}
+.cover .badges{margin-top:20px}
+.cover .badges span{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:8pt;border-radius:16px;padding:6px 16px;margin-right:12px}
+.cover h1{font-size:40pt;line-height:1.15;margin:60px 0 10px}
+.cover .tag{font-family:"DejaVu Serif",Georgia,serif;font-style:italic;color:var(--acc);font-size:15pt}
+.cover .tri{position:absolute;left:0;bottom:0;width:100mm;height:100mm;background:#f3dfd3;clip-path:polygon(0 0,0 100%,100% 100%)}
+.cover .foot{position:absolute;left:20mm;bottom:26mm;font-family:"DejaVu Serif",Georgia,serif;font-style:italic;color:var(--mut);font-size:9.5pt}
+.toc{list-style:none;padding:0;margin:0}
+.toc li{padding:0;border-bottom:1px solid var(--line)}
+.toc a{display:flex;gap:18px;padding:8px 0;color:inherit;text-decoration:none}
+.toc .tn{color:var(--acc);font-weight:700;min-width:22px;text-align:center}
+.toc b{display:block;font-size:10.5pt;color:var(--ink)}
+.toc small{color:var(--mut);font-size:8.4pt}
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="who">AIB-C01 · PREP GUIDE</div>
+  <div class="badges"><span>85 ITEMS (BETA)</span><span>170 MIN</span><span>PASS 700</span><span>4 DOMAINS</span></div>
+  <h1>AWS Certified<br>AI Business Strategist</h1>
+  <div class="tag">Exam Prep Guide · AIB-C01</div>
+  <div class="author">Prepared by <a href="https://www.linkedin.com/in/riteshagarwal-au/">Ritesh Agarwal</a></div>
+  <div class="tri"></div>
+  <div class="foot">Decision rules, framings, domain essentials, AWS at business altitude, traps and a final checklist.</div>
+</div>
+
+<section class="sec">
+  <h1 style="font-size:24pt;margin:0 0 14px">Contents</h1>
+  <ol class="toc">
+    <li><a href="#exam"><span class="tn">A</span><div><b>Exam at a Glance</b><small>Format, pacing and domain weighting</small></div></a></li>
+    <li><a href="#pick"><span class="tn">B</span><div><b>How to Pick the Answer</b><small>Ten business meta-rules and the 20 official-style samples</small></div></a></li>
+    <li><a href="#framings"><span class="tn">C</span><div><b>Decision Framings</b><small>Rules vs AI vs agent, capability picker, prompt vs RAG vs fine-tune, build-buy-partner, pricing</small></div></a></li>
+    <li><a href="#d1"><span class="tn">1</span><div><b>Domain 1: AI Fundamentals and Literacy</b><small>Terminology, data, lifecycle, agents, drift, shadow AI, GenAI techniques (24%)</small></div></a></li>
+    <li><a href="#d2"><span class="tn">2</span><div><b>Domain 2: AI Strategy and Business Value Creation</b><small>Use cases, prioritisation, KPIs, baselines, ROI, cost controls, advantage (28%)</small></div></a></li>
+    <li><a href="#d3"><span class="tn">3</span><div><b>Domain 3: AI Governance and Responsible AI Leadership</b><small>Dimensions, trade-offs, oversight, governance, regulation, risk (24%)</small></div></a></li>
+    <li><a href="#d4"><span class="tn">4</span><div><b>Domain 4: Business Readiness, Leadership and AI Transformation</b><small>Readiness, maturity, data foundations, change, scaling (24%)</small></div></a></li>
+    <li><a href="#traps"><span class="tn">D</span><div><b>High-Value Traps</b><small>Popular wrong answers and why they lose</small></div></a></li>
+    <li><a href="#aws"><span class="tn">E</span><div><b>AWS and Frameworks Quick Reference</b><small>Services, pricing tools, CAF, shared responsibility, standards</small></div></a></li>
+    <li><a href="#tactics"><span class="tn">F</span><div><b>Exam Tactics and Final Checklist</b><small>Pacing and the questions to ask on every scenario</small></div></a></li>
+  </ol>
+  <div class="call it" style="margin-top:18px"><div class="lab">ABOUT THIS GUIDE</div><p>Built from the official AWS AIB-C01 exam guide (tasks and skills as published December 2026), the 20 official-style sample questions and the recurring traps across 440 practice questions in this folder. Last updated 23 December 2026. AWS services, pricing options and the beta format change, so check current AWS documentation before relying on any product detail here.</p></div>
+</section>
+
+<section class="sec">
+  <h2 id="exam"><span class="n">A</span>Exam at a Glance</h2>
+  <table>
+    <tr><th>Detail</th><th>Value</th></tr>
+    <tbody>
+    <tr><td>Exam code</td><td>AIB-C01 (AWS Certified AI Business Strategist)</td></tr>
+    <tr><td>Number of items</td><td>Beta: 85 questions, including unscored trial items that are not identified. Treat every item as scored.</td></tr>
+    <tr><td>Time limit</td><td>Beta: 170 minutes (2 minutes per item). The standard exam guide states 130 minutes.</td></tr>
+    <tr><td>Item format</td><td>Multiple choice (1 correct of 4) and multiple response (2 or more correct of 5 or more). Multiple response needs every correct option for credit; no partial marks.</td></tr>
+    <tr><td>Guessing</td><td>Unanswered = wrong. No penalty for guessing, so never leave a blank.</td></tr>
+    <tr><td>Passing score</td><td>Scaled 700 on 100 to 1,000. Compensatory: you pass on the overall score, not per domain.</td></tr>
+    <tr><td>Audience</td><td>Business professionals who evaluate, champion or scale AI. No coding or hands-on AWS configuration is tested.</td></tr>
+    </tbody>
+  </table>
+  <h3>Domain weighting</h3>
+  <table>
+    <tr><th>Domain</th><th>Title</th><th>Weight</th><th>≈ Items of 85</th></tr>
+    <tbody>
+    <tr><td>1</td><td>AI Fundamentals and Literacy</td><td>24%</td><td>20</td></tr>
+    <tr><td>2</td><td>AI Strategy and Business Value Creation</td><td>28%</td><td>24</td></tr>
+    <tr><td>3</td><td>AI Governance and Responsible AI Leadership</td><td>24%</td><td>20</td></tr>
+    <tr><td>4</td><td>Business Readiness, Leadership and AI Transformation</td><td>24%</td><td>21</td></tr>
+    </tbody>
+  </table>
+  <div class="call it"><div class="lab">PACING</div><p>Aim for item 45 by the 85-minute mark. Flag anything past 3 minutes and move on. Leave 15 minutes at the end for flagged items and a final check that nothing is blank.</p></div>
+  <div class="call"><div class="lab">WHAT KIND OF EXAM THIS IS</div><p>A business-strategy exam with AI literacy underneath. The right answer is usually the proportionate, business-level step that addresses the one deciding detail in the stem, taken in the right order. Technical deep-dives are wrong because they are the wrong altitude.</p></div>
+  <h3>Out of scope (so these options are usually wrong)</h3>
+  <ul class="lines">
+    <li>Coding, algorithm or framework selection, hyperparameter tuning, statistics on models.</li>
+    <li>Building pipelines, data engineering, labelling, configuring AWS services, writing security policies.</li>
+    <li>Running production operations (debugging pipelines, monitoring infrastructure). The business role sets the monitoring requirement; the technical team runs it.</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <h2 id="pick"><span class="n">B</span>How to Pick the Answer</h2>
+  <p>When two options look right, apply these in order.</p>
+  <table>
+    <tr><th>#</th><th>Rule</th><th>What it means</th></tr>
+    <tbody>
+    <tr><td>1</td><td><b>Find the deciding detail</b></td><td>One fact in the stem decides (data changes weekly, steps are fixed, regulator expects review, no baseline). Other facts are true but noise.</td></tr>
+    <tr><td>2</td><td><b>Right altitude</b></td><td>Pick the business decision, not the implementation. "Tune the algorithm", "add more layers", "write an IAM policy" lose on altitude.</td></tr>
+    <tr><td>3</td><td><b>Simplest thing that works</b></td><td>Rule before AI when logic is fixed. Prompt before RAG before fine-tune before custom model. Buy before build unless it differentiates.</td></tr>
+    <tr><td>4</td><td><b>Fix the cause, not the symptom</b></td><td>Disclaimers, bigger models, more data, more retraining and longer prompts are popular non-fixes. Name the cause (stale knowledge, drift, silo, bias) and act on it.</td></tr>
+    <tr><td>5</td><td><b>FIRST means foundations first</b></td><td>Define the problem, set the baseline, assess readiness, classify risk, secure sponsorship before building or scaling.</td></tr>
+    <tr><td>6</td><td><b>No baseline, no ROI</b></td><td>Value is proven against a pre-implementation baseline or a comparison group, net of full costs, with confounders (season, other changes) removed.</td></tr>
+    <tr><td>7</td><td><b>Proportionate control</b></td><td>Match oversight to risk. Not "ban everything" or "pause all AI", not "do nothing". High stakes for people → human in the loop.</td></tr>
+    <tr><td>8</td><td><b>Governance by design</b></td><td>Responsible AI and legal/risk input from the envision stage, not bolted on before launch.</td></tr>
+    <tr><td>9</td><td><b>People before tools</b></td><td>Adoption fails on sponsorship, culture and trust more than technology. Transparent communication and reskilling beat mandates and pressure.</td></tr>
+    <tr><td>10</td><td><b>Evidence decides scale</b></td><td>Scale, pause or terminate on measured results against agreed criteria. Leading indicators must be linked to the outcome, not just activity.</td></tr>
+    </tbody>
+  </table>
+  <div class="call"><div class="lab">CORE PRINCIPLE</div><p>Identify what the organisation actually needs (capability, value proof, control or readiness) and choose the smallest proportionate step that meets it, at business altitude, in the right sequence.</p></div>
+</section>
+
+<section>
+  <h3>The 20 official-style samples, decoded</h3>
+  <table>
+    <tr><th>#</th><th>Scenario</th><th>Answer</th><th>Lesson to reuse</th></tr>
+    <tbody>
+    <tr><td>1</td><td>Assign transactions to predefined categories from labelled history</td><td>Classification</td><td>Predefined labels = classification. Anomaly detection finds the unusual without labels.</td></tr>
+    <tr><td>2</td><td>Which data sources need NLP pre-processing</td><td>Chat logs, social mentions</td><td>Free text is unstructured. Transactions, inventory, catalogues are structured.</td></tr>
+    <tr><td>3</td><td>Legal AI outdated; new rulings weekly; retraining costly</td><td>RAG, no frequent retraining</td><td>Changing facts → retrieve at answer time, don't retrain.</td></tr>
+    <tr><td>4</td><td>800-page document, last 200 pages ignored silently</td><td>Context window exceeded, truncated</td><td>Token limits truncate without warning.</td></tr>
+    <tr><td>5</td><td>Late materials; coordinate across systems; unpredictable</td><td>Agentic AI</td><td>Agents fit variable, multi-system coordination. Fixed sequence → rule-based automation.</td></tr>
+    <tr><td>6</td><td>High traffic, low conversion; help customers find products</td><td>Recommendation</td><td>Individual product discovery = recommendation system.</td></tr>
+    <tr><td>7</td><td>Trained June to August, launched November, engagement drops</td><td>Seasonal shift (drift)</td><td>Data no longer reflects behaviour. Monitor and refresh.</td></tr>
+    <tr><td>8</td><td>Reduce stock-outs across 500 stores with 5 years of history</td><td>Prediction (forecast)</td><td>Numbers over time per store = forecasting, not classification into bands.</td></tr>
+    <tr><td>9</td><td>GenAI updates miss required fields</td><td>Structured examples in the prompt</td><td>Format consistency → prompt engineering first (least overhead). Not a bigger or fine-tuned model.</td></tr>
+    <tr><td>10</td><td>Which system needs ML</td><td>Recommendation that learns</td><td>Keyword routing, thresholds and calendars are rules.</td></tr>
+    <tr><td>11</td><td>Which step is training</td><td>Input historical data into the model</td><td>Collecting data is preparation; testing is evaluation; deploying is inference.</td></tr>
+    <tr><td>12</td><td>Which component needs an AI model</td><td>Trained risk scorer</td><td>Thresholds, reviews and dashboards are not models.</td></tr>
+    <tr><td>13</td><td>Which output is GenAI</td><td>Custom contract clauses</td><td>GenAI creates new content. Churn probability, rankings, image labels are predictive.</td></tr>
+    <tr><td>14</td><td>Source with no predefined format</td><td>Customer reviews</td><td>Spreadsheets, databases and metadata tags are structured.</td></tr>
+    <tr><td>15</td><td>50,000 in two currencies treated as equal</td><td>Not normalised</td><td>Data quality (consistency of units), not bias or volume.</td></tr>
+    <tr><td>16</td><td>Assistant quotes closed hotels and old prices</td><td>Connect to an updated knowledge source</td><td>RAG fixes staleness. A disclaimer or bigger model doesn't.</td></tr>
+    <tr><td>17</td><td>Dataset larger than any context window; keep full coverage</td><td>Split into segments, summarise, combine</td><td>Chunk and combine. Output tokens, fine-tuning and whitespace stripping don't fix it.</td></tr>
+    <tr><td>18</td><td>Forecast purchasing and write personalised descriptions</td><td>Predictive + GenAI</td><td>Match each job to its capability type.</td></tr>
+    <tr><td>19</td><td>Predictable standard orders plus custom orders needing judgement</td><td>Agents with human escalation</td><td>Automate the routine, escalate exceptions to people.</td></tr>
+    <tr><td>20</td><td>Reduce subscription cancellations with interaction history</td><td>Identify churn indicators</td><td>Predict who will churn so the business can act, not just remind or report.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <h2 id="framings"><span class="n">C</span>Decision Framings</h2>
+  <h3>Rule-based, ML, GenAI or agent?</h3>
+  <table>
+    <tr><th>Clue in the scenario</th><th>Pick</th></tr>
+    <tbody>
+    <tr><td>Logic is fixed, documented and stable (thresholds, routing by keyword, schedules)</td><td>Rule-based automation. AI adds cost and risk.</td></tr>
+    <tr><td>Pattern must be learned from historical data; outcome is a label, score or number</td><td>Traditional ML (predictive AI)</td></tr>
+    <tr><td>Output is new content: text, summaries, images, code, drafts</td><td>Generative AI</td></tr>
+    <tr><td>Multi-step goal across several systems; conditions vary; must decide and act</td><td>AI agent (autonomy, tool use, orchestration), with human escalation for exceptions</td></tr>
+    <tr><td>Mix of routine and judgement cases</td><td>Automate routine, route exceptions to people</td></tr>
+    </tbody>
+  </table>
+  <h3>AI capability picker</h3>
+  <table>
+    <tr><th>The business wants to</th><th>Capability</th></tr>
+    <tbody>
+    <tr><td>Put items into known categories (fraud / legitimate / review, spam, sentiment)</td><td>Classification</td></tr>
+    <tr><td>Estimate a number or future value (demand, price, churn probability, risk score)</td><td>Prediction / forecasting (regression)</td></tr>
+    <tr><td>Suggest items to an individual</td><td>Recommendation</td></tr>
+    <tr><td>Flag unusual events with no predefined label</td><td>Anomaly detection</td></tr>
+    <tr><td>Group customers with no predefined segments</td><td>Clustering / segmentation</td></tr>
+    <tr><td>Find items bought together, recurring patterns</td><td>Pattern recognition (association)</td></tr>
+    <tr><td>Understand or extract meaning from text or speech</td><td>NLP (sentiment, entities, intent, translation, transcription)</td></tr>
+    <tr><td>Interpret images or video (defects, objects, faces)</td><td>Computer vision</td></tr>
+    <tr><td>Pull fields from forms, invoices, contracts</td><td>Document extraction (intelligent document processing)</td></tr>
+    <tr><td>Create drafts, summaries, answers, content</td><td>Generative AI</td></tr>
+    </tbody>
+  </table>
+  <h3>Prompt, RAG, fine-tune or custom model?</h3>
+  <table>
+    <tr><th>Problem</th><th>Least-effort fix that works</th></tr>
+    <tbody>
+    <tr><td>Inconsistent format, missing fields, vague answers</td><td>Prompt engineering: clear instructions, role, examples, output format</td></tr>
+    <tr><td>Out-of-date, proprietary or frequently changing facts; needs sources</td><td>RAG (for example Amazon Bedrock Knowledge Bases)</td></tr>
+    <tr><td>Consistent style, tone, domain language or specialised task behaviour</td><td>Fine-tuning (RAG does not fix style)</td></tr>
+    <tr><td>Input bigger than the context window</td><td>Chunk and summarise, or retrieve only relevant parts</td></tr>
+    <tr><td>Unique prediction problem on proprietary data, nothing off the shelf fits</td><td>Custom ML (Amazon SageMaker AI)</td></tr>
+    </tbody>
+  </table>
+  <h3>Build, buy or partner?</h3>
+  <table>
+    <tr><th>Option</th><th>Choose when</th><th>Watch for</th></tr>
+    <tbody>
+    <tr><td>Buy (SaaS, AWS managed AI, AWS Marketplace)</td><td>Common capability, fast time to value, limited in-house skills, not a differentiator</td><td>Lock-in, data handling terms, fit, compliance evidence</td></tr>
+    <tr><td>Build (on Amazon Bedrock or SageMaker AI)</td><td>Core differentiator, proprietary data advantage, strict control or integration needs, skills available</td><td>Time, cost, talent, ongoing maintenance</td></tr>
+    <tr><td>Partner (consultancy, ISV, co-develop)</td><td>Need speed plus specialist skills or domain expertise you lack; capability transfer wanted</td><td>Dependency; ensure knowledge transfer and IP terms</td></tr>
+    </tbody>
+  </table>
+  <p>Weigh budget, timeline, internal capability, vendor proposals (evidence, not demos) and regulatory compliance. A regulated use case often needs auditability and data residency the vendor must prove.</p>
+  <h3>Pricing model from the usage pattern</h3>
+  <table>
+    <tr><th>Usage pattern</th><th>Fit</th></tr>
+    <tbody>
+    <tr><td>Unpredictable, spiky, early pilot</td><td>Consumption-based (pay per use, eg on-demand tokens in Amazon Bedrock)</td></tr>
+    <tr><td>Large, non-urgent bulk jobs</td><td>Batch processing (lower cost, results later)</td></tr>
+    <tr><td>Steady, high, predictable volume or a custom model</td><td>Committed capacity (eg Bedrock Provisioned Throughput) or Savings Plans for steady compute</td></tr>
+    <tr><td>Dedicated hosting of custom models</td><td>Instance-based (eg SageMaker AI endpoints)</td></tr>
+    <tr><td>Per employee assistant or BI</td><td>Seat-based (per user, eg Amazon Quick)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <h2 id="d1"><span class="n">1</span>Domain 1: AI Fundamentals and Literacy</h2>
+  <h3>Core terms in business language</h3>
+  <table>
+    <tr><th>Term</th><th>Remember</th></tr>
+    <tbody>
+    <tr><td>Algorithm vs model</td><td>Algorithm = the learning method. Model = what you get after training it on data.</td></tr>
+    <tr><td>Training</td><td>Feeding historical (often labelled) data into the model so it learns patterns</td></tr>
+    <tr><td>Inference / prediction</td><td>Using the trained model on new data to produce an output</td></tr>
+    <tr><td>Features and labels</td><td>Inputs the model uses; the known outcome it learns to predict</td></tr>
+    <tr><td>Foundation model (FM) / LLM</td><td>Large pre-trained model, adaptable to many tasks; LLMs are FMs for language</td></tr>
+    <tr><td>Token / context window</td><td>Units of text the model reads and writes; the maximum input plus output it can handle at once</td></tr>
+    <tr><td>Hallucination</td><td>Fluent but false or unsupported output</td></tr>
+    <tr><td>Embeddings / vector search</td><td>Numeric meaning of text used to find relevant passages (the retrieval in RAG)</td></tr>
+    <tr><td>Model drift</td><td>Performance degrades as the world changes. Data drift = inputs change. Concept drift = the relationship to the outcome changes.</td></tr>
+    </tbody>
+  </table>
+  <h3>AI, ML and GenAI</h3>
+  <p><b>AI</b> is the broad field of systems doing tasks that need human-like intelligence. <b>ML</b> is the subset that learns from data instead of explicit rules. <b>Deep learning</b> uses neural networks within ML. <b>GenAI</b> uses deep learning FMs to create new content. Predictive ML outputs a label, score or number; GenAI outputs new content.</p>
+  <h3>Data types and quality</h3>
+  <table>
+    <tr><th>Type</th><th>Examples</th><th>Implication</th></tr>
+    <tbody>
+    <tr><td>Structured</td><td>Transactions, inventory, spreadsheets, CRM fields, metadata tags</td><td>Ready for traditional ML</td></tr>
+    <tr><td>Semi-structured</td><td>JSON, XML, logs, emails (headers plus body)</td><td>Some parsing needed</td></tr>
+    <tr><td>Unstructured</td><td>Reviews, chat logs, social posts, documents, images, audio, video</td><td>Needs NLP, vision or GenAI pre-processing</td></tr>
+    </tbody>
+  </table>
+  <p>Quality dimensions: accuracy, completeness, consistency (units, formats, currencies normalised), timeliness, validity, uniqueness and <b>representativeness</b> (covers the real population and seasons). Poor data produces poor or biased models no matter how good the algorithm.</p>
+  <h3>Model lifecycle</h3>
+  <div class="pills"><div class="pill">Define business problem</div><div class="pill">Collect and prepare data</div><div class="pill">Train on history</div><div class="pill">Evaluate and test</div><div class="pill">Deploy for inference</div><div class="pill">Monitor and retrain</div></div>
+  <h3>Global frameworks and shared vocabulary</h3>
+  <table>
+    <tr><th>Standard</th><th>What it is</th></tr>
+    <tbody>
+    <tr><td>ISO/IEC 22989</td><td>AI concepts and terminology (common vocabulary)</td></tr>
+    <tr><td>ISO/IEC 23053</td><td>Framework for AI systems using ML (components and lifecycle)</td></tr>
+    <tr><td>ISO/IEC 42001</td><td>AI management system standard: certifiable organisational governance of AI</td></tr>
+    <tr><td>ISO/IEC 23894</td><td>Guidance on AI risk management</td></tr>
+    </tbody>
+  </table>
+  <p>Use these when the scenario is about teams, vendors or regions using different terms, or about demonstrating governance to customers and regulators (42001).</p>
+</section>
+
+<section>
+  <h3>AI agents</h3>
+  <ul class="lines">
+    <li>Capabilities: <b>autonomy</b> (pursue a goal across steps), <b>reasoning and planning</b>, <b>tool use</b> (call systems and APIs), <b>memory</b>, <b>orchestration</b> of other agents and <b>agent-to-agent communication</b>.</li>
+    <li>Choose agents when work spans several systems, conditions vary and decisions are needed along the way. Fixed, repeatable steps → rule-based automation or a workflow.</li>
+    <li>Keep humans for exceptions, high-impact or irreversible actions. Limit what each agent may do (least privilege).</li>
+    <li>On AWS at a business level: agents on Amazon Bedrock; Amazon Quick for business-user assistants and automation.</li>
+  </ul>
+  <h3>Monitoring, drift and updates</h3>
+  <ul class="lines">
+    <li>Models don't stay accurate. Monitor business and model metrics after launch, set thresholds, and retrain or refresh on a schedule or trigger.</li>
+    <li>Gradual decline = drift (refresh with current data). Sudden drop after an upstream change = data quality or pipeline issue (fix the input, not the model).</li>
+    <li>Seasonal business → train on data covering all seasons, and check again when the season changes.</li>
+  </ul>
+  <h3>Shadow AI</h3>
+  <p>Staff using unapproved AI tools. Fix with a transparent, published classification of tools: <b>approved</b>, <b>blocked</b>, <b>under evaluation</b>, plus a fast request path and a sanctioned alternative. A blanket ban drives usage underground; doing nothing leaks data.</p>
+  <h3>Prompt engineering principles</h3>
+  <ul class="lines">
+    <li>Be specific: task, audience, context, constraints and required output format.</li>
+    <li>Give examples (few-shot) for exact formats or subtle judgement. Assign a role. Ask for step-by-step reasoning for complex tasks.</li>
+    <li>Supply the relevant source content and tell the model to answer only from it, and to say when it doesn't know.</li>
+    <li>Iterate and test against real cases. Prompting is the lowest-overhead lever: try it before changing models.</li>
+  </ul>
+  <h3>Token limits and context windows</h3>
+  <p>Symptoms: later parts of long documents ignored, earlier conversation forgotten, cut-off answers. Fixes: split and summarise in stages, retrieve only relevant passages (RAG), choose a larger-context model when it genuinely fits. Raising output length, fine-tuning or stripping whitespace don't solve it.</p>
+  <h3>RAG vs fine-tuning</h3>
+  <table>
+    <tr><th></th><th>RAG</th><th>Fine-tuning</th></tr>
+    <tbody>
+    <tr><td>Changes</td><td>What the model knows at answer time</td><td>How the model behaves (style, tone, task skill)</td></tr>
+    <tr><td>Best for</td><td>Current, proprietary, frequently updated facts; citations</td><td>Consistent voice, domain phrasing, specialised format</td></tr>
+    <tr><td>Update cost</td><td>Low: update the documents</td><td>High: retrain for each change</td></tr>
+    <tr><td>Data needed</td><td>Your documents, well organised and permissioned</td><td>Labelled examples of desired outputs</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <h2 id="d2"><span class="n">2</span>Domain 2: AI Strategy and Business Value Creation</h2>
+  <h3>Use case identification and prioritisation</h3>
+  <ul class="lines">
+    <li>Start from a business problem and outcome, then map the capability. Never start from the technology.</li>
+    <li>Score on <b>value</b>, <b>feasibility</b> (data, skills, integration), <b>sustainability</b> (cost to run and maintain), <b>strategic alignment</b> and <b>risk</b>.</li>
+    <li>High value + high feasibility = do first (quick win). High value + low feasibility = fix the blocker or phase it. Low value = drop.</li>
+    <li>Portfolio decisions at stage gates: <b>scale</b> (criteria met), <b>pause</b> (blocker fixable), <b>pivot</b>, or <b>terminate</b> (value not there). Sunk cost is not a reason to continue.</li>
+  </ul>
+  <h3>When AI is not the answer</h3>
+  <table>
+    <tr><th>Signal</th><th>Better route</th></tr>
+    <tbody>
+    <tr><td>Deterministic rule, threshold or fixed policy</td><td>Rule-based automation or a process change</td></tr>
+    <tr><td>Root cause is a broken process or a simple policy</td><td>Fix the process first</td></tr>
+    <tr><td>No relevant or sufficient data and no way to get it</td><td>Collect data first; revisit later</td></tr>
+    <tr><td>Zero error tolerance with no human check, or must be fully explainable</td><td>Rules or a human decision; AI as assist only</td></tr>
+    <tr><td>Low volume, value below the cost to build and run</td><td>Manual or off-the-shelf tool</td></tr>
+    </tbody>
+  </table>
+  <h3>Transitioning to AI or between AI platforms</h3>
+  <ul class="lines">
+    <li><b>Business continuity:</b> run old and new in parallel, phased cutover, rollback plan.</li>
+    <li><b>Cost:</b> full total cost of ownership including migration, retraining staff and switching, not just the run rate.</li>
+    <li><b>Data readiness:</b> data portability, format, ownership and contractual rights to move it.</li>
+    <li><b>Performance:</b> benchmark on your own representative cases before switching; avoid lock-in where possible.</li>
+  </ul>
+  <h3>KPIs: tangible vs intangible, leading vs lagging</h3>
+  <table>
+    <tr><th>Type</th><th>Examples</th></tr>
+    <tbody>
+    <tr><td>Tangible (financial, directly measured)</td><td>Cost reduction, revenue growth, cost per transaction, conversion rate, handling time, error rate</td></tr>
+    <tr><td>Intangible (perception, harder to value)</td><td>Customer satisfaction, employee experience, brand trust, decision quality</td></tr>
+    <tr><td>Leading indicator</td><td>Predicts the outcome early: adoption by target users, task completion, first-contact resolution, accuracy on real cases</td></tr>
+    <tr><td>Lagging indicator</td><td>Confirms after the fact: annual revenue, churn rate, profit</td></tr>
+    </tbody>
+  </table>
+  <p>A leading indicator must be causally linked to the outcome. Logins or prompts sent are activity, not value. Watch for KPIs that can be gamed and for second-order effects (faster handling but more repeat calls).</p>
+</section>
+
+<section>
+  <h3>Baselines and ROI</h3>
+  <ol class="steps">
+    <li><b class="k">01</b><span>Capture the <b>baseline before implementation</b> over a representative period (cover seasonality, not just the last few months).</span></li>
+    <li><b class="k">02</b><span>Measure after, ideally against a <b>comparison or control group</b>, so other changes (price change, campaign, season) are not credited to AI.</span></li>
+    <li><b class="k">03</b><span><b>ROI</b> = (total benefits − total costs) ÷ total costs. <b>Payback</b> = upfront investment ÷ net benefit per period.</span></li>
+    <li><b class="k">04</b><span>Benefits: time savings, cost reduction, revenue growth, productivity. <b>Time saved counts only when it becomes a measurable outcome</b> (redeployed, more output, avoided hires).</span></li>
+    <li><b class="k">05</b><span>Costs: build or licence, usage, integration, data preparation, change management, training, monitoring, governance and ongoing maintenance.</span></li>
+  </ol>
+  <div class="call"><div class="lab">QUANTIFY IT (EXAM STYLE)</div><p>$200k to implement, $10k a month to run, saves $35k a month. Net benefit $25k a month, payback 8 months. First-year ROI = (420k − 320k) ÷ 320k ≈ 31%.</p></div>
+  <h3>Basic cost controls</h3>
+  <table>
+    <tr><th>Tool or lever</th><th>Use it to</th></tr>
+    <tbody>
+    <tr><td>AWS Pricing Calculator</td><td>Estimate cost <b>before</b> building (no usage history yet)</td></tr>
+    <tr><td>AWS Cost Explorer</td><td>Analyse <b>actual</b> past spend, trends and forecasts from history</td></tr>
+    <tr><td>Savings Plans</td><td>Commit to steady usage over 1 or 3 years for a lower rate</td></tr>
+    <tr><td>Pricing model choice</td><td>Match on-demand, batch, provisioned, instance or seat pricing to the usage pattern</td></tr>
+    <tr><td>Right-size the model</td><td>Smaller, cheaper model where it meets the quality bar; shorter prompts and outputs</td></tr>
+    <tr><td>Tags, budgets, alerts</td><td>Attribute spend to initiatives and catch overruns early</td></tr>
+    </tbody>
+  </table>
+  <h3>Competitive advantage</h3>
+  <ul class="lines">
+    <li>Widely available AI (the same FM or SaaS everyone can buy) is <b>table stakes</b>, not advantage.</li>
+    <li>Sustainable advantage comes from <b>proprietary data</b> and data flywheels, deep <b>integration into processes</b>, customer trust, speed of learning and an AI-ready culture.</li>
+    <li>Business model transformation: personalisation at scale, product to service, new AI-enabled offerings, new channels, platform plays.</li>
+    <li>Operational improvement is valuable but copyable; pair it with what competitors can't easily replicate.</li>
+  </ul>
+  <h3>Investment level by industry maturity</h3>
+  <table>
+    <tr><th>Market situation</th><th>Investment posture</th></tr>
+    <tbody>
+    <tr><td>Nascent, uncertain, few adopters</td><td>Small experiments, options, learn fast</td></tr>
+    <tr><td>Competitors pulling ahead, AI becoming expected</td><td>Accelerate: buy or partner to reach parity quickly</td></tr>
+    <tr><td>Mature, AI is table stakes</td><td>Invest to keep parity; differentiate on data and experience</td></tr>
+    <tr><td>Organisation is the leader</td><td>Invest in differentiators and protect the data advantage</td></tr>
+    </tbody>
+  </table>
+  <p>Waiting for perfect regulatory or technical certainty can close the market window; proceed with governance in place rather than standing still.</p>
+</section>
+
+<section class="sec">
+  <h2 id="d3"><span class="n">3</span>Domain 3: AI Governance and Responsible AI Leadership</h2>
+  <h3>AWS responsible AI dimensions</h3>
+  <table>
+    <tr><th>Dimension</th><th>Means</th><th>Exam clue</th></tr>
+    <tbody>
+    <tr><td>Fairness</td><td>Outcomes don't disadvantage groups</td><td>Approval rates differ by gender, age, postcode</td></tr>
+    <tr><td>Explainability</td><td>Understand and explain why a specific output was produced</td><td>Customer asks why a loan was declined</td></tr>
+    <tr><td>Transparency</td><td>Stakeholders know AI is used, how and its limits</td><td>Users not told they're talking to AI</td></tr>
+    <tr><td>Privacy and security</td><td>Data used lawfully, protected, minimised</td><td>Personal data used for a new purpose</td></tr>
+    <tr><td>Safety</td><td>Prevent harmful outputs and misuse</td><td>Harmful advice, toxic content, vulnerable users</td></tr>
+    <tr><td>Controllability</td><td>Humans can monitor, steer and stop the system</td><td>Need to override or switch off</td></tr>
+    <tr><td>Veracity and robustness</td><td>Correct outputs, even with unexpected or adversarial inputs</td><td>Hallucinations, brittle under new inputs</td></tr>
+    <tr><td>Governance</td><td>Defined processes, accountability, documentation</td><td>No owner, no audit trail</td></tr>
+    </tbody>
+  </table>
+  <div class="call"><div class="lab">EXPLAINABILITY VS TRANSPARENCY</div><p>Explainability = why this decision. Transparency = openness that AI is used and how it works overall. Don't swap them.</p></div>
+  <h3>Trade-offs</h3>
+  <table>
+    <tr><th>Tension</th><th>Typical resolution</th></tr>
+    <tbody>
+    <tr><td>Accuracy vs explainability</td><td>Regulated or high-impact decisions about people → favour explainable approach or add explanation and human review</td></tr>
+    <tr><td>Personalisation vs privacy</td><td>Data minimisation, consent, purpose limitation. A privacy-policy line is not a balance.</td></tr>
+    <tr><td>Speed to market vs oversight</td><td>Launch the low-risk part; hold or add review to the feature carrying the risk</td></tr>
+    <tr><td>Automation vs human judgement</td><td>Not all-or-nothing: automate routine, keep humans for consequential and edge cases</td></tr>
+    <tr><td>Cost vs control</td><td>Spend on controls in proportion to risk tier</td></tr>
+    </tbody>
+  </table>
+  <h3>Governance by design</h3>
+  <p>Bring responsible AI, legal, risk and compliance in at the <b>envision and planning</b> stage: impact assessment, data rights, risk tier, success and fairness criteria. Waiting for "something concrete" or a pre-launch review makes fixes expensive and can lock bad requirements into contracts.</p>
+  <h3>Human oversight and safeguards</h3>
+  <table>
+    <tr><th>Pattern</th><th>Use when</th></tr>
+    <tbody>
+    <tr><td>Human in the loop (approves each decision)</td><td>High stakes, affects rights or livelihoods, irreversible, regulator expects review</td></tr>
+    <tr><td>Human on the loop (monitors, can intervene)</td><td>Moderate risk, high volume, reversible</td></tr>
+    <tr><td>Fully automated</td><td>Low risk, reversible, well tested</td></tr>
+    </tbody>
+  </table>
+  <p>Safeguards: guardrails (Amazon Bedrock Guardrails: content filters, denied topics, sensitive information filters, grounding checks), hallucination detection, confidence thresholds, defined <b>escalation criteria</b>, audit logs. A disclaimer is not a safeguard. Watch automation bias: reviewers rubber-stamping AI outputs.</p>
+</section>
+
+<section>
+  <h3>Governance structures</h3>
+  <ul class="lines">
+    <li>Cross-functional AI governance council (business, legal, compliance, risk, security, data, technology, HR) with a named business owner per AI system and clear decision rights. A committee without them fixes nothing.</li>
+    <li>AI inventory, policies, risk-based approval gates, documentation (eg model cards), periodic review and audit.</li>
+  </ul>
+  <h3>Risk classification (EU AI Act tiers as the reference model)</h3>
+  <table>
+    <tr><th>Tier</th><th>Examples</th><th>Obligation</th></tr>
+    <tbody>
+    <tr><td>Unacceptable</td><td>Social scoring, manipulative techniques exploiting vulnerabilities</td><td>Prohibited</td></tr>
+    <tr><td>High</td><td>Hiring and recruitment ranking, credit scoring, education access, critical infrastructure, medical</td><td>Risk management, data governance, documentation, human oversight, accuracy, logging</td></tr>
+    <tr><td>Limited</td><td>Chatbots, AI-generated content</td><td>Transparency: tell people they're dealing with AI</td></tr>
+    <tr><td>Minimal</td><td>Spam filters, recommendations for games</td><td>No specific obligations; voluntary codes</td></tr>
+    </tbody>
+  </table>
+  <p>Classify by the <b>impact of the use</b>, not the technology or whether it's customer facing. A recruitment tool that "only ranks" candidates is still high risk. Use the tier to prioritise governance effort across the lifecycle. NIST AI RMF functions: <b>Govern, Map, Measure, Manage</b>.</p>
+  <h3>Regulatory compliance risks</h3>
+  <ul class="lines">
+    <li>Privacy and data protection: lawful basis and consent, purpose limitation, minimisation, cross-border transfer, data residency, rights of individuals. Removing names or aggregating is not consent.</li>
+    <li>Anti-discrimination, consumer protection, sector rules, record keeping. Regulatory risk (law) is not commercial risk (contract, reputation, cost).</li>
+  </ul>
+  <h3>Shared responsibility for AI (governance level)</h3>
+  <table>
+    <tr><th>AWS is responsible for</th><th>The customer is responsible for</th></tr>
+    <tbody>
+    <tr><td>Security <b>of</b> the cloud: infrastructure, managed service operation, the hosting environment</td><td>Security <b>in</b> the cloud: their data, who can access it, prompts and outputs, guardrail settings, use-case compliance, human oversight and how outputs are used</td></tr>
+    </tbody>
+  </table>
+  <p>Access controls at governance level: least privilege, data classification, masking sensitive data before it reaches AI (prevents privacy leakage), logging and audit. An access-control failure is the customer's to fix, not the model provider's. Amazon Bedrock does not use customer prompts and outputs to train the base models.</p>
+  <h3>Enterprise AI risks and mitigations</h3>
+  <table>
+    <tr><th>Risk</th><th>Direct the mitigation</th></tr>
+    <tbody>
+    <tr><td>Hallucination</td><td>RAG grounding, citations, grounding checks, human review</td></tr>
+    <tr><td>Bias (collection, labelling, training, deployment, feedback loops)</td><td>Representative data, fairness testing before launch <b>and</b> ongoing bias-drift monitoring after</td></tr>
+    <tr><td>Harmful content</td><td>Guardrails, content filters, denied topics, stricter settings for vulnerable audiences (eg children)</td></tr>
+    <tr><td>Intellectual property</td><td>Check training-data rights and licences, output ownership, vendor indemnity, don't put confidential IP into unapproved tools. Attribution is not IP protection.</td></tr>
+    <tr><td>Data quality degradation vs model drift</td><td>Sudden input fault: fix the upstream feed. Gradual decline: monitor, set thresholds, retrain.</td></tr>
+    <tr><td>Production (all of the above)</td><td>Monitoring, alerts, incident response, rollback or kill switch, audits, exit plans. Pre-launch testing is not permanent assurance.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <h2 id="d4"><span class="n">4</span>Domain 4: Business Readiness, Leadership and AI Transformation</h2>
+  <h3>Readiness dimensions</h3>
+  <table>
+    <tr><th>Dimension</th><th>Ready looks like</th><th>Gap symptom</th></tr>
+    <tbody>
+    <tr><td>Leadership alignment</td><td>Shared AI vision, active sponsor, funded roadmap</td><td>Competing priorities, inactive sponsor</td></tr>
+    <tr><td>Data</td><td>Quality, accessible, governed, owned</td><td>Silos, no owner, poor quality</td></tr>
+    <tr><td>Culture</td><td>Experimentation accepted, trust in AI</td><td>Risk aversion, fear of job loss</td></tr>
+    <tr><td>Technical infrastructure</td><td>Scalable cloud, integration, security</td><td>Legacy systems, no integration path</td></tr>
+    <tr><td>Governance</td><td>Policies, risk process, accountability</td><td>Ad-hoc approvals, shadow AI</td></tr>
+    <tr><td>Skills</td><td>AI literacy broadly, specialists available</td><td>Few people understand AI</td></tr>
+    </tbody>
+  </table>
+  <p>The AWS Cloud Adoption Framework assesses capability across six perspectives: <b>Business, People, Governance, Platform, Security, Operations</b>. Gaps sort into <b>people, process, technology, governance</b>. Assess broadly: a narrow technical assessment misses cultural and governance gaps.</p>
+  <h3>Maturity progression</h3>
+  <div class="pills"><div class="pill">Experimentation (ad-hoc trials)</div><div class="pill">Pilots and early use cases</div><div class="pill">Operational (repeatable, in production)</div><div class="pill">Scaled across functions</div><div class="pill">Enterprise-scale (AI-native)</div><div class="pill">Continuous improvement</div></div>
+  <p>Invest for the <b>next</b> stage, not the end state. Early: literacy, quick wins, data foundations, basic governance. Later: CoE, platforms, reuse, enterprise governance. Stages can't be skipped.</p>
+  <h3>Data and infrastructure foundations</h3>
+  <ul class="lines">
+    <li><b>Data readiness:</b> quality, accessibility and silos. Silos (data can't be combined across systems) are not the same problem as poor quality.</li>
+    <li><b>Data strategy:</b> which data matters for priority use cases, how it's collected, governed and shared.</li>
+    <li><b>Data ownership:</b> named data owners and stewards accountable for quality and access decisions.</li>
+    <li><b>Data sharing frameworks:</b> agreements, permissions and consent rules for sharing across units or partners.</li>
+    <li><b>Infrastructure (business level):</b> scalable cloud, managed AI services, integration with core systems, security, and operating capability to run AI in production.</li>
+  </ul>
+</section>
+
+<section>
+  <h3>Leading change</h3>
+  <table>
+    <tr><th>Lever</th><th>Remember</th></tr>
+    <tbody>
+    <tr><td>Executive sponsor</td><td>Owns the vision, funding and removing blockers; visible. Champions or a CoE can't substitute for an inactive sponsor.</td></tr>
+    <tr><td>Leadership alignment</td><td>Agree outcomes and priorities across leaders before scaling</td></tr>
+    <tr><td>AI champions</td><td>Respected peers in each team who model use, gather feedback and support colleagues</td></tr>
+    <tr><td>Cross-functional teams</td><td>Business, data, technology, risk working together with clear accountability (one owner per outcome)</td></tr>
+    <tr><td>Transparent communication</td><td>Address workforce concerns early and honestly: what changes, what doesn't, reskilling paths</td></tr>
+    </tbody>
+  </table>
+  <h3>Cultural barriers and interventions</h3>
+  <table>
+    <tr><th>Barrier</th><th>Intervention</th></tr>
+    <tbody>
+    <tr><td>Fear of job loss</td><td>Transparent plans, reskilling commitments, focus on augmenting roles</td></tr>
+    <tr><td>Resistance, low trust</td><td>Involve users in design, show early wins, explain how outputs are checked</td></tr>
+    <tr><td>Risk aversion</td><td>Safe sandboxes, approved tools, clear guardrails, small reversible pilots</td></tr>
+    <tr><td>Fear of failure</td><td>Leaders model experimentation, celebrate learning from failed pilots. Pressure and targets backfire.</td></tr>
+    </tbody>
+  </table>
+  <h3>Workforce development and role shift</h3>
+  <ul class="lines">
+    <li>Broad AI literacy for everyone; role-based training for builders, reviewers and leaders; responsible AI training for all who use or approve AI.</li>
+    <li>Hands-on: proof-of-concept programmes, hackathons, communities of practice.</li>
+    <li>Roles move from manual work to <b>oversight, review, exception handling and collaboration</b> with AI. Humans keep judgement, empathy, ethics, relationships and novel situations; AI takes volume, speed and pattern finding.</li>
+  </ul>
+  <h3>Scaling from pilot to enterprise</h3>
+  <table>
+    <tr><th>Phase</th><th>Focus</th></tr>
+    <tbody>
+    <tr><td>Envision</td><td>Business outcomes, use cases, sponsorship, success criteria</td></tr>
+    <tr><td>Experiment</td><td>Proof of concept or pilot with real users and data; test against success criteria</td></tr>
+    <tr><td>Launch</td><td>Production-grade: governance sign-off, monitoring, support model, security, cost controls</td></tr>
+    <tr><td>Scale</td><td>Expand across teams and regions, reuse platforms and patterns, measure value continuously</td></tr>
+    </tbody>
+  </table>
+  <ul class="lines">
+    <li>Phases are iterative: go back a phase when a success criterion is still unproven. A small user group is not a launch.</li>
+    <li>Start with <b>short-term wins</b> that build credibility and funding, then build to enterprise-wide.</li>
+    <li><b>AI Centre of Excellence (CoE):</b> sets standards, shares reusable assets and lessons, enables business units (hub and spoke). Not a central build factory or a bottleneck.</li>
+    <li><b>Continuous feedback:</b> user feedback loops and success metrics tracked after launch. Launch success is not lasting value.</li>
+    <li><b>Experimental to production-grade:</b> add governance, operations ownership, SLAs, monitoring, incident response and cost management.</li>
+    <li><b>Scaling factors:</b> cost at volume, performance and latency, data volume and quality, regional regulation, integration, change management, business continuity.</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <h2 id="traps"><span class="n">D</span>High-Value Traps</h2>
+  <table>
+    <tr><th>#</th><th>Tempting wrong answer</th><th>Why it's wrong</th></tr>
+    <tbody>
+    <tr><td>1</td><td>Use AI (or an agent) for a fixed, documented rule</td><td>Rule-based automation is cheaper, predictable and auditable</td></tr>
+    <tr><td>2</td><td>Bigger or newer model to fix stale or wrong facts</td><td>Knowledge is still frozen; connect current data (RAG)</td></tr>
+    <tr><td>3</td><td>Fine-tune or retrain for frequently changing facts</td><td>Slow and costly; RAG updates by changing documents</td></tr>
+    <tr><td>4</td><td>RAG to fix tone or style</td><td>Style is behaviour: prompt examples or fine-tuning</td></tr>
+    <tr><td>5</td><td>Add a disclaimer</td><td>Shifts blame, doesn't reduce the risk. Fix the cause or add a safeguard.</td></tr>
+    <tr><td>6</td><td>More training data as the fix for everything</td><td>Doesn't fix drift, silos, bias in labels or unnormalised data</td></tr>
+    <tr><td>7</td><td>Measure ROI without a baseline, or with a non-representative one</td><td>No credible comparison; seasonality and other changes distort it</td></tr>
+    <tr><td>8</td><td>Count modelled hours saved as realised value</td><td>Only counts when converted to a measurable outcome</td></tr>
+    <tr><td>9</td><td>Logins or usage as a leading indicator of value</td><td>Activity, not outcome</td></tr>
+    <tr><td>10</td><td>Satisfaction or NPS as a tangible KPI; cost savings as intangible</td><td>Swapped categories</td></tr>
+    <tr><td>11</td><td>Pricing Calculator to analyse past spend; Cost Explorer to estimate a new workload</td><td>Swapped tools</td></tr>
+    <tr><td>12</td><td>On-demand for steady high-volume or bulk deferrable work</td><td>Committed capacity or batch is cheaper</td></tr>
+    <tr><td>13</td><td>Ban all AI tools to stop shadow AI</td><td>Drives it underground; publish approved, blocked, under-evaluation lists</td></tr>
+    <tr><td>14</td><td>Responsible AI review just before launch</td><td>Governance by design from the start</td></tr>
+    <tr><td>15</td><td>Recruitment, credit or medical AI treated as low or limited risk</td><td>High risk by impact on people</td></tr>
+    <tr><td>16</td><td>One-off fairness test treated as permanent</td><td>Bias drifts; monitor in production</td></tr>
+    <tr><td>17</td><td>Pause all AI or full rebuild when one feature carries the risk</td><td>Over-correction; apply a proportionate control</td></tr>
+    <tr><td>18</td><td>Form a committee</td><td>Without decision rights and a named owner, nothing changes</td></tr>
+    <tr><td>19</td><td>Technical action for a business-strategist question</td><td>Wrong altitude (tuning, coding, configuring services)</td></tr>
+    <tr><td>20</td><td>Copy the competitor's widely available AI for advantage</td><td>Table stakes; advantage comes from proprietary data and integration</td></tr>
+    <tr><td>21</td><td>Champions or a CoE to compensate for an inactive sponsor</td><td>Sponsorship gap must be fixed at the top</td></tr>
+    <tr><td>22</td><td>Pressure, mandates or targets to overcome fear of failure</td><td>Makes it worse; safe experimentation and visible leadership</td></tr>
+    <tr><td>23</td><td>CoE as a central factory that builds everything</td><td>Bottleneck; CoE enables and sets standards</td></tr>
+    <tr><td>24</td><td>Skip maturity stages to go enterprise-wide</td><td>Build foundations and quick wins first</td></tr>
+    <tr><td>25</td><td>Treat a data silo as a data quality issue (or degraded inputs as drift)</td><td>Different causes, different fixes</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="sec">
+  <h2 id="aws"><span class="n">E</span>AWS and Frameworks Quick Reference</h2>
+  <table>
+    <tr><th>Service or framework</th><th>Remember (business level)</th></tr>
+    <tbody>
+    <tr><td>Amazon Bedrock</td><td>Managed GenAI platform: choice of FMs through one service, no infrastructure to manage. Pricing options include on-demand, batch and provisioned throughput. Customer data isn't used to train base models.</td></tr>
+    <tr><td>Bedrock Guardrails</td><td>Configurable safeguards: content filters, denied topics, word filters, sensitive information (PII) filters, contextual grounding checks. Applied consistently across models.</td></tr>
+    <tr><td>Bedrock Knowledge Bases</td><td>Managed RAG: connect company data so answers are current and can cite sources</td></tr>
+    <tr><td>Bedrock agents</td><td>Agents that plan multi-step tasks and call company systems</td></tr>
+    <tr><td>Amazon SageMaker AI</td><td>Build, train and deploy custom ML when off-the-shelf doesn't fit. Includes tools for bias detection and explainability and for monitoring models in production. Managed (Bedrock, AI services) vs custom (SageMaker AI) is a control vs effort trade-off.</td></tr>
+    <tr><td>Amazon Quick</td><td>AI-powered assistant for business users: chat over company data, research, BI dashboards and workflow automation. Typically seat-based.</td></tr>
+    <tr><td>AWS Marketplace</td><td>Find, compare and buy third-party AI models and solutions: supports build-buy-partner decisions</td></tr>
+    <tr><td>AWS Pricing Calculator</td><td>Estimate future cost before building</td></tr>
+    <tr><td>AWS Cost Explorer</td><td>Analyse and forecast from actual spend</td></tr>
+    <tr><td>Savings Plans</td><td>Lower rates for a 1- or 3-year usage commitment on steady workloads</td></tr>
+    <tr><td>AWS CAF (incl. CAF for AI)</td><td>Six perspectives: Business, People, Governance, Platform, Security, Operations. Journey: envision, align, launch, scale (the exam guide's AI phases: envision, experiment, launch, scale).</td></tr>
+    <tr><td>Shared responsibility model</td><td>AWS: security of the cloud and managed services. Customer: data, access, configuration, use-case compliance, oversight of outputs.</td></tr>
+    <tr><td>Well-Architected Responsible AI Lens</td><td>Best-practice questions for designing and operating AI responsibly across the lifecycle</td></tr>
+    <tr><td>ISO/IEC 22989 / 23053 / 42001</td><td>Terminology / ML system framework / certifiable AI management system</td></tr>
+    <tr><td>EU AI Act</td><td>Unacceptable, high, limited, minimal risk tiers</td></tr>
+    <tr><td>NIST AI RMF</td><td>Govern, Map, Measure, Manage</td></tr>
+    </tbody>
+  </table>
+
+  <div class="sec cont">
+  <h2 id="tactics"><span class="n">F</span>Exam Tactics and Final Checklist</h2>
+  <ul class="lines">
+    <li>Read the last sentence first (FIRST, MOST, BEST, LEAST operational overhead, Select TWO), then the stem looking for the deciding detail.</li>
+    <li>Eliminate options at the wrong altitude, over-corrections, popular defaults (bigger model, more data, disclaimer, committee) and anything that skips a prerequisite.</li>
+    <li>"LEAST operational overhead" → managed, prompt-level or off-the-shelf. "FIRST" → assess, baseline, define, classify. "MOST cost-effective" → match the pricing model to the usage pattern.</li>
+    <li>Multiple response: pick exactly the number asked; each must be correct on its own. No partial credit.</li>
+    <li>Never leave a blank. Change an answer only for a specific reason.</li>
+  </ul>
+  </div>
+</section>
+
+<section>
+  <h3>Ask these on every scenario</h3>
+  <ul class="lines box">
+    <li>Does this actually need AI, or would a rule or process fix do?</li>
+    <li>Which capability fits: classification, prediction, recommendation, anomaly, NLP, vision, extraction, GenAI, agent?</li>
+    <li>Is the gap knowledge (RAG), behaviour or style (prompt or fine-tune), or size (chunk)?</li>
+    <li>What is the one deciding detail, and which option addresses it directly?</li>
+    <li>Is there a baseline and a full-cost view before claiming value?</li>
+    <li>Is the KPI tangible or intangible, leading or lagging, and linked to the outcome?</li>
+    <li>Does the pricing model or cost tool match the usage pattern and timing?</li>
+    <li>What risk tier is this use, and is human oversight proportionate to it?</li>
+    <li>Is governance built in from the start, with a named accountable owner?</li>
+    <li>Is this the right step for the organisation's maturity stage?</li>
+    <li>Is there an active sponsor, and are people's concerns addressed transparently?</li>
+    <li>Is the option at business altitude, not an implementation task?</li>
+  </ul>
+  <div class="call it" style="margin-top:18px"><div class="lab">FINAL REMINDER</div><p>The strategist answer is proportionate and sequenced: the right capability, proven against a baseline, governed by design and adopted by people. If an option is the popular default that doesn't touch the deciding detail, it's probably not the answer.</p></div>
+</section>
+
+</body>
+</html>
